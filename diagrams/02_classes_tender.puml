@@ -1,0 +1,180 @@
+@startuml 02_classes_tender
+!theme plain
+skinparam backgroundColor white
+skinparam defaultFontName "Segoe UI"
+skinparam shadowing false
+skinparam class {
+  BackgroundColor #F7FAFD
+  BorderColor #3D6285
+  HeaderBackgroundColor #DCE8F3
+}
+hide empty methods
+hide circle
+
+package "Identité et préférences" {
+  class User <<Entity>> {
+    - id : Long {PK}
+    - email : String {unique}
+    - password : String
+    - role : String
+    - enabled : boolean
+    - name : String
+    - department : String
+    - status : String
+    - lastLogin : String
+  }
+  class RefreshToken <<Entity>> {
+    - id : Long {PK}
+    - token : String {unique, 500}
+    - expiryDate : Instant
+    - revoked : boolean
+  }
+  class AppPreference <<Entity>> {
+    - id : Long {PK}
+    - userEmail : String
+    - preferenceKey : String
+    - preferenceValue : String
+  }
+  note bottom of AppPreference
+    Contrainte unique
+    (user_email, preference_key).
+    Pas de relation JPA vers User :
+    user_email est une chaîne.
+  end note
+}
+
+package "Appels d'offres" {
+  class TenderRecord <<Entity>> {
+    - id : Long {PK}
+    - version : Long {«@Version»}
+    - reference : String {unique, 40}
+    - title : String
+    - clientAuthority : String
+    - sector : String
+    - status : String
+    - currency : String = "SAR"
+    - tenderValue : BigDecimal(19,2)
+    - bidBond : BigDecimal(19,2)
+    - currentStage : Integer
+    - workspaceJson : String
+    - createdAt : Instant
+    - updatedAt : Instant
+    + formData : TenderFormData
+  }
+  class TenderFormData <<«@Embeddable»>> {
+    - referenceNumber : String
+    - titleAr / titleEn : String
+    - masterClient : String
+    - platform : String
+    - sector : String
+    - scopeDescription : String
+    - estimatedValue : BigDecimal
+    - initialBond : BigDecimal
+    - submissionDeadline : LocalDate
+    - winProbability : BigDecimal
+    - riskLevel : String
+  }
+  class TenderWorkflowData <<Entity>> {
+    - tenderId : Long {PK/FK «@MapsId»}
+    - activeStageIndex : Integer
+    - unlockedStageIndex : Integer
+    - workflowOutcome : String
+    - decisionMatrixSaved : boolean
+    - totalCost : BigDecimal(19,2)
+    - totalBidValue : BigDecimal(19,2)
+    - grossProfit : BigDecimal(19,2)
+    - vat : BigDecimal(19,2)
+    - totalIncludingVat : BigDecimal(19,2)
+    - grossProfitPercent : BigDecimal(9,4)
+  }
+  class TenderWorkflowStage <<Entity>> {
+    - id : Long {PK}
+    - stageIndex : Integer
+    - completed : boolean
+    - checkedCriteria : List<Boolean>
+  }
+  class TenderDecisionCriterion <<Entity>> {
+    - id : Long {PK}
+    - name : String
+    - category : String
+    - weight : BigDecimal(9,4)
+    - rating : BigDecimal(9,4)
+    - notes : String
+  }
+  class TenderBoqItem <<Entity>> {
+    - rowId : Long {PK}
+    - version : Long {«@Version»}
+    - itemNumber : String
+    - description : String
+    - quantity : BigDecimal(19,4)
+    - unit : String
+    - materialCost : BigDecimal(19,4)
+    - laborCost : BigDecimal(19,4)
+    - equipmentCost : BigDecimal(19,4)
+    - unitCost : BigDecimal(19,4)
+    - margin : BigDecimal(9,4)
+    - sellingUnitPrice : BigDecimal(19,4)
+    - lineTotal : BigDecimal(19,2)
+  }
+  class TenderTechnicalOfferSection <<Entity>> {
+    - id : Long {PK}
+    - title : String
+    - owner : String
+    - progress : Integer
+    - documents : List<String>
+  }
+  class TenderTechnicalOfferTemplate <<Entity>> {
+    - id : Long {PK}
+    - name : String
+    - draft : String
+    - saved : boolean
+  }
+  class TenderDocument <<Entity>> {
+    - id : String {PK}
+    - tenderReference : String {indexed}
+    - originalFileName : String
+    - storageKey : String {unique}
+    - contentType : String
+    - sizeBytes : Long
+    - uploadedAt : Instant
+  }
+  note bottom of TenderDocument
+    tenderReference est une chaîne
+    métier, PAS une clé étrangère JPA.
+    Les octets du fichier sont stockés
+    sur le système de fichiers.
+  end note
+}
+
+package "Rapports IA" {
+  class AiReport <<Entity>> {
+    - id : String {PK}
+    - reportType : String
+    - targetReference : String
+    - targetName : String
+    - content : String
+    - financialAnalysis : String
+    - riskAssessment : String
+    - recommendations : String
+    - sources : String
+    - assumptions : String
+    - generatedAt : Instant
+    - createdBy : String
+  }
+  note bottom of AiReport
+    targetReference est une chaîne,
+    pas une relation JPA vers TenderRecord.
+  end note
+}
+
+User "1" -- "0..*" RefreshToken : possède >
+TenderRecord "1" *-- "0..1" TenderWorkflowData : < shared tender_id
+TenderRecord *-- TenderFormData : <<embeddable>>
+TenderWorkflowData "1" *-- "0..*" TenderWorkflowStage : étapes
+TenderWorkflowData "1" *-- "0..*" TenderDecisionCriterion : critères
+TenderWorkflowData "1" *-- "0..*" TenderBoqItem : lignes BOQ
+TenderWorkflowData "1" *-- "0..*" TenderTechnicalOfferSection : sections
+TenderWorkflowData "1" *-- "0..*" TenderTechnicalOfferTemplate : modèles
+TenderRecord "1" ..> "0..*" TenderDocument : référence métier
+TenderRecord "1" ..> "0..*" AiReport : référence métier
+@enduml

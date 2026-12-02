@@ -1,0 +1,736 @@
+BASMAT ERP — UML REFERENCE AND FACT PACK
+============================================================
+
+PURPOSE
+-------
+This is a repository-grounded reference for a later AI or analyst
+to generate accurate UML diagrams for the BASMAT ERP project.
+It records implementation evidence, not presumed business
+requirements. It covers the 15 requested diagrams and gives
+database/model details, API behavior, roles, and workflow rules.
+
+INSPECTION NOTES
+---------------
+- Inspected project source on 2026-11-27.
+- Persistence is modeled with JPA entities; Hibernate is configured
+  with ddl-auto=update.
+- No live database, database dump, canonical SQL schema, or migration
+  history was inspected. Do not describe this file as a dump of
+  current production records.
+- "Verified" means supported by repository code. "Unknown" means do
+  not invent an answer; label it as an assumption or confirm it.
+- Configuration contains credential-like values. They are purposely
+  excluded from this file. Externalize and rotate them if exposed.
+  Never place secrets in UML diagrams or prompts.
+
+
+1. SYSTEM SCOPE AND ARCHITECTURE
+-------------------------------
+Verified technology and layout:
+- Frontend: Angular 19 / TypeScript SPA.
+- Backend: Spring Boot 4.1, Java 21, Spring MVC REST API,
+  Spring Security, Spring Data JPA.
+- Database: PostgreSQL.
+- External AI provider: Google Gemini over HTTP.
+- Main backend layering:
+  REST Controller -> Service -> Repository -> JPA Entity -> PostgreSQL.
+- Frontend API calls use Angular HttpClient and the configured API URL.
+- Angular UI routes:
+  /login
+  /dashboard
+  /users-roles
+  /tenders
+  /construction-sites
+  /invoices
+  /human-resources
+  /ai-assistant
+- Angular auth guard protects the main ERP layout. Backend requires
+  authentication for all routes except /api/auth/** and /error.
+
+Local/dev configuration observed (not a production deployment claim):
+- Angular development origin: http://localhost:4200
+- Spring backend port: 8080
+- PostgreSQL local database name: erp_basmat
+- Tender uploads: uploads/tenders; maximum upload size 25 MB.
+- JWT access lifetime: 900000 ms; refresh lifetime: 2592000000 ms.
+- Access token is held in browser sessionStorage.
+- Refresh token is delivered in an HttpOnly cookie.
+- Gemini API key is configured from the environment; model and fallback
+  model are configurable.
+
+Unknown / do not invent:
+- Production topology, hosts, domains, TLS termination, firewalls,
+  containers, Kubernetes, cloud provider, load balancers, backups,
+  shared storage, logging/monitoring infrastructure.
+- Do not draw microservices, message queues, or external file storage
+  as existing components unless separately confirmed.
+
+Key source files:
+backend/erp/pom.xml
+backend/erp/src/main/resources/application.properties
+backend/erp/src/main/java/com/basmat/erp/Config/SecurityConfig.java
+frontend/src/app/app.routes.ts
+frontend/src/app/core/services/auth.service.ts
+
+
+2. ACTORS, ROLES, AND ACCESS RULES
+----------------------------------
+Canonical roles (UserRole):
+ADMIN, GM, FINANCE, FINANCE_TEAM, ACCOUNTANT, PM, ENGINEER, PROCUREMENT
+
+Accepted aliases:
+GENERAL MANAGER -> GM
+FINANCE MANAGER -> FINANCE
+FINANCE TEAM -> FINANCE_TEAM
+PROJECT MANAGER -> PM
+SITE ENGINEER -> ENGINEER
+
+Role is stored as a string on User, not as a separate role entity.
+
+Verified permissions:
+- API security: every route except /api/auth/** and /error requires
+  authentication. There is no global role rule for all endpoints.
+- User management (/api/users): ADMIN or GM.
+- AI assistant POST /api/ai-assistant/chat:
+  ADMIN, GM, FINANCE, FINANCE_TEAM, ACCOUNTANT, PM, PROCUREMENT.
+  ENGINEER is not included.
+- Invoice controller mutations generally permit
+  ADMIN, PM, ENGINEER, PROCUREMENT, FINANCE, ACCOUNTANT.
+  Invoice DELETE is ADMIN only. GET routes have no explicit role
+  restriction beyond authentication.
+- Invoice service adds stricter status/type/role rules; see section 8.
+- AI context visibility:
+  Tender operations: ADMIN, GM, PM, PROCUREMENT.
+  Tender bid values: ADMIN, GM, PROCUREMENT.
+  Project operations: ADMIN, GM, PM, PROCUREMENT.
+  Project budgets: ADMIN, GM, FINANCE.
+  Financial reports: ADMIN, GM, FINANCE, ACCOUNTANT, FINANCE_TEAM.
+  HR aggregates: ADMIN and GM, only the authenticated user's own HR data.
+  Payroll aggregates: ADMIN, GM, FINANCE, ACCOUNTANT.
+- Other controllers (tenders, projects, HR, preferences, AI reports,
+  dashboard) have no controller-level @PreAuthorize seen. They are
+  authenticated globally; do not infer additional role restrictions.
+  Individual service logic may add constraints.
+
+AI context boundaries:
+- No credentials, refresh tokens, account-security data, HR document
+  bytes, or uploaded file contents are sent to the model.
+- HR context only includes the authenticated user's HR workspace.
+- Employee-level compensation and personal identifiers are excluded.
+- Per-module record details are capped at 50; counts and supported totals
+  can be computed across all rows.
+- AI uses role-filtered context; do not use frontend-supplied identity.
+
+Sources:
+backend/erp/src/main/java/com/basmat/erp/Security/UserRole.java
+backend/erp/src/main/java/com/basmat/erp/Config/SecurityConfig.java
+backend/erp/src/main/java/com/basmat/erp/Controller/UserController.java
+backend/erp/src/main/java/com/basmat/erp/Controller/AiAssistantController.java
+backend/erp/src/main/java/com/basmat/erp/Controller/InvoicesController.java
+backend/erp/src/main/java/com/basmat/erp/Service/InvoicesService.java
+backend/erp/src/main/java/com/basmat/erp/Service/AssistantContextService.java
+
+
+3. API CATALOGUE
+----------------
+Authentication:
+POST /api/auth/login
+POST /api/auth/refresh
+POST /api/auth/logout
+
+Users:
+GET    /api/users                         optional q, role, department, status
+GET    /api/users/stats
+GET    /api/users/{id}
+POST   /api/users
+PUT    /api/users/{id}
+DELETE /api/users/{id}
+PATCH  /api/users/{id}/status
+
+Tenders:
+GET    /api/tenders                       optional q, sector, status
+GET    /api/tenders/{reference}
+POST   /api/tenders
+PUT    /api/tenders/{reference}
+DELETE /api/tenders/{reference}
+PUT    /api/tenders/{reference}/workflow-data
+POST   /api/tenders/{reference}/ai/risk-feasibility
+POST   /api/tenders/{reference}/ai/cost-estimate
+GET    /api/tenders/{reference}/documents
+POST   /api/tenders/{reference}/documents
+GET    /api/tenders/{reference}/documents/{documentId}
+DELETE /api/tenders/{reference}/documents/{documentId}
+
+AI:
+POST /api/ai-assistant/chat
+GET  /api/ai-reports?targetReference=...&reportType=...
+GET  /api/ai-reports/{targetReference}/{reportId}
+
+Projects:
+GET    /api/construction-sites/projects
+PUT    /api/construction-sites/projects     saves a list
+POST   /api/construction-sites/projects/from-tender/{reference}
+DELETE /api/construction-sites/projects/{code}
+
+Invoices:
+GET    /api/invoices
+POST   /api/invoices/initialize
+GET    /api/invoices/{id}
+POST   /api/invoices
+PUT    /api/invoices/{id}
+PATCH  /api/invoices/{id}/status
+POST   /api/invoices/{id}/activity
+DELETE /api/invoices/{id}
+
+Human Resources:
+GET    /api/human-resources
+PUT    /api/human-resources
+POST   /api/human-resources/documents
+GET    /api/human-resources/documents/{storageKey}
+DELETE /api/human-resources/documents/{storageKey}
+
+Other:
+GET /api/preferences
+PUT /api/preferences/{key}
+GET /api/dashboard/summary
+
+Tender uploads use multipart data. File must be nonempty, size at most
+25 MB, and extension must be allowed by TenderService. Tender file
+metadata is in PostgreSQL; bytes are in local filesystem storage.
+HR document bytes are stored in PostgreSQL bytea.
+
+
+4. DATABASE / CLASS MODEL CATALOGUE
+-----------------------------------
+All names below reflect the JPA entities/tables and code-level fields.
+Types are abbreviated where obvious; decimal precision is included
+where important. Do not promote embeddables or collection values to
+standalone entities.
+
+4.1 Identity and preferences
+
+User — table users
+- id Long, generated primary key
+- email required, unique
+- password required
+- role required string
+- enabled boolean
+- name, nameArabic, phone, department, status, lastLogin
+
+RefreshToken — table refresh_tokens
+- id Long primary key
+- token required, unique, max length 500
+- user_id required ManyToOne User
+- expiryDate Instant, required
+- revoked boolean
+
+AppPreference — table app_preferences
+- id Long primary key
+- user_email, preference_key, preference_value
+- unique constraint on (user_email, preference_key)
+- No JPA relation to User; user_email is a string.
+
+4.2 Tenders
+
+TenderRecord — table tenders
+- id Long primary key; version Long with @Version
+- reference required, unique, max length 40
+- title, clientAuthority, sector, status required
+- currency default SAR
+- tenderValue, bidBond decimal(19,2)
+- currentStage Integer
+- workspaceJson text
+- createdAt, updatedAt Instant
+- indexes on status and sector
+- optional OneToOne workflowData
+
+TenderFormData — @Embeddable, columns on tenders with form_ names:
+referenceNumber, titleAr, titleEn, masterClient, clientAr, clientEn,
+platform, category, location, sector, scopeDescription, estimatedValue,
+currency, initialBond, rfpDocumentCost, executionDurationMonths,
+publicationDate, siteVisitDate, inquiriesDeadline, submissionDeadline,
+envelopeOpeningDate, awardDate, responsibleManager, winProbability,
+riskLevel, initialStatus, supervision.
+
+TenderWorkflowData — table tender_workflow_data
+- tenderId is primary key and shared tender_id foreign key using @MapsId
+- activeStageIndex, unlockedStageIndex, workflowOutcome
+- workflowOutcome accepts award, loss, or null in service
+- decisionMatrixSaved
+- totalCost, totalBidValue, grossProfit, vat, totalIncludingVat:
+  decimal(19,2); grossProfitPercent decimal(9,4)
+- OneToOne TenderRecord
+- owned collections of workflow stages, decision criteria, BOQ items,
+  technical offer sections, technical offer templates
+
+TenderWorkflowStage — table tender_workflow_stages
+- id primary key, workflow_data_id, stageIndex, completed
+- checkedCriteria is an ordered element collection in
+  tender_workflow_stage_criteria (stage_id, criterion index, boolean)
+
+TenderDecisionCriterion — table tender_decision_criteria
+- id primary key, workflow_data_id, display_order
+- name, category, weight, rating, notes
+- weight and rating decimal(9,4)
+
+TenderBoqItem — table tender_boq_items
+- rowId primary key, version @Version, workflow_data_id
+- itemId, itemNumber, tenderReference, displayOrder
+- description, specialty, vendor, quantity, unit, unitCost, margin, risk
+- materialCost, laborCost, equipmentCost, sellingUnitPrice, lineTotal
+- quantities and principal costs generally decimal(19,4);
+  margin decimal(9,4), lineTotal decimal(19,2)
+
+TenderTechnicalOfferSection — table tender_technical_offer_sections
+- id primary key, workflow_data_id, displayOrder, title, owner, progress
+- documents is ordered element collection in
+  tender_technical_offer_documents
+
+TenderTechnicalOfferTemplate — table tender_technical_offer_templates
+- id primary key, workflow_data_id, displayOrder
+- name, draft text, saved boolean
+
+TenderDocument — table tender_documents
+- id String primary key
+- tenderReference indexed string, not a JPA foreign key
+- originalFileName, storageKey (unique), contentType, sizeBytes,
+  sectionName, uploadedAt
+- file bytes stored on filesystem, not in this entity/table
+
+4.3 AI reports
+
+AiReport — table ai_reports
+- id String primary key
+- reportType, targetReference, targetName, reportTitle
+- content, financialAnalysis, riskAssessment, recommendations,
+  sources, assumptions (text)
+- generatedAt, createdBy
+- index (target_reference, report_type, generated_at)
+- targetReference is a string reference, not a JPA tender relation
+
+4.4 Construction projects
+
+ConstructionSite — table construction_sites
+- code / project_code String primary key; version @Version
+- originTenderReference nullable unique
+- name, nameArabic, client, clientArabic, location, sector
+- status default Planning, budget, actualCost, progress
+- manager, managerArabic, consultant, duration, plannedStartDate, handover
+- contractReference, contractSigningDate, contractTerms
+- retentionPercent, retentionAmount
+- scopeDescription, scopeArabicDescription
+- reportReference, reportDate, reportProject, reportPreparedBy
+- reportTemperature, reportWindSpeed, reportWeather, reportWorkforce
+- reportConsultantNote, reportNextDayPlan, reportStatus
+- weightedScheduleProgress
+- originTenderReference also maps lazy ManyToOne TenderRecord.reference,
+  read-only in this mapping; uniqueness permits at most one converted
+  project per tender when the reference is present.
+
+All following project collections are ordered @ElementCollection values,
+not independent entities/REST resources:
+- Milestone: name, date
+- TeamMember: name, role, phone, email
+- BoqItem: code, description, unit, quantity, unitPrice
+- Risk: level, title, description, owner, status, category, probability,
+  mitigation
+- ChangeOrder: reference, requestDate, title, amount, extensionDays
+- ProjectDocument: reference, type, subject, sender, recipient, date, status
+- SitePhoto: title, url
+- Project Invoice: reference, type, party, submissionDate, dueDate,
+  gross, deductions, net, status, period, vat, paymentTermsDays,
+  advanceRecoveryRate, retentionRate, penalties, vatRate
+- InvoiceBoqLine: invoiceReference, code, description, unit, unitPrice,
+  previousQuantity, currentQuantity
+- Material: reference, name, supplier, status
+- Subcontractor: name, trade, value, progress, status
+- Observation: reference, category, details, severity, status
+- SnagItem: reference, description, location, responsibleParty, status
+- HandoverCertificate: type, reference, notes
+- ScheduleActivity: phaseCode, phaseName, phaseWeight, phaseProgress,
+  code, name, titleArabic, startDate, endDate, actualStartDate,
+  actualEndDate, duration, dependency, assignee, assigneeArabic,
+  roleTitle, weight, progress, status
+- Report WorkforceGroup: role, count
+- Report Equipment: name, hours, status
+- Report DailyMaterial: name, quantity, supplier, status
+- Report ExecutedWork: description, zone, quantity, progress
+
+4.5 Invoices
+
+InvoiceRecord — table invoices; standalone entity
+- id / invoice_id String primary key; version @Version
+- reportMonth, type, projectCode, project, client, period, submittedDate
+- gross String and grossValue decimal(19,2)
+- deductions String, vat String
+- netAmount String and netAmountValue decimal(19,2)
+- dueDate, approvalDate, status, paymentTermsDays, hasWarning
+- penalties, paidDate, agingDays
+
+InvoiceDetails — @Embeddable with columns prefixed details_
+- cumulativeGross, advanceRecovery, retention, penalties, vatRate
+- ordered collection invoice_boq_lines:
+  InvoiceBoqLine(itemNumber, description, unit, price, previousQuantity,
+  currentQuantity, cumulativeQuantity, currentAmount)
+- ordered collection invoice_documents:
+  InvoiceDocument(kind, icon, title, reference)
+- ordered detail audit collection invoice_detail_audit_trail
+- main ordered audit collection invoice_audit_trail:
+  InvoiceAuditEntry(title, user, date)
+- statuses: Draft, Submitted, Under Review, Approved, Paid, Delayed, Rejected
+
+IMPORTANT: ConstructionSite.invoices contains project invoice VALUE
+objects. It is not a JPA association to InvoiceRecord. A projectCode
+string may correlate business data, but the entity has no FK relation.
+
+4.6 Human resources
+
+HumanResourcesData — table human_resources_data
+- id Long primary key
+- user_email unique
+- data JSONB, updated_at Instant, version @Version
+- Flexible JSON schema validated by service. Arrays read by code include
+  employees, recruitmentRequisitions, recruitmentCandidates,
+  payrollAttendanceAdjustments, payrollRuns.
+- Do not invent detailed employee/recruitment/payroll entity classes.
+
+HumanResourcesDocument — table human_resources_documents
+- storage_key String primary key
+- user_email, employee_number, document_type, file_name, content_type
+- size_bytes, uploaded_at LocalDate, file_data bytea
+- index (user_email, employee_number)
+- Owner email is a string, not a JPA User FK; service checks ownership.
+
+Entity source directory:
+backend/erp/src/main/java/com/basmat/erp/Entity/
+
+
+5. ASSOCIATIONS AND UML CARDINALITIES
+-------------------------------------
+- User 1 -- 0..* RefreshToken. Every token belongs to one User.
+- TenderRecord 1 *-- 0..1 TenderWorkflowData via shared tender_id.
+  Parent relationship cascades all and removes orphan.
+- TenderWorkflowData 1 *-- 0..* WorkflowStage, DecisionCriterion,
+  TenderBoqItem, TechnicalOfferSection, TechnicalOfferTemplate.
+  Child collections cascade all and remove orphan.
+- WorkflowStage checkedCriteria and TechnicalOfferSection documents are
+  ordered element collections, not normal entities.
+- TenderRecord 1 -- 0..* TenderDocument is a service/business link by
+  tenderReference, not an ORM foreign key.
+- TenderRecord 1 -- 0..* AiReport by targetReference, not ORM FK.
+- TenderRecord 0..1 -- 0..1 ConstructionSite via unique nullable
+  originTenderReference. JPA field is ManyToOne but the unique database
+  column limits multiplicity.
+- ConstructionSite 1 *-- 0..* embedded/value collections listed above.
+- InvoiceRecord owns embedded details and element collections.
+- No User FK is declared for HR data, HR documents, or preferences.
+- TenderBoqItem.tenderReference, TenderDocument.tenderReference,
+  AiReport.targetReference, InvoiceRecord.projectCode are strings used
+  as business references, not JPA relations.
+
+
+6. SEQUENCE DIAGRAM DETAILS
+---------------------------
+
+6.1 Authentication (Essential)
+1. User enters email/password/remember in Angular LoginComponent.
+2. AuthService POSTs /api/auth/login with credentials enabled.
+3. AuthController invokes AuthenticationManager.
+4. CustomUserDetailsService/UserRepository loads account; BCrypt checks
+   password and enabled/account state.
+5. JwtService creates access JWT; RefreshTokenService stores refresh
+   token in DB; lastLogin is saved.
+6. JSON response contains access token, email and role. Refresh token is
+   only an HttpOnly cookie, never in the JSON body.
+7. Remember checkbox gives cookie a 30-day max age; otherwise session
+   cookie. Browser stores access token/user in sessionStorage.
+8. On expired access/401, interceptor POSTs /api/auth/refresh with cookie;
+   backend checks token in DB (exists, not revoked, not expired) and
+   returns a new access JWT; interceptor replays failed request once.
+9. No refresh-token rotation is established in the inspected code.
+10. Logout revokes refresh token if supplied, expires cookie, and client
+    clears local session even if backend call fails.
+
+6.2 AI assistant analysis (Essential)
+1. Authenticated, allowed-role user POSTs /api/ai-assistant/chat.
+2. AiAssistantService asks AssistantContextService to build context from
+   prompt and authenticated principal.
+3. Intent matching determines which modules to inspect; role-gated
+   queries return supported tender/project/invoice/own-HR aggregates.
+4. Context contains source labels, record counts, at most 50 detail
+   records per module; sensitive categories/files excluded.
+5. Prompt includes recent history (at most 8 messages), database snapshot
+   and anti-invention instructions.
+6. TenderIntelligenceService calls Gemini using configured model and
+   fallback; API key comes from configuration/environment.
+7. Parse report text and safe grounding URLs when present.
+8. Return answer, provider/model, returned sources, and ERP context
+   source labels. Chat conversation persistence was not found.
+
+6.3 Tender AI report (different from chat)
+POST /api/tenders/{reference}/ai/risk-feasibility or
+POST /api/tenders/{reference}/ai/cost-estimate
+-> load tender detail and backend calculations
+-> prompt states backend amounts are authoritative and market prices
+   must not be invented
+-> call Gemini
+-> persist AiReport
+-> return response.
+History/detail are read from /api/ai-reports.
+
+6.4 Tender creation (Recommended)
+Angular form -> POST /api/tenders -> validate request/reference ->
+normalize reference/currency, check uniqueness -> initialize currentStage
+to 1, workspaceJson to {}, form data and timestamps -> TenderRepository
+save -> 201 response. Workflow is separately saved through PUT
+/{reference}/workflow-data.
+
+Sources:
+backend/erp/src/main/java/com/basmat/erp/Controller/AuthController.java
+backend/erp/src/main/java/com/basmat/erp/Service/RefreshTokenService.java
+backend/erp/src/main/java/com/basmat/erp/Security/JwtService.java
+frontend/src/app/core/services/auth.service.ts
+frontend/src/app/core/interceptors/auth.interceptor.ts
+backend/erp/src/main/java/com/basmat/erp/Service/AiAssistantService.java
+backend/erp/src/main/java/com/basmat/erp/Service/AssistantContextService.java
+backend/erp/src/main/java/com/basmat/erp/Service/TenderIntelligenceService.java
+backend/erp/src/main/java/com/basmat/erp/Service/TenderService.java
+
+
+7. TENDER WORKFLOW ACTIVITY AND STATE NOTES
+-------------------------------------------
+The Angular UI has 21 stages, index 0..20 (displayed 1..21), in this order:
+1. Bid/No-Bid Decision
+2. Tender Review
+3. Document Collection
+4. Site Visit
+5. Technical Evaluation
+6. Decision Matrix
+7. Item Inventory (BOQ)
+8. Send Pricing Requests (RFQs)
+9. Receive Supplier Offers
+10. Cost Preparation
+11. Financial Offer Preparation
+12. Technical Offer Preparation
+13. Technical Review
+14. Financial Review
+15. Risk Analysis
+16. General Manager Approval
+17. Submit Offer
+18. Await Result
+19. Award (Won)
+20. Loss
+21. Cancellation / Apology
+
+Frontend rules:
+- All checklist criteria must be checked to complete the active stage.
+- Stages beyond unlockedStageIndex are locked.
+- Completing a stage advances to the next incomplete unlocked stage.
+- At index 17, after checklist completion, user must choose award or loss.
+- The chosen outcome is saved; the opposing outcome stage is locked.
+- Await Result is marked completed after outcome selection.
+- Cancellation UI is made available when its final-stage prerequisite is
+  unlocked.
+- State is stored by PUT /api/tenders/{reference}/workflow-data.
+
+Backend facts:
+- Index values are clamped to 0..20.
+- workflowOutcome is retained only if it is exactly award or loss.
+- BOQ unitCost is calculated as material + labor + equipment when at
+  least one of those component values is supplied; otherwise unitCost
+  input is used.
+- sellingUnitPrice = unitCost * (1 + margin / 100)
+- lineTotal = sellingUnitPrice * quantity
+- VAT is calculated at 15 percent.
+- Totals and profit are persisted; lists are replaced on save.
+- Backend code does not establish enforcement of all frontend gates
+  such as every checklist criterion being complete.
+
+TenderRecord.status is a separate String from the 21-stage workflow.
+Seed data shows Draft, Under Review, Clarification, Submitted,
+In Progress, Won, Lost. No exhaustive server-side status transition
+graph or dedicated transition endpoint is established. CRUD update can
+change status. Project conversion requires status Won or Won/Awarded
+and prevents duplicate conversion.
+
+Sources:
+frontend/src/app/pages/tenders/tenders.component.ts
+backend/erp/src/main/java/com/basmat/erp/Service/TenderService.java
+backend/erp/src/main/java/com/basmat/erp/Service/ConstructionSitesService.java
+backend/erp/src/main/java/com/basmat/erp/Config/TenderDataInitializer.java
+
+
+8. INVOICE TRANSITIONS AND AI ACTIVITY
+--------------------------------------
+Invoice statuses are exactly:
+Draft, Submitted, Under Review, Approved, Paid, Delayed, Rejected.
+
+Verified transition/service rules:
+- New invoice must be Draft.
+- Draft -> Submitted:
+  Procurement only for Subcontractor invoices;
+  otherwise ADMIN/PM/ENGINEER/FINANCE/ACCOUNTANT.
+- Submitted -> Under Review: ADMIN/PM/FINANCE/ACCOUNTANT.
+- Submitted or Under Review -> Approved/Rejected after review role check.
+  Procurement may Reject only Subcontractor invoices.
+- Approved -> Paid: ADMIN/FINANCE/ACCOUNTANT; paidDate is set.
+- Approved, Submitted, or Under Review -> Delayed:
+  ADMIN/PM/FINANCE/PROCUREMENT.
+- Other transitions and same-status transitions are rejected.
+- Invoice update endpoint cannot change status; use PATCH status.
+- Invoice activity records actor and time.
+- Delete is ADMIN only.
+- Edit policy: ADMIN all; FINANCE/ACCOUNTANT except Paid/Rejected;
+  ENGINEER only Draft; PROCUREMENT only Subcontractor Draft; PM Draft
+  or Under Review.
+
+AI analysis activity outline:
+Start -> authenticated? (otherwise 401) -> authorized role? -> inspect
+prompt intent -> select module data -> role-gate context -> assemble
+sources and privacy-limited snapshot -> API key configured? (otherwise
+explicit error) -> call primary Gemini model/fallback -> parse response
+and sources -> return answer.
+Tender report branch persists AiReport; assistant chat branch has no
+observed persistence. Do not draw the two branches as one persistence
+path.
+
+Sources:
+backend/erp/src/main/java/com/basmat/erp/Service/InvoicesService.java
+backend/erp/src/main/java/com/basmat/erp/Service/AssistantContextService.java
+backend/erp/src/main/java/com/basmat/erp/Service/AiAssistantService.java
+backend/erp/src/main/java/com/basmat/erp/Service/TenderIntelligenceService.java
+
+
+9. THE 15 REQUESTED UML DIAGRAMS
+--------------------------------
+
+1) GLOBAL USE-CASE DIAGRAM — ESSENTIAL
+Actors: authenticated user roles; external Gemini for AI operations.
+Use cases: login, dashboard, user management, tender CRUD, tender
+documents, tender workflow, AI tender reports, project list/save/delete,
+convert awarded tender, invoice operations/review/payment, HR workspace
+and documents, assistant chat, report history, preferences.
+Show role restrictions from section 2. Do not imply each project entity
+field has its own API operation.
+
+2) AUTHENTICATION USE-CASE — ESSENTIAL
+Actors: user and browser/client. Use cases: login, refresh access token,
+logout/revoke refresh. Guard and interceptor are client mechanisms,
+not external human actors.
+
+3) TENDERS USE-CASE — ESSENTIAL
+Search/read/create/update/delete; edit tender form; save workflow;
+upload/download/delete documents; analyze risk/feasibility; estimate
+cost sheet. Distinguish general authenticated API from AI context
+visibility rules.
+
+4) PROJECT MANAGEMENT USE-CASE — ESSENTIAL
+List projects, save project list, convert a won/awarded tender to a
+project, delete project. A conversion can happen only once per tender.
+Project value collections are not independent APIs.
+
+5) AI USE-CASE — ESSENTIAL
+Chat with role-filtered ERP context; request tender risk/cost report;
+read prior reports. Gemini is external provider. Chat is not shown as
+persisted; reports are persisted.
+
+6) GLOBAL CLASS DIAGRAM — ESSENTIAL
+Use persistent entities and associations in sections 4 and 5.
+Show classes/embeddables as distinct packages or value types.
+Do not turn every string reference into an ORM association.
+
+7) PER-MODULE CLASS DIAGRAMS — RECOMMENDED
+Separate Authentication, Tenders, Projects, Invoices, HR, AI modules.
+Preserve reference-vs-FK distinctions; show HR JSON schema as flexible.
+Keep InvoiceRecord distinct from ConstructionSite.Invoice.
+
+8) AUTHENTICATION SEQUENCE — ESSENTIAL
+Follow sequence 6.1, including login, DB refresh-token check, cookie,
+401/refresh, retry, logout, and local cleanup.
+
+9) AI ANALYSIS SEQUENCE — ESSENTIAL
+Follow 6.2 for chat, and optionally add a clearly separate report lifeline
+for 6.3. Chat does not persist; tender reports do.
+
+10) TENDER CREATION SEQUENCE — RECOMMENDED
+Angular UI -> TenderController -> TenderService -> TenderRepository ->
+PostgreSQL. Include validation, unique reference check, initialization,
+201 response. Workflow save is a separate request.
+
+11) TENDER WORKFLOW ACTIVITY — ESSENTIAL
+Show 21 UI stages, checklist completion guard, unlocked-stage progression,
+Await Result decision fork to mutually exclusive Award/Loss, and
+Cancellation prerequisite. Add note: server persistence clamps indexes
+but does not demonstrate all UI transition guards.
+
+12) AI ANALYSIS ACTIVITY — RECOMMENDED
+Show authentication/role gates, prompt intent, role-filtered datasets,
+Gemini configured/error path, primary/fallback model, response parsing
+and sources, plus distinct report persistence branch.
+
+13) TENDER STATE DIAGRAM — RECOMMENDED
+Do not confuse TenderRecord.status (String) and the UI's 21-step
+workflow. Show only evidenced states/examples and label the full status
+transition graph UNKNOWN. CRUD can update status. Won/Won-Awarded is
+required to convert to project.
+
+14) COMPONENT DIAGRAM — ESSENTIAL
+Angular SPA/routes/services -> REST controllers -> service layer ->
+repositories/JPA -> PostgreSQL; Spring Security/JWT; local file storage;
+Gemini external HTTPS service. Do not add distributed components without
+evidence.
+
+15) DEPLOYMENT DIAGRAM — ESSENTIAL
+Development-concept only: browser / Angular origin:4200 -> Spring Boot
+JVM:8080 -> local PostgreSQL database erp_basmat; backend filesystem
+uploads/tenders; outbound HTTPS to Gemini. Mark production topology,
+TLS, proxy, container and shared storage UNKNOWN.
+
+
+10. EXPLICIT UNKNOWNs AND GENERATION WARNINGS
+---------------------------------------------
+- No live database records were queried. Seed data does not prove current
+  database contents.
+- Complete enum sets are not established for tender status, user status,
+  sector, invoice type, or HR JSON substructures.
+- No customer, supplier, or public-visitor actor is proven by the code.
+- No JPA User relation was found for preferences, HR workspace/documents,
+  tenders, projects, or invoices.
+- No AI conversation entity/repository was found; tender reports only
+  are persisted in the inspected path.
+- Tender metadata is in DB but file bytes are on disk; HR bytes are DB.
+- No canonical backend tender status transition state machine was found.
+- No detailed CRUD API for individual project collections was found.
+- Production deployment details are unverified.
+- Do not include any credentials found in application configuration.
+
+
+11. READY-TO-USE PROMPT FOR UML GENERATION
+------------------------------------------
+Use only this reference file as repository evidence. Generate all 15
+diagrams listed in section 9 as separate UML 2.x PlantUML blocks.
+Preserve the stated fields, cardinalities, access rules, guards,
+priorities and unknowns. Do not invent entities, tables, actors, status
+transitions, permissions, production infrastructure, or current database
+records. Label uncertain requirements "TO CONFIRM".
+
+Keep TenderRecord.status separate from the 21 UI workflow indexes.
+Keep InvoiceRecord separate from the ConstructionSite invoice value
+object. Mark @ElementCollection values as owned value objects. Do not
+convert email/reference strings into JPA foreign keys. Keep assistant
+chat separate from persisted tender reports. Never include secrets or
+demo personal information. For each diagram include source code and a
+short explanation of which reference sections support it.
+
+FINAL CHECKLIST
+---------------
+[ ] Fifteen separate diagrams generated and priorities preserved.
+[ ] Tables, fields and primary keys agree with section 4.
+[ ] ORM relations distinguished from string references.
+[ ] Value collections shown as compositions/value types, not entities.
+[ ] Project invoice values are not merged with InvoiceRecord.
+[ ] Tender status is not merged with UI workflow stage.
+[ ] Role gates and invoice transitions match section 2/8.
+[ ] Auth refresh-cookie and AI persistence paths match section 6.
+[ ] Production deployment marked unknown.
+[ ] No secret or fabricated live database content included.

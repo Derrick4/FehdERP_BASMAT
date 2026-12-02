@@ -1,0 +1,65 @@
+@startuml 04_sequence_authentification
+!theme plain
+skinparam backgroundColor white
+skinparam defaultFontName "Segoe UI"
+skinparam shadowing false
+skinparam sequence {
+  ArrowColor #2F5580
+  ActorBorderColor #2F5580
+  LifeLineBorderColor #93AEC6
+  ParticipantBackgroundColor #EDF3F8
+  ParticipantBorderColor #3D6285
+}
+
+actor "Utilisateur" as U
+participant "Angular\nLoginComponent" as LC
+participant "AuthService\n(intercepteur JWT)" as AS
+participant "AuthController" as AC
+participant "AuthenticationManager\n+ CustomUserDetailsService" as AM
+database "UserRepository" as UR
+participant "JwtService" as JS
+participant "RefreshTokenService" as RTS
+database "refresh_tokens" as DB
+
+== Connexion ==
+U -> LC : saisit email / mot de passe
+LC -> AS : login(credentials, remember)
+AS -> AC : POST /api/auth/login
+
+AC -> AM : authenticate(credentials)
+AM -> UR : findByEmail(email)
+UR --> AM : compte (hash BCrypt, enabled, role)
+AM -> AM : BCrypt.matches(saisie, hash)\nvérifie enabled / état du compte
+AM --> AC : Authentication
+
+AC -> JS : generateAccessToken(user)
+JS --> AC : JWT d'accès
+AC -> RTS : createRefreshToken(user)
+RTS -> DB : INSERT token, expiryDate, revoked=false
+AC -> UR : save(lastLogin)
+
+AC --> AS : 200 { accessToken, email, role }\n+ Set-Cookie: refresh (HttpOnly,\nMax-Age 30j si « remember », sinon session)
+AS -> AS : stocke accessToken\net utilisateur dans sessionStorage
+AS --> LC : session ouverte
+
+== Reprise sur jeton expiré (intercepteur 401) ==
+AS -> AC : POST /api/auth/refresh (cookie automatique)
+AC -> RTS : validate(token)
+RTS -> DB : SELECT ... WHERE token = ?
+DB --> RTS : ligne (existante, non révoquée, non expirée)
+RTS --> AC : token valide
+AC --> AS : 200 { nouveauAccessToken }
+AS -> AS : rejoue la requête initiale une seule fois
+note over AS
+  Pas de rotation de refresh token
+  observée dans le code.
+end note
+
+== Déconnexion ==
+U -> AS : logout()
+AS -> AC : POST /api/auth/logout
+AC -> RTS : revoke(token)
+RTS -> DB : UPDATE revoked = true
+AC --> AS : 200 + cookie expiré
+AS -> AS : purge sessionStorage\n(même si l'appel échoue)
+@enduml

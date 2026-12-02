@@ -1,0 +1,51 @@
+@startuml 06_etat_facture
+!theme plain
+skinparam backgroundColor white
+skinparam defaultFontName "Segoe UI"
+skinparam shadowing false
+skinparam state {
+  BackgroundColor #F2F7FB
+  BorderColor #3D6285
+  FontSize 13
+}
+
+state "Draft\n(brouillon)" as DRAFT
+state "Submitted\n(soumise)" as SUB
+state "Under Review\n(en revue)" as REV
+state "Approved\n(approuvée)" as APP
+state "Paid\n(payée)" as PAID
+state "Delayed\n(en retard)" as DELAY
+state "Rejected\n(rejetée)" as REJ
+
+[*] --> DRAFT : POST /api/invoices\nune facture naît toujours en brouillon
+
+DRAFT --> SUB : soumettre\nNon sous-traitant : ADMIN, PM, ENGINEER,\nFINANCE, ACCOUNTANT\nSous-traitant : PROCUREMENT
+SUB --> REV : mettre en revue\nADMIN, PM, FINANCE, ACCOUNTANT
+SUB --> APP : approuver
+SUB --> REJ : rejeter
+REV --> APP : approuver
+REV --> REJ : rejeter
+note right of REJ
+  Procurement ne peut rejeter
+  que les factures de type
+  « Subcontractor ».
+end note
+
+APP --> PAID : payer\nADMIN, FINANCE, ACCOUNTANT\n(paidDate renseigné)
+
+APP --> DELAY : marquer en retard\nADMIN, PM, FINANCE, PROCUREMENT
+SUB --> DELAY : marquer en retard
+REV --> DELAY : marquer en retard
+
+PAID --> [*]
+REJ --> [*]
+
+note bottom of DRAFT
+  Toute autre transition — et toute
+  transition vers le même état — est
+  rejetée par InvoicesService.
+  PUT /api/invoices/{id} ne change pas
+  le statut : seul PATCH /{id}/status
+  le fait. DELETE est réservé à ADMIN.
+end note
+@enduml

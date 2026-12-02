@@ -1,0 +1,44 @@
+<section class="account-page" aria-labelledby="profile-title">
+  <header class="account-page-heading">
+    <div>
+      <span class="account-eyebrow">ACCOUNT</span>
+      <h1 id="profile-title">Profile</h1>
+      <p>Your signed-in account information.</p>
+    </div>
+  </header>
+
+  <article class="profile-card">
+    <div class="profile-identity">
+      <span class="profile-avatar" aria-hidden="true">{{ displayName.charAt(0) }}</span>
+      <div>
+        <h2>{{ displayName }}</h2>
+        <span class="profile-role">{{ roleLabel }}</span>
+      </div>
+    </div>
+
+    <div class="profile-details">
+      <div class="profile-detail">
+        <span class="material-symbols-outlined" aria-hidden="true">mail</span>
+        <div>
+          <span>Email address</span>
+          <strong>{{ user?.email || 'Not available' }}</strong>
+        </div>
+      </div>
+      <div class="profile-detail">
+        <span class="material-symbols-outlined" aria-hidden="true">verified_user</span>
+        <div>
+          <span>Account role</span>
+          <strong>{{ roleLabel }}</strong>
+        </div>
+      </div>
+      <div *ngIf="user?.department" class="profile-detail">
+        <span class="material-symbols-outlined" aria-hidden="true">business</span>
+        <div>
+          <span>Department</span>
+          <strong>{{ user?.department }}</strong>
+        </div>
+      </div>
+    </div>
+    <p class="profile-note">Profile details are managed by your system administrator.</p>
+  </article>
+</section>

@@ -1,0 +1,1858 @@
+
+<div class="construction-page">
+
+  <div class="workspace-persistence-status" [class.error]="persistenceFailed" *ngIf="persistenceMessage" role="status">
+    {{ persistenceMessage }}
+    <button type="button" *ngIf="persistenceFailed && workspaceReady" (click)="retryDatabaseOperation()">
+      {{ retryingDelete ? 'Retry delete' : 'Retry save' }}
+    </button>
+  </div>
+
+  <ng-container *ngIf="workspaceReady; else databaseLoading">
+  <!-- MODULE HEADER -->
+  <section class="module-header panel">
+    <div class="module-title-row">
+      <div class="module-heading">
+        <div class="heading-icon">▥</div>
+        <div>
+          <h1>Project Management Module</h1>
+          <p>Enterprise system for site projects, interactive Gantt, daily logs, and tender conversions</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-primary" type="button" (click)="addProject()">
+          ＋ Add New Project (No Tender)
+        </button>
+        <button class="btn btn-dark" type="button" (click)="convertTender()">
+          ✧ Award &amp; Convert Tender
+        </button>
+      </div>
+    </div>
+
+    <nav class="module-tabs">
+      <button [class.active]="activeTab === 'dashboard'"
+              (click)="openTab('dashboard')">
+        ▥ Executive Dashboard
+      </button>
+      <button [class.active]="activeTab === 'registry'"
+              (click)="openTab('registry')">
+        ▤ Project Registry &amp; Details
+      </button>
+      <button [class.active]="activeTab === 'schedule'"
+              (click)="openTab('schedule')">
+        ▦ Time Schedule (Gantt)
+      </button>
+      <button [class.active]="activeTab === 'reports'"
+              (click)="openTab('reports')">
+        ▤ Daily Site Reports
+      </button>
+    </nav>
+  </section>
+
+  <!-- EXECUTIVE DASHBOARD -->
+  <ng-container *ngIf="activeTab === 'dashboard'">
+
+    <section class="stats-grid">
+
+      <article class="stat-card panel">
+        <div>
+          <span class="eyebrow">TOTAL PROJECTS</span>
+          <strong class="stat-number">{{ projects.length }}</strong>
+          <span class="mini-tag blue-tag">Active Portfolio</span>
+        </div>
+        <span class="stat-icon" aria-hidden="true"><span class="material-symbols-outlined">business_center</span></span>
+      </article>
+
+      <article class="stat-card panel green-accent">
+        <div>
+          <span class="eyebrow">ACTIVE PROJECTS</span>
+          <strong class="stat-number green-text">{{ activeProjects }}</strong>
+          <span class="mini-tag green-tag">60% of total</span>
+        </div>
+        <span class="stat-icon green-text" aria-hidden="true"><span class="material-symbols-outlined">monitor_heart</span></span>
+      </article>
+
+      <article class="stat-card panel red-accent">
+        <div>
+          <span class="eyebrow">DELAYED / AT RISK</span>
+          <strong class="stat-number red-text">{{ delayedProjects }}</strong>
+          <span class="mini-tag red-tag">Action required</span>
+        </div>
+        <span class="stat-icon red-text" aria-hidden="true"><span class="material-symbols-outlined">warning_amber</span></span>
+      </article>
+
+      <article class="stat-card panel amber-accent">
+        <div>
+          <span class="eyebrow">PLANNING STAGE</span>
+          <strong class="stat-number amber-text">{{ planningProjects }}</strong>
+          <span class="mini-tag amber-tag">Newly Converted</span>
+        </div>
+        <span class="stat-icon amber-text" aria-hidden="true"><span class="material-symbols-outlined">schedule</span></span>
+      </article>
+
+      <article class="stat-card budget-card">
+        <div>
+          <span class="eyebrow">TOTAL BUDGET</span>
+          <strong class="budget-number">
+            {{ totalBudget.toFixed(1) }} M <small>SAR</small>
+          </strong>
+          <span class="mini-tag dark-tag">Construction portfolio</span>
+        </div>
+        <span class="stat-icon" aria-hidden="true"><span class="material-symbols-outlined">attach_money</span></span>
+      </article>
+
+    </section>
+
+    <section class="main-grid">
+
+      <!-- BUDGET CHART -->
+      <article class="panel spending-panel">
+        <div class="panel-heading">
+          <div>
+            <h2>▥ BUDGET VS. ACTUAL SPENDING</h2>
+            <p>Financial cost performance analysis per site project</p>
+          </div>
+
+          <div class="legend">
+            <span><i class="legend-dot blue-dot"></i> Budget</span>
+            <span><i class="legend-dot green-dot"></i> Actual spent</span>
+          </div>
+        </div>
+
+        <div class="project-spending-list">
+          <div class="spending-item" *ngFor="let project of projects">
+
+            <div class="spending-title-row">
+              <div>
+                <span class="project-code">{{ project.code }}</span>
+                <strong>{{ project.name }}</strong>
+              </div>
+
+              <strong class="spending-value">
+                {{ project.actual.toFixed(1) }}M /
+                {{ project.budget.toFixed(1) }}M SAR
+              </strong>
+            </div>
+
+            <div class="progress-track">
+              <div class="progress-fill"
+                   [class.over-budget]="project.status === 'Over budget!'"
+                   [style.width.%]="spentWidth(project)">
+              </div>
+            </div>
+
+            <div class="spending-foot">
+              <span>Spent: {{ project.spentPercent }}%</span>
+              <span [class.red-text]="project.status === 'Over budget!'">
+                {{ project.status === 'Over budget!' ? 'Over budget!' : 'Within budget' }}
+              </span>
+            </div>
+
+          </div>
+        </div>
+      </article>
+
+      <!-- PORTFOLIO PROGRESS -->
+      <article class="panel portfolio-panel">
+        <div class="panel-heading">
+          <div>
+            <h2>◷ OVERALL PORTFOLIO PROGRESS</h2>
+            <p>Average physical completion across all sites</p>
+          </div>
+        </div>
+
+        <div class="donut-wrap">
+          <svg class="donut" viewBox="0 0 180 180">
+            <circle class="donut-bg" cx="90" cy="90" r="67"></circle>
+            <circle class="donut-value"
+                    cx="90" cy="90" r="67"
+                    [attr.stroke-dasharray]="
+                      (2 * Math.PI * 67 * overallProgress / 100) +
+                      ' ' + (2 * Math.PI * 67)
+                    "
+                    transform="rotate(-90 90 90)">
+            </circle>
+          </svg>
+
+          <div class="donut-label">
+            <strong>{{ overallProgress }}%</strong>
+            <span>AVERAGE</span>
+          </div>
+        </div>
+
+        <div class="reserve-box">
+          <div>
+            <span>Remaining Reserve</span>
+            <strong>158.9 M SAR</strong>
+          </div>
+          <div>
+            <span>Q3 Cash Flow Forecast</span>
+            <strong class="green-text">+42.5 M SAR</strong>
+          </div>
+        </div>
+      </article>
+
+    </section>
+
+    <!-- DASHBOARD BOTTOM -->
+    <section class="bottom-grid">
+
+      <article class="panel">
+        <div class="panel-heading compact-heading">
+          <h2>▦ UPCOMING MILESTONES</h2>
+          <span class="heading-pill purple-pill">
+            {{ milestones.length }} Pending
+          </span>
+        </div>
+
+        <div class="milestone-list">
+          <div class="milestone-item" *ngFor="let milestone of milestones">
+            <div>
+              <span>{{ milestone.project }}</span>
+              <strong>{{ milestone.name }}</strong>
+            </div>
+            <time>{{ milestone.date }}</time>
+          </div>
+        </div>
+      </article>
+
+      <article class="panel">
+        <div class="panel-heading compact-heading">
+          <h2 class="red-text">⚠ DELAYED &amp; HIGH-RISK SITES</h2>
+          <span class="heading-pill red-pill">{{ delayedProjects }} Alerts</span>
+        </div>
+
+        <button class="risk-alert" type="button" (click)="reviewRisk()">
+          <span class="risk-code">PRJ-104</span>
+          <span class="risk-copy">
+            <strong>Al-Mamar Precast Factory Expansion - Line 4</strong>
+            <small>Cost variance detected</small>
+          </span>
+          <span class="review-pill">Review</span>
+        </button>
+      </article>
+
+      <article class="panel">
+        <div class="panel-heading compact-heading">
+          <h2>♧ RESOURCE &amp; FLEET USAGE</h2>
+          <span class="heading-pill amber-pill">On-site</span>
+        </div>
+
+        <div class="resource-row">
+          <div>
+            <strong>Workforce Allocation</strong>
+            <b class="green-text">88%</b>
+          </div>
+          <div class="resource-track">
+            <span class="resource-green" style="width:88%"></span>
+          </div>
+        </div>
+
+        <div class="resource-row">
+          <div>
+            <strong>Fleet &amp; Machinery Availability</strong>
+            <b class="blue-text">92%</b>
+          </div>
+          <div class="resource-track">
+            <span class="resource-blue" style="width:92%"></span>
+          </div>
+        </div>
+
+        <div class="resource-row">
+          <div>
+            <strong>Material Stock Readiness</strong>
+            <b class="orange-text">76%</b>
+          </div>
+          <div class="resource-track">
+            <span class="resource-orange" style="width:76%"></span>
+          </div>
+        </div>
+      </article>
+
+    </section>
+  </ng-container>
+
+  <!-- PROJECT REGISTRY -->
+  <ng-container *ngIf="activeTab === 'registry'">
+
+    <section class="registry-page">
+
+      <div class="project-selector panel">
+        <label for="activeProject">Select Project</label>
+
+        <select id="activeProject"
+                [value]="selectedProjectId"
+                (change)="selectRegistryProject($event)">
+
+          <option *ngFor="let project of registryProjects"
+                  [value]="project.code">
+            {{ project.code }} — {{ project.name }} ({{ project.status }})
+          </option>
+
+        </select>
+      </div>
+
+      <!-- PROJECT BANNER -->
+      <section class="project-banner">
+
+        <div class="project-banner-info">
+          <div class="project-badges">
+            <span class="project-badge">{{ selectedRegistryProject.code }}</span>
+
+            <span class="status-badge"
+                  [class.status-risk]="selectedRegistryProject.status === 'At Risk'"
+                  [class.status-planning]="selectedRegistryProject.status === 'Planning'">
+              {{ selectedRegistryProject.status }}
+            </span>
+          </div>
+
+          <h2>{{ selectedRegistryProject.name }}</h2>
+
+          <div class="project-meta">
+            <span>Client: {{ selectedRegistryProject.client }}</span>
+            <span>Location: {{ selectedRegistryProject.location }}</span>
+            <span>Sector: {{ selectedRegistryProject.sector }}</span>
+          </div>
+        </div>
+
+        <div class="project-banner-actions">
+          <button class="btn btn-light"
+                  type="button"
+                  (click)="editProjectData()">
+            ✎ Edit Project Data
+          </button>
+          <div class="project-metrics">
+            <div>
+              <span>APPROVED BUDGET</span>
+              <strong>
+                {{ selectedRegistryProject.budget | number:'1.0-0' }}
+                <small>SAR</small>
+              </strong>
+            </div>
+
+            <div>
+              <span>PHYSICAL PROGRESS</span>
+              <strong>{{ selectedRegistryProject.progress }}%</strong>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- PROJECT DETAIL TABS -->
+      <nav class="project-detail-tabs">
+        <button [class.active]="activeProjectTab === 'contract'"
+                (click)="setProjectTab('contract')"><span class="material-symbols-outlined">description</span>Contract &amp; Data</button>
+
+        <button [class.active]="activeProjectTab === 'overview'"
+                (click)="setProjectTab('overview')"><span class="material-symbols-outlined">apartment</span>Overview &amp; Team</button>
+
+        <button [class.active]="activeProjectTab === 'scope'"
+                (click)="setProjectTab('scope')"><span class="material-symbols-outlined">article</span>Scope &amp; BOQ</button>
+
+        <button [class.active]="activeProjectTab === 'risks'"
+                (click)="setProjectTab('risks')"><span class="material-symbols-outlined">verified_user</span>Risks &amp; Changes</button>
+
+        <button [class.active]="activeProjectTab === 'documents'"
+                (click)="setProjectTab('documents')"><span class="material-symbols-outlined">mail</span>Docs &amp; Gallery</button>
+
+        <button [class.active]="activeProjectTab === 'financial'"
+                (click)="setProjectTab('financial')"><span class="material-symbols-outlined">attach_money</span>Financial Invoices</button>
+
+        <button [class.active]="activeProjectTab === 'materials'"
+                (click)="setProjectTab('materials')"><span class="material-symbols-outlined">local_shipping</span>Materials &amp; Subs</button>
+
+        <button [class.active]="activeProjectTab === 'quality'"
+                (click)="setProjectTab('quality')"><span class="material-symbols-outlined">check_circle_outline</span>Quality &amp; Safety</button>
+
+        <button [class.active]="activeProjectTab === 'closure'"
+                (click)="setProjectTab('closure')"><span class="material-symbols-outlined">workspace_premium</span>Project Closure</button>
+      </nav>
+
+      <!-- CONTRACT -->
+      <section class="detail-content"
+               *ngIf="activeProjectTab === 'contract'">
+
+        <div class="content-heading contract-heading">
+          <h2>▤ CONTRACT SPECIFICATION &amp; LEGAL DATA</h2>
+          <div class="inline-actions">
+            <button class="btn btn-primary" type="button" (click)="addDocument()">＋ Add Document</button>
+            <button class="btn btn-secondary" type="button" (click)="downloadContract()">↓ Download Contract</button>
+          </div>
+        </div>
+        <div class="contract-cards">
+          <article class="contract-data-card"><span>CONTRACT NUMBER</span><strong>{{ contract.reference }}</strong></article>
+          <article class="contract-data-card"><span>CONTRACT SIGNING DATE</span><strong>{{ contract.signingDate }}</strong></article>
+          <article class="contract-data-card"><span>TOTAL CONTRACT VALUE</span><strong class="green-text">{{ contract.value | number:'1.0-0' }} SAR</strong></article>
+          <article class="contract-data-card contract-terms"><span>CONTRACT TYPE &amp; TERMS</span><strong>{{ contract.terms }}</strong></article>
+          <article class="contract-data-card"><span>RETENTION GUARANTEE ({{ contract.retention }}%)</span><strong>{{ contract.retentionAmount | number:'1.0-0' }} SAR</strong></article>
+        </div>
+      </section>
+
+      <!-- OVERVIEW & TEAM -->
+      <section class="detail-content"
+               *ngIf="activeProjectTab === 'overview'">
+
+        <div class="content-heading">
+          <div>
+            <h2>Overview &amp; Team</h2>
+            <p>Project authorities, delivery team and key parameters</p>
+          </div>
+        </div>
+
+        <div class="detail-grid">
+          <article class="panel detail-card">
+            <h3>Project Parameters &amp; Authorities</h3>
+
+            <div class="data-row">
+              <span>Project Manager</span>
+              <strong>{{ selectedRegistryProject.manager }}</strong>
+            </div>
+            <div class="data-row">
+              <span>Supervising Consultant</span>
+              <strong>{{ selectedRegistryProject.consultant }}</strong>
+            </div>
+            <div class="data-row">
+              <span>Planned Duration</span>
+              <strong>{{ selectedRegistryProject.duration }}</strong>
+            </div>
+            <div class="data-row">
+              <span>Expected Handover</span>
+              <strong>{{ selectedRegistryProject.handover }}</strong>
+            </div>
+          </article>
+
+          <article class="panel detail-card">
+            <h3>On-site Team Members</h3>
+
+            <div class="team-member" *ngFor="let member of teamMembers">
+              <div>
+                <strong>{{ member.name }}</strong>
+                <span>{{ member.role }}</span>
+              </div>
+              <a [href]="'tel:' + member.phone">{{ member.phone }}</a>
+              <div class="record-actions">
+                <button type="button" (click)="editTeamMember(member)" [attr.aria-label]="'Edit ' + member.name">Edit</button>
+                <button type="button" class="delete-action" (click)="deleteTeamMember(member)" [attr.aria-label]="'Delete ' + member.name">Delete</button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- SCOPE & BOQ -->
+      <section class="detail-content"
+               *ngIf="activeProjectTab === 'scope'">
+
+        <div class="content-heading scope-heading">
+          <h2>▤ CONTRACTUAL SCOPE OF WORK &amp; BILL OF QUANTITIES</h2>
+          <div class="inline-actions">
+            <button class="btn btn-dark" type="button" (click)="updateScope()">✎ Update Scope</button>
+            <button class="btn btn-primary" type="button" (click)="addBoqItem()">＋ Add BOQ Item</button>
+          </div>
+        </div>
+
+        <article class="panel scope-summary">
+          <h3>APPROVED SCOPE OF WORK DESCRIPTION</h3>
+          <p class="scope-summary-arabic" dir="rtl">{{ scopeArabicDescription }}</p>
+          <p>{{ scopeDescription }}</p>
+        </article>
+
+        <div class="panel table-panel">
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>ITEM</th>
+                  <th>DESCRIPTION</th>
+                  <th>UNIT</th>
+                  <th>CONTRACT QTY</th>
+                  <th>UNIT PRICE (SAR)</th>
+                  <th>TOTAL (SAR)</th>
+                  <th>ACTIONS</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                <tr *ngFor="let item of boqItems">
+                  <td>{{ item.code }}</td>
+                  <td class="primary-cell">{{ item.description }}</td>
+                  <td>{{ item.unit }}</td>
+                  <td>{{ item.quantity | number:'1.0-2' }}</td>
+                  <td>{{ item.unitPrice | number:'1.0-2' }}</td>
+                  <td class="primary-cell">
+                    {{ item.quantity * item.unitPrice | number:'1.0-2' }}
+                  </td>
+                  <td class="record-actions">
+                    <button type="button" (click)="editBoqItem(item)" [attr.aria-label]="'Edit BOQ item ' + item.code">Edit</button>
+                    <button type="button" class="delete-action" (click)="deleteBoqItem(item)" [attr.aria-label]="'Delete BOQ item ' + item.code">Delete</button>
+                  </td>
+                </tr>
+                <tr *ngIf="boqItems.length === 0"><td colspan="7" class="empty-row">No BOQ items recorded. Click "Add BOQ Item" to add items.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- RISKS -->
+      <section class="detail-content"
+               *ngIf="activeProjectTab === 'risks'">
+
+        <div class="risk-change-grid">
+          <section>
+            <div class="content-heading risk-change-heading">
+              <h2>♧ PROJECT RISK REGISTER</h2>
+              <button class="btn btn-danger" type="button" (click)="addRisk()">＋ Add Risk</button>
+            </div>
+            <div class="empty-state" *ngIf="risks.length === 0">No risks recorded currently</div>
+            <article class="risk-list-card" *ngFor="let risk of risks">
+              <strong>{{ risk.title }}</strong>
+              <p>{{ risk.mitigation || risk.description }}</p>
+              <span>{{ risk.category || 'General' }} · {{ risk.probability || 'Medium' }} probability · {{ risk.level }} impact · {{ risk.status }}</span>
+              <div class="record-actions">
+                <button type="button" (click)="editRisk(risk)" [attr.aria-label]="'Edit risk ' + risk.title">Edit</button>
+                <button type="button" class="delete-action" (click)="deleteRisk(risk)" [attr.aria-label]="'Delete risk ' + risk.title">Delete</button>
+              </div>
+            </article>
+          </section>
+          <section>
+            <div class="content-heading risk-change-heading">
+              <h2>⚠ CHANGE ORDERS LOG</h2>
+              <button class="btn btn-amber" type="button" (click)="addChangeOrder()">＋ Add Change Order</button>
+            </div>
+            <div class="empty-state" *ngIf="changeOrders.length === 0">No change orders registered</div>
+            <article class="risk-list-card change-order-card" *ngFor="let order of changeOrders">
+              <div><strong>{{ order.reference }} · {{ order.title }}</strong><span>{{ order.requestDate }}</span></div>
+              <p>Additional amount: {{ order.amount | number:'1.0-0' }} SAR · Time extension: {{ order.extensionDays }} days</p>
+              <div class="record-actions">
+                <button type="button" (click)="editChangeOrder(order)" [attr.aria-label]="'Edit change order ' + order.reference">Edit</button>
+                <button type="button" class="delete-action" (click)="deleteChangeOrder(order)" [attr.aria-label]="'Delete change order ' + order.reference">Delete</button>
+              </div>
+            </article>
+          </section>
+        </div>
+      </section>
+
+      <!-- DOCUMENTS -->
+      <section class="detail-content"
+               *ngIf="activeProjectTab === 'documents'">
+
+        <div class="content-heading documents-heading">
+          <h2>✉ OFFICIAL CORRESPONDENCE &amp; PROJECT DOCUMENTS</h2>
+          <button class="btn btn-primary" type="button" (click)="addDocument()">＋ Add Document / Correspondence</button>
+        </div>
+
+        <div class="panel table-panel">
+          <div class="table-scroll">
+            <table>
+              <thead><tr><th>REF NO</th><th>SUBJECT</th><th>TYPE</th><th>SENDER / RECIPIENT</th><th>DATE</th><th>STATUS</th><th>ACTIONS</th></tr></thead>
+              <tbody>
+                <tr *ngFor="let document of documents">
+                  <td>{{ document.reference }}</td>
+                  <td class="primary-cell">{{ document.subject }}</td>
+                  <td>{{ document.type }}</td>
+                  <td>{{ document.sender }} / {{ document.recipient }}</td>
+                  <td>{{ document.date }}</td>
+                  <td>{{ document.status }}</td>
+                  <td class="record-actions">
+                    <button type="button" (click)="editDocument(document)" [attr.aria-label]="'Edit document ' + document.reference">Edit</button>
+                    <button type="button" class="delete-action" (click)="deleteDocument(document)" [attr.aria-label]="'Delete document ' + document.reference">Delete</button>
+                  </td>
+                </tr>
+                <tr *ngIf="documents.length === 0"><td colspan="7" class="empty-row">No documents found. Click "Add Document" to add one.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="content-heading documents-heading gallery-heading">
+          <h2>▧ SITE PHOTO GALLERY &amp; VISUAL RECORDS</h2>
+          <button class="btn btn-purple" type="button" (click)="addPhoto()">＋ Add Photo</button>
+        </div>
+        <div class="gallery-empty" aria-label="Empty site photo gallery" *ngIf="sitePhotos.length === 0"></div>
+        <div class="gallery-grid site-photo-grid" *ngIf="sitePhotos.length > 0">
+          <article class="gallery-photo" *ngFor="let photo of sitePhotos">
+            <img [src]="photo.url" [alt]="photo.title" loading="lazy">
+            <span>{{ photo.title }}</span>
+            <div class="record-actions">
+              <button type="button" (click)="editPhoto(photo)" [attr.aria-label]="'Edit photo ' + photo.title">Edit</button>
+              <button type="button" class="delete-action" (click)="deletePhoto(photo)" [attr.aria-label]="'Delete photo ' + photo.title">Delete</button>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- FINANCIAL INVOICES -->
+      <section class="detail-content"
+               *ngIf="activeProjectTab === 'financial'">
+
+        <div class="content-heading invoice-title-row">
+          <div>
+            <h2><span class="invoice-title-icon">$</span> PROJECT PROGRESS INVOICES &amp; FINANCIAL CLAIMS</h2>
+            <p>Comprehensive list of client claims &amp; subcontractor progress invoices for {{ selectedRegistryProject.name }}</p>
+          </div>
+          <button class="btn btn-primary" type="button" (click)="createProgressInvoice()">＋ Create Progress Invoice</button>
+        </div>
+
+        <div class="invoice-summary">
+          <article class="panel invoice-total-card">
+            <span>Total Contract Value</span>
+            <strong>{{ selectedRegistryProject.budget | number:'1.0-0' }} SAR</strong>
+            <small>Approved Project Budget</small>
+          </article>
+          <article class="panel invoice-client-card">
+            <span>Total Client Claims</span>
+            <strong>{{ clientClaims | number:'1.0-2' }} SAR</strong>
+            <small>Collected: <b>{{ collectedClientClaims | number:'1.0-2' }} SAR</b></small>
+          </article>
+          <article class="panel invoice-sub-card">
+            <span>Subcontractor Claims</span>
+            <strong>{{ subcontractorClaims | number:'1.0-2' }} SAR</strong>
+            <small>Invoices count: {{ subcontractorInvoiceCount }}</small>
+          </article>
+          <article class="panel invoice-pending-card">
+            <span>Pending Approvals</span>
+            <strong>{{ pendingApprovals }} invoices</strong>
+            <small>Requires workflow action</small>
+          </article>
+        </div>
+
+        <div class="invoice-filter-bar">
+          <nav class="invoice-tabs" aria-label="Invoice filters">
+            <button type="button" [class.active]="invoiceFilter === 'All'" (click)="setInvoiceFilter('All')">All Invoices ({{ invoices.length }})</button>
+            <button type="button" [class.active]="invoiceFilter === 'Client'" (click)="setInvoiceFilter('Client')">Client ({{ clientInvoiceCount }})</button>
+            <button type="button" [class.active]="invoiceFilter === 'Subcontractor'" (click)="setInvoiceFilter('Subcontractor')">Subcontractors ({{ subcontractorInvoiceCount }})</button>
+          </nav>
+          <input class="invoice-search" type="search" placeholder="Search invoice or party..." [(ngModel)]="invoiceSearch">
+        </div>
+
+        <div class="panel table-panel">
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>INVOICE #</th>
+                  <th>TYPE</th>
+                  <th>PARTY / SUBCONTRACTOR</th>
+                  <th>SUBMISSION</th>
+                  <th>DUE DATE</th>
+                  <th>CURRENT GROSS</th>
+                  <th>DEDUCTIONS (SAR)</th>
+                  <th>NET (SAR)</th>
+                  <th>STATUS</th>
+                  <th>ACTIONS</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let invoice of filteredInvoices">
+                  <td>{{ invoice.reference }}</td>
+                  <td>{{ invoice.type }}</td>
+                  <td class="primary-cell">{{ invoice.party }}</td>
+                  <td>{{ invoice.submissionDate }}</td>
+                  <td>{{ invoice.dueDate }}</td>
+                  <td>{{ invoice.gross | number:'1.0-0' }}</td>
+                  <td class="red-text">-{{ invoice.deductions | number:'1.0-0' }}</td>
+                  <td class="primary-cell">{{ invoice.net | number:'1.0-0' }}</td>
+                  <td><span class="status-chip" [class.status-paid]="invoice.status === 'Paid'" [class.status-draft]="invoice.status === 'Draft'">{{ invoice.status }}</span></td>
+                  <td class="invoice-actions">
+                    <button type="button" [attr.aria-label]="'View ' + invoice.reference" title="View invoice">◉</button>
+                    <button type="button" (click)="editInvoice(invoice)" [attr.aria-label]="'Edit ' + invoice.reference" title="Edit invoice">✎</button>
+                    <button type="button" class="delete-action" (click)="removeInvoice(invoice)" [attr.aria-label]="'Delete ' + invoice.reference" title="Delete invoice">▤</button>
+                  </td>
+                </tr>
+                <tr *ngIf="filteredInvoices.length === 0"><td colspan="10" class="empty-row">No matching invoices found.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- MATERIALS & SUBCONTRACTORS -->
+      <section class="detail-content"
+               *ngIf="activeProjectTab === 'materials'">
+
+        <div class="registry-log-section">
+          <div class="content-heading log-heading">
+            <h2><span class="log-icon material-symbols-outlined">local_shipping</span> APPROVED MATERIALS &amp; SUBMITTALS</h2>
+            <button class="btn btn-amber" type="button" (click)="addMaterial()">＋ Add Material</button>
+          </div>
+          <div class="empty-state" *ngIf="materials.length === 0">No approved materials found. Click "Add Material" to create.</div>
+          <div class="panel table-panel" *ngIf="materials.length > 0">
+            <div class="table-scroll"><table>
+              <thead><tr><th>MATERIAL</th><th>SUBMITTAL REF</th><th>APPROVED SUPPLIER</th><th>APPROVAL STATUS</th><th>ACTIONS</th></tr></thead>
+              <tbody><tr *ngFor="let material of materials"><td class="primary-cell">{{ material.name }}</td><td>{{ material.reference }}</td><td>{{ material.supplier }}</td><td><span class="status-chip">{{ material.status }}</span></td><td class="record-actions"><button type="button" (click)="editMaterial(material)" [attr.aria-label]="'Edit material ' + material.name">Edit</button><button type="button" class="delete-action" (click)="deleteMaterial(material)" [attr.aria-label]="'Delete material ' + material.name">Delete</button></td></tr></tbody>
+            </table></div>
+          </div>
+        </div>
+
+        <div class="registry-log-section">
+          <div class="content-heading log-heading">
+            <h2><span class="log-icon material-symbols-outlined">group</span> SUBCONTRACTORS LOG</h2>
+            <button class="btn btn-primary" type="button" (click)="addSubcontractor()">＋ Add Subcontractor</button>
+          </div>
+          <div class="empty-state" *ngIf="subcontractors.length === 0">No subcontractors found. Click "Add Subcontractor".</div>
+          <div class="subcontractor-grid" *ngIf="subcontractors.length > 0">
+            <article class="panel subcontractor-card" *ngFor="let subcontractor of subcontractors">
+              <strong>{{ subcontractor.name }}</strong><span>{{ subcontractor.trade }}</span>
+              <div class="data-row"><span>Contract Value</span><b>{{ subcontractor.value | number:'1.0-2' }} SAR</b></div>
+              <div class="data-row"><span>Progress</span><b>{{ subcontractor.progress }}%</b></div>
+              <div class="data-row"><span>Status</span><b>{{ subcontractor.status }}</b></div>
+              <div class="record-actions">
+                <button type="button" (click)="editSubcontractor(subcontractor)" [attr.aria-label]="'Edit subcontractor ' + subcontractor.name">Edit</button>
+                <button type="button" class="delete-action" (click)="deleteSubcontractor(subcontractor)" [attr.aria-label]="'Delete subcontractor ' + subcontractor.name">Delete</button>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- QUALITY & SAFETY -->
+      <section class="detail-content"
+               *ngIf="activeProjectTab === 'quality'">
+
+        <div class="registry-log-section">
+          <div class="content-heading log-heading">
+            <h2><span class="log-icon material-symbols-outlined">check_circle_outline</span> QA/QC &amp; SAFETY INSPECTION LOG</h2>
+            <button class="btn btn-success" type="button" (click)="addObservation()">＋ Add QA/Safety Observation</button>
+          </div>
+          <div class="empty-state" *ngIf="observations.length === 0">No QA/QC observations logged.</div>
+          <div class="panel table-panel" *ngIf="observations.length > 0">
+            <div class="table-scroll"><table>
+              <thead><tr><th>REFERENCE</th><th>CATEGORY</th><th>DETAILS</th><th>SEVERITY</th><th>STATUS</th><th>ACTIONS</th></tr></thead>
+              <tbody><tr *ngFor="let observation of observations"><td>{{ observation.reference }}</td><td>{{ observation.category }}</td><td class="primary-cell">{{ observation.details }}</td><td>{{ observation.severity }}</td><td>{{ observation.status }}</td><td class="record-actions"><button type="button" (click)="editObservation(observation)" [attr.aria-label]="'Edit observation ' + observation.reference">Edit</button><button type="button" class="delete-action" (click)="deleteObservation(observation)" [attr.aria-label]="'Delete observation ' + observation.reference">Delete</button></td></tr></tbody>
+            </table></div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- PROJECT CLOSURE -->
+      <section class="detail-content closure-content"
+               *ngIf="activeProjectTab === 'closure'">
+        <article class="punch-progress-banner">
+          <div class="punch-banner-heading">
+            <span>CLOSURE STATUS:</span>
+            <strong>Punch list resolution in progress</strong>
+          </div>
+          <div class="punch-banner-metrics">
+            <div><span>Snag List Progress:</span><strong>{{ closedSnags }} / {{ snagItems.length }} Completed</strong></div>
+            <div><span>Retention Release Value:</span><strong>{{ contract.retentionAmount | number:'1.0-0' }} SAR</strong></div>
+          </div>
+        </article>
+
+        <section class="closure-list-section">
+          <div class="content-heading log-heading">
+            <h2><span class="material-symbols-outlined closure-snag-icon">task_alt</span> SNAG &amp; PUNCH LIST ITEMS</h2>
+            <button class="btn btn-primary" type="button" (click)="addSnagItem()">
+              <span class="material-symbols-outlined">add</span> Add Snag Item
+            </button>
+          </div>
+          <div class="empty-state" *ngIf="snagItems.length === 0">No snag items logged. Click "Add Snag Item" to create.</div>
+          <div class="panel table-panel" *ngIf="snagItems.length > 0">
+            <div class="table-scroll"><table>
+              <thead><tr><th>ITEM</th><th>DESCRIPTION</th><th>LOCATION</th><th>RESPONSIBLE PARTY</th><th>STATUS</th><th>ACTIONS</th></tr></thead>
+              <tbody><tr *ngFor="let snag of snagItems"><td>{{ snag.reference }}</td><td>{{ snag.description }}</td><td>{{ snag.location }}</td><td>{{ snag.responsibleParty }}</td><td>{{ snag.status }}</td><td class="record-actions"><button type="button" (click)="editSnagItem(snag)" [attr.aria-label]="'Edit snag item ' + snag.reference">Edit</button><button type="button" class="delete-action" (click)="deleteSnagItem(snag)" [attr.aria-label]="'Delete snag item ' + snag.reference">Delete</button></td></tr></tbody>
+            </table></div>
+          </div>
+        </section>
+
+        <section class="closure-list-section">
+          <div class="content-heading log-heading handover-heading">
+            <h2><span class="material-symbols-outlined closure-certificate-icon">workspace_premium</span> HANDOVER &amp; CLEARANCE CERTIFICATES</h2>
+            <button class="btn btn-purple" type="button" (click)="addHandoverCertificate()">
+              <span class="material-symbols-outlined">add</span> Add Handover Certificate
+            </button>
+          </div>
+          <div class="empty-state" *ngIf="handoverCertificates.length === 0">No handover certificates added.</div>
+          <div class="panel table-panel" *ngIf="handoverCertificates.length > 0">
+            <div class="table-scroll"><table>
+              <thead><tr><th>CERTIFICATE TYPE</th><th>CERTIFICATE NO</th><th>NOTES</th><th>ACTIONS</th></tr></thead>
+              <tbody><tr *ngFor="let certificate of handoverCertificates"><td>{{ certificate.type }}</td><td class="primary-cell">{{ certificate.reference }}</td><td>{{ certificate.notes || '—' }}</td><td class="record-actions"><button type="button" (click)="editHandoverCertificate(certificate)" [attr.aria-label]="'Edit certificate ' + certificate.reference">Edit</button><button type="button" class="delete-action" (click)="deleteHandoverCertificate(certificate)" [attr.aria-label]="'Delete certificate ' + certificate.reference">Delete</button></td></tr></tbody>
+            </table></div>
+          </div>
+        </section>
+      </section>
+
+    </section>
+  </ng-container>
+
+  <!-- GANTT SCHEDULE -->
+  <ng-container *ngIf="activeTab === 'schedule'">
+
+    <section class="schedule-page">
+      <div class="project-selector panel">
+        <label for="scheduleProject">Select Active Project</label>
+        <select id="scheduleProject" [value]="selectedProjectId" (change)="selectRegistryProject($event)">
+          <option *ngFor="let project of registryProjects" [value]="project.code">{{ project.code }} - {{ project.name }} ({{ project.status }})</option>
+        </select>
+      </div>
+
+      <div class="page-heading schedule-heading panel">
+        <div>
+          <h2><span class="material-symbols-outlined">calendar_month</span> Interactive Time Schedule Engine</h2>
+          <p>Track phases, dependencies, SV and critical path for {{ selectedRegistryProject.name }}</p>
+        </div>
+
+        <div class="inline-actions">
+          <button class="btn btn-critical"
+                  [class.critical-off]="!toggleCriticalPath"
+                  type="button"
+                  (click)="toggleCriticalPathView()">
+            <span class="material-symbols-outlined">local_fire_department</span> Critical Path
+          </button>
+          <button class="btn btn-export"
+                  type="button"
+                  (click)="exportSchedule()">
+            <span class="material-symbols-outlined">download</span> Export Schedule
+          </button>
+
+          <button class="btn btn-dark"
+                  type="button"
+                  (click)="addActivity()">
+            <span class="material-symbols-outlined">add</span> Add Activity
+          </button>
+        </div>
+        <div class="schedule-tools">
+          <label class="schedule-search">
+            <input type="search" placeholder="Search activity code or title..." [(ngModel)]="scheduleSearch">
+            <span class="material-symbols-outlined">search</span>
+          </label>
+          <div>Calculated Weighted Progress: <strong>{{ weightedScheduleProgress }}%</strong></div>
+        </div>
+      </div>
+
+      <div class="panel schedule-panel">
+        <div class="gantt-scroll">
+          <div class="gantt-grid">
+            <div class="gantt-header">
+              <div>CODE</div><div>ACTIVITY NAME</div><div>START</div><div>END</div>
+              <div>DURATION</div><div>DEP</div><div>ASSIGNEE</div><div>WEIGHT %</div>
+              <div>PROGRESS BAR</div><div>STATUS</div><div>ACTIONS</div>
+            </div>
+
+            <ng-container *ngFor="let phase of filteredSchedulePhases">
+              <div class="phase-row">
+                <strong class="phase-code">{{ phase.code }}</strong>
+                <div class="phase-title">
+                  <span class="phase-icon material-symbols-outlined">layers</span>
+                  <strong>{{ phase.name }}</strong>
+                </div>
+                <strong class="phase-weight">{{ phase.weight }}%</strong>
+                <span class="phase-track"><span [style.width.%]="phase.progress"></span></span>
+              </div>
+
+              <div class="activity-row"
+                   *ngFor="let activity of phase.activities"
+                   [class.critical-row]="activity.critical && toggleCriticalPath">
+                <div class="activity-code">{{ activity.code }}</div>
+                <div class="activity-name">
+                  <span *ngIf="activity.critical && toggleCriticalPath" class="material-symbols-outlined critical-icon" aria-hidden="true">local_fire_department</span>
+                  <strong>{{ activity.name }}</strong>
+                </div>
+                <div>{{ activity.startDate }}</div>
+                <div>{{ activity.endDate }}</div>
+                <div><strong>{{ activity.duration }}</strong></div>
+                <div><span class="dependency-chip">{{ activity.dependency }}</span></div>
+                <div class="assignee-cell">{{ activity.assignee }}</div>
+                <div>{{ activity.weight }}%</div>
+                <div class="quick-progress">
+                  <div><span>{{ activity.progress }}%</span><button type="button" (click)="toggleActivityProgress(activity)">Quick Toggle</button></div>
+                  <div class="activity-timeline"><span class="gantt-bar" [class.complete]="activity.progress === 100" [style.width.%]="activity.progress"></span></div>
+                </div>
+                <div><span class="schedule-status" [class.completed]="activity.status === 'Completed'" [class.at-risk]="activity.status === 'At Risk'">{{ activity.status }}</span></div>
+                <div class="schedule-actions">
+                  <button type="button" (click)="editActivity(activity)" [attr.aria-label]="'Edit ' + activity.name" [title]="'Edit ' + activity.name"><span class="material-symbols-outlined">edit</span></button>
+                  <button type="button" (click)="deleteActivity(phase, activity)" [attr.aria-label]="'Delete ' + activity.name" [title]="'Delete ' + activity.name"><span class="material-symbols-outlined">delete_outline</span></button>
+                </div>
+              </div>
+            </ng-container>
+            <div class="schedule-empty" *ngIf="filteredSchedulePhases.length === 0">No activities match your search.</div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+  </ng-container>
+
+  <!-- DAILY SITE REPORTS -->
+  <ng-container *ngIf="activeTab === 'reports'">
+    <section class="report-page">
+      <div class="project-selector panel">
+        <label for="reportProject">Select Active Project</label>
+        <select id="reportProject" [value]="selectedProjectId" (change)="selectRegistryProject($event)">
+          <option *ngFor="let project of registryProjects" [value]="project.code">{{ project.code }} - {{ project.name }} ({{ project.status }})</option>
+        </select>
+      </div>
+      <div class="report-header">
+        <div>
+          <h2><span class="material-symbols-outlined report-header-icon">description</span> Daily Site Report Module <span class="report-status"
+                [class.approved]="reportStatus === 'Approved'"
+                [class.rejected]="reportStatus === 'Rejected'">{{ reportStatus }}</span></h2>
+          <p>Site: {{ selectedRegistryProject.name }} · Ref: {{ report.reference }} · Eng: {{ report.preparedBy }}</p>
+        </div>
+        <div class="report-header-actions">
+          <span class="autosaved"><span class="material-symbols-outlined">schedule</span> Auto-saved at {{ currentTime }}</span>
+          <button class="btn btn-reject"
+                  type="button"
+                  *ngIf="reportStatus === 'Submitted'"
+                  (click)="rejectReport()">
+            <span class="material-symbols-outlined">thumb_down</span> Reject
+          </button>
+          <button class="btn btn-success"
+                  type="button"
+                  *ngIf="reportStatus === 'Submitted'"
+                  (click)="approveReport()">
+            <span class="material-symbols-outlined">thumb_up</span> Approve Report
+          </button>
+        </div>
+      </div>
+      <div class="report-grid">
+        <div class="report-grid-row report-grid-row-top">
+          <article class="panel report-card weather-card">
+            <div class="report-card-title"><h3><span class="material-symbols-outlined report-icon weather-icon">sunny</span>1. WEATHER CONDITIONS</h3></div>
+            <div class="weather-reading">
+              <div><span>Status</span><strong>{{ report.weather }}</strong></div>
+              <div><span>Temp</span><strong>{{ report.temperature }}°C</strong></div>
+              <div><span>Wind</span><strong>{{ report.windSpeed }} km/h</strong></div>
+            </div>
+          </article>
+
+          <article class="panel report-card">
+            <div class="report-card-title"><h3><span class="material-symbols-outlined report-icon workforce-icon">group</span>2. SITE WORKFORCE</h3><span class="heading-pill blue-tag">{{ report.workforce }} Total</span></div>
+            <div class="report-data-row" *ngFor="let group of report.workforceBreakdown"><span>{{ group.role }}</span><strong>{{ group.count }}</strong></div>
+          </article>
+
+          <article class="panel report-card">
+            <div class="report-card-title"><h3><span class="material-symbols-outlined report-icon equipment-icon">local_shipping</span>3. HEAVY EQUIPMENT</h3></div>
+            <div class="report-list-row" *ngFor="let item of report.equipment">
+              <div><strong>{{ item.name }}</strong><small>{{ item.hours }} hrs</small></div>
+              <span class="status-chip" [class.status-paid]="item.status === 'Operational'" [class.status-draft]="item.status === 'Maintenance'">{{ item.status }}</span>
+            </div>
+          </article>
+        </div>
+
+        <div class="report-grid-row report-grid-row-middle">
+          <article class="panel report-card">
+            <div class="report-card-title"><h3><span class="material-symbols-outlined report-icon work-icon">engineering</span>4. EXECUTED WORK LOG</h3></div>
+            <div class="executed-work" *ngFor="let work of report.executedWorks">
+              <strong>{{ work.description }}</strong>
+              <div class="executed-work-meta"><span>Loc: {{ work.zone }}</span><strong>{{ work.quantity }}</strong></div>
+              <div class="executed-work-meta"><span></span><small>Progress: {{ work.progress }}%</small></div>
+            </div>
+          </article>
+
+          <article class="panel report-card">
+            <div class="report-card-title"><h3><span class="material-symbols-outlined report-icon materials-icon">local_shipping</span>5. RECEIVED MATERIALS</h3></div>
+            <div class="report-list-row" *ngFor="let material of report.materials">
+              <div><strong>{{ material.name }}</strong><span>{{ material.quantity }} · {{ material.supplier }}</span></div>
+              <span class="status-chip status-paid">{{ material.status }}</span>
+            </div>
+          </article>
+        </div>
+
+        <article class="panel report-card">
+          <div class="report-card-title"><h3><span class="material-symbols-outlined report-icon obstacles-icon">gpp_maybe</span>6. OBSTACLES, CONSULTANT NOTES &amp; NEXT DAY PLAN</h3></div>
+          <div class="report-notes-grid">
+            <div class="report-note consultant-note"><strong>Consultant Instructions:</strong><p>{{ report.consultantNote }}</p></div>
+            <div class="report-note next-plan"><strong>Next Day Planned Activities:</strong><p>{{ report.nextDayPlan }}</p></div>
+          </div>
+        </article>
+      </div>
+    </section>
+  </ng-container>
+
+  <div class="modal-backdrop" *ngIf="isProjectModalOpen" (click)="closeProjectModal()">
+    <section class="workflow-modal direct-project-modal" role="dialog" aria-modal="true" aria-labelledby="directProjectTitle" (click)="$event.stopPropagation()">
+      <header class="workflow-modal-header">
+        <div class="workflow-heading-icon"><span class="material-symbols-outlined">apartment</span></div>
+        <div>
+          <h2 id="directProjectTitle">{{ isEditingProject ? 'EDIT PROJECT DATA' : 'ADD NEW DIRECT PROJECT (NO TENDER REQUIRED)' }}</h2>
+          <p>Enter and maintain technical, contract, BOQ, team, and risk data</p>
+        </div>
+        <button class="modal-close" type="button" aria-label="Close dialog" (click)="closeProjectModal()">×</button>
+      </header>
+
+      <nav class="project-wizard-tabs" aria-label="New project setup steps">
+        <button type="button" *ngFor="let tab of projectFormTabs; let index = index"
+                [class.active]="projectFormTab === index"
+                (click)="selectProjectFormTab(index)">
+          <span class="material-symbols-outlined">{{ ['apartment', 'description', 'article', 'groups', 'verified_user'][index] }}</span>
+          {{ tab }}
+        </button>
+      </nav>
+
+      <div class="workflow-modal-body">
+        <div class="form-step" *ngIf="projectFormTab === 0">
+          <div class="form-grid form-grid-three">
+            <label>Project ID/Code *<input [(ngModel)]="projectForm.code" name="projectCode" [readonly]="isEditingProject" required></label>
+            <label>Sector *
+              <select [(ngModel)]="projectForm.sector" name="projectSector">
+                <option>Commercial</option><option>Construction</option><option>Infrastructure</option><option>Industrial</option><option>Logistics</option>
+              </select>
+            </label>
+            <label>Project Status *
+              <select [(ngModel)]="projectForm.status" name="projectStatus">
+                <option value="Active">Active</option><option value="Planning">Planning</option><option value="At Risk">At Risk</option>
+              </select>
+            </label>
+          </div>
+          <div class="form-grid">
+            <label>Project Name (Arabic) *<input [(ngModel)]="projectForm.nameAr" name="projectNameAr" placeholder="مثال: برج الأعمال التجاري بالرياض"></label>
+            <label>Project Name (English) *<input [(ngModel)]="projectForm.nameEn" name="projectNameEn" placeholder="e.g. Riyadh Commercial Business Tower"></label>
+          </div>
+          <section class="master-data-box">
+            <div class="master-data-title"><label for="projectClient">Client Entity (Select Master Data or Enter) *</label><span>Master Settings</span></div>
+            <select id="projectClient" name="masterClient" (change)="selectProjectClient($event)">
+              <option value="">-- Select from Master Clients List --</option>
+              <option value="basmat">Basmat Real Estate</option>
+              <option value="housing">Ministry of Housing</option>
+              <option value="custom">Other / Enter Manually</option>
+            </select>
+            <div class="form-grid">
+              <input aria-label="Client Name Arabic" [(ngModel)]="projectForm.clientAr" name="clientNameAr" placeholder="Client Name (Arabic) *">
+              <input aria-label="Client Name English" [(ngModel)]="projectForm.clientEn" name="clientNameEn" placeholder="Client Name (English) *">
+            </div>
+          </section>
+          <section class="master-data-box">
+            <div class="master-data-title"><label for="projectManager">Project Manager (Select Master Data or Enter) *</label><span>Master Settings</span></div>
+            <select id="projectManager" name="masterManager" (change)="selectProjectManager($event)">
+              <option value="">-- Select Manager from Master List --</option>
+              <option value="fahad">Eng. Fahad Al-Otaibi</option>
+              <option value="tariq">Eng. Tariq Al-Jameel</option>
+              <option value="sara">Eng. Sara Al-Hassan</option>
+            </select>
+            <div class="form-grid">
+              <input aria-label="Project Manager Arabic" [(ngModel)]="projectForm.managerAr" name="managerAr">
+              <input aria-label="Project Manager English" [(ngModel)]="projectForm.managerEn" name="managerEn">
+            </div>
+          </section>
+          <div class="form-grid">
+            <section class="master-data-box">
+              <label for="projectConsultant">Supervising Consultant</label>
+              <select id="projectConsultant" name="projectConsultant" (change)="selectProjectConsultant($event)">
+                <option value="">-- Select Consultant --</option><option value="arabic">الشركة العربية للاستشارات الهندسية</option><option value="dar">Dar Al-Handasah</option>
+              </select>
+              <input aria-label="Consultant name" [(ngModel)]="projectForm.consultantAr" name="consultantName">
+            </section>
+            <section class="master-data-box">
+              <label for="projectLocation">Location / City</label>
+              <select id="projectLocation" name="projectLocation" (change)="selectProjectLocation($event)">
+                <option value="">-- Select Location --</option><option value="riyadh">Riyadh</option><option value="jeddah">Jeddah</option><option value="dammam">Dammam</option><option value="other">Other / Enter Manually</option>
+              </select>
+              <input aria-label="Project location Arabic" [(ngModel)]="projectForm.locationAr" name="locationAr">
+            </section>
+          </div>
+        </div>
+
+        <div class="form-step" *ngIf="projectFormTab === 1">
+          <div class="form-grid form-grid-three contract-form-grid">
+            <label>Contract Number *<input [(ngModel)]="projectForm.contractNumber" name="newProjectContract"></label>
+            <label>Approved Budget (SAR) *<input class="approved-budget-input" type="number" min="1" [(ngModel)]="projectForm.budget" name="newProjectBudget"></label>
+            <label>Cost to Date (SAR)<input type="number" min="0" [(ngModel)]="projectForm.actualCost" name="newProjectActualCost"></label>
+            <label>Planned Start Date *<input type="date" [(ngModel)]="projectForm.plannedStartDate" name="newProjectStartDate"></label>
+            <label>Planned End Date *<input type="date" [(ngModel)]="projectForm.plannedEndDate" name="newProjectEndDate"></label>
+            <label>Duration (Months) *<input type="number" min="1" [(ngModel)]="projectForm.durationMonths" name="newProjectDuration"></label>
+          </div>
+          <div class="form-grid contract-summary-grid">
+            <label>Physical Progress (%)<input type="number" min="0" max="100" [(ngModel)]="projectForm.progress" name="newProjectProgress"></label>
+            <label>Retention Amount (SAR)<input type="number" min="0" [max]="projectForm.budget || 0" [(ngModel)]="projectForm.retentionAmount" name="newProjectRetentionAmount"></label>
+          </div>
+          <label class="full-form-field">Scope of Work Summary
+            <textarea rows="3" [(ngModel)]="projectForm.scope" name="newProjectScope" placeholder="Enter the approved project scope..."></textarea>
+          </label>
+        </div>
+
+        <div class="form-step" *ngIf="projectFormTab === 2">
+          <div class="wizard-list-heading">
+            <div><h3>Bill of Quantities Items</h3><p>Add and manage active bill of quantities</p></div>
+            <button class="btn btn-dark wizard-add-button" type="button" (click)="addBoqLine()">
+              <span class="material-symbols-outlined">add</span> Add BOQ Line
+            </button>
+          </div>
+          <div class="wizard-boq-list">
+            <div class="wizard-boq-row" *ngFor="let item of projectForm.boqItems; let index = index" [class.record-editing]="index === editingProjectBoqLineIndex">
+              <label>Item<input [(ngModel)]="item.code" name="boqCode{{ index }}" [disabled]="isEditingProject && editingProjectBoqLineIndex !== index"></label>
+              <label class="boq-description">Description<input [(ngModel)]="item.description" name="boqDescription{{ index }}" [disabled]="isEditingProject && editingProjectBoqLineIndex !== index"></label>
+              <label>Qty<input type="number" min="0" [(ngModel)]="item.quantity" name="boqQuantity{{ index }}" [disabled]="isEditingProject && editingProjectBoqLineIndex !== index"></label>
+              <label>Unit Price<input type="number" min="0" [(ngModel)]="item.unitPrice" name="boqUnitPrice{{ index }}" [disabled]="isEditingProject && editingProjectBoqLineIndex !== index"></label>
+              <div class="wizard-row-actions">
+                <button type="button" (click)="editProjectBoqLine(index)" [attr.aria-label]="'Edit BOQ line ' + item.code">Edit</button>
+                <button type="button" class="wizard-delete-button" [attr.aria-label]="'Delete BOQ line ' + item.code" (click)="removeBoqLine(index)">Delete</button>
+              </div>
+            </div>
+            <div class="wizard-empty-row" *ngIf="projectForm.boqItems.length === 0">No BOQ lines yet. Add a line to define the project quantities.</div>
+          </div>
+        </div>
+
+        <div class="form-step" *ngIf="projectFormTab === 3">
+          <div class="wizard-list-heading">
+            <div><h3>Project Team Members</h3><p>Manage key site engineering personnel</p></div>
+            <button class="btn btn-dark wizard-add-button" type="button" (click)="addProjectTeamMember()">
+              <span class="material-symbols-outlined">add</span> Add Team Member
+            </button>
+          </div>
+          <div class="wizard-team-list">
+            <div class="wizard-team-row" *ngFor="let member of projectForm.teamMembers; let index = index" [class.record-editing]="index === editingProjectTeamMemberIndex">
+              <label>Name<input [(ngModel)]="member.name" name="teamName{{ index }}" [disabled]="isEditingProject && editingProjectTeamMemberIndex !== index"></label>
+              <label>Role<input [(ngModel)]="member.role" name="teamRole{{ index }}" [disabled]="isEditingProject && editingProjectTeamMemberIndex !== index"></label>
+              <label>Phone<input type="tel" [(ngModel)]="member.phone" name="teamPhone{{ index }}" [disabled]="isEditingProject && editingProjectTeamMemberIndex !== index"></label>
+              <label>Email<input type="email" [(ngModel)]="member.email" name="teamEmail{{ index }}" [disabled]="isEditingProject && editingProjectTeamMemberIndex !== index"></label>
+              <div class="wizard-row-actions">
+                <button type="button" (click)="editProjectTeamMember(index)" [attr.aria-label]="'Edit team member ' + member.name">Edit</button>
+                <button type="button" class="wizard-delete-button" [attr.aria-label]="'Delete team member ' + member.name" (click)="removeProjectTeamMember(index)">Delete</button>
+              </div>
+            </div>
+            <div class="wizard-empty-row" *ngIf="projectForm.teamMembers.length === 0">No team members yet. Add key site personnel.</div>
+          </div>
+        </div>
+
+        <div class="form-step" *ngIf="projectFormTab === 4">
+          <div class="wizard-list-heading">
+            <div><h3>Risk Register &amp; Mitigation</h3><p>Register project operational risks</p></div>
+            <button class="btn btn-dark wizard-add-button" type="button" (click)="addProjectRisk()">
+              <span class="material-symbols-outlined">add</span> Add Risk
+            </button>
+          </div>
+          <div class="wizard-risk-list">
+            <div class="wizard-risk-row" *ngFor="let risk of projectForm.risks; let index = index" [class.record-editing]="index === editingProjectRiskIndex">
+              <div class="wizard-risk-fields">
+                <label>Risk Title<input [(ngModel)]="risk.title" name="riskTitle{{ index }}" [disabled]="isEditingProject && editingProjectRiskIndex !== index"></label>
+                <label>Impact
+                  <select [(ngModel)]="risk.impact" name="riskImpact{{ index }}" [disabled]="isEditingProject && editingProjectRiskIndex !== index">
+                    <option>Low</option><option>Medium</option><option>High</option><option>Critical</option>
+                  </select>
+                </label>
+              </div>
+              <label>Mitigation Strategy<input [(ngModel)]="risk.mitigation" name="riskMitigation{{ index }}" [disabled]="isEditingProject && editingProjectRiskIndex !== index"></label>
+              <div class="wizard-row-actions">
+                <button type="button" (click)="editProjectRisk(index)" [attr.aria-label]="'Edit project risk ' + risk.title">Edit</button>
+                <button type="button" class="wizard-delete-button" [attr.aria-label]="'Delete project risk ' + risk.title" (click)="removeProjectRisk(index)">Delete</button>
+              </div>
+            </div>
+            <div class="wizard-empty-row" *ngIf="projectForm.risks.length === 0">No risks have been recorded.</div>
+          </div>
+        </div>
+
+        <p class="form-error" *ngIf="projectFormError">{{ projectFormError }}</p>
+      </div>
+
+      <footer class="workflow-modal-footer">
+        <span>* All parameters will be compiled automatically</span>
+        <div>
+          <button class="btn btn-secondary" type="button" (click)="closeProjectModal()">Cancel</button>
+          <button class="btn btn-primary wizard-submit-button" type="button" (click)="saveProjectForm()">
+            <span class="material-symbols-outlined">save</span>
+            {{ isEditingProject ? 'Save Changes' : 'Create Project' }}
+          </button>
+        </div>
+      </footer>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" *ngIf="isTenderModalOpen" (click)="closeTenderModal()">
+    <section class="workflow-modal tender-conversion-modal" role="dialog" aria-modal="true" aria-labelledby="tenderConversionTitle" (click)="$event.stopPropagation()">
+      <header class="workflow-modal-header tender-modal-header">
+        <div class="workflow-heading-icon"><span class="material-symbols-outlined">auto_awesome</span></div>
+        <div>
+          <h2 id="tenderConversionTitle">AUTOMATIC TENDER-TO-PROJECT CONVERSION</h2>
+          <p>Zero manual re-entry. Instant project creation trigger</p>
+        </div>
+        <button class="modal-close" type="button" aria-label="Close dialog" (click)="closeTenderModal()">×</button>
+      </header>
+
+      <div class="tender-modal-body" *ngIf="selectedTender as tender">
+        <label class="tender-select-label" for="awardTender">1. Select Tender to Award &amp; Convert:</label>
+        <select id="awardTender" [(ngModel)]="selectedTenderReference" name="awardTender">
+          <option *ngFor="let item of availableTenders" [value]="item.reference">
+            {{ item.reference }} - {{ item.title }} ({{ item.budget | number:'1.0-0' }} SAR)
+          </option>
+        </select>
+
+        <section class="mapping-preview">
+          <div class="mapping-preview-heading"><strong>AUTOMATIC FIELD MAPPING PREVIEW</strong><span>14 FIELDS MAPPED</span></div>
+          <div class="mapping-grid">
+            <div><span>Tender No → Source Ref</span><strong>{{ tender.reference }}</strong></div>
+            <div><span>Value → Approved Budget</span><strong class="green-text">{{ tender.budget | number:'1.0-0' }} SAR</strong></div>
+            <div><span>Owning Entity</span><strong>{{ tender.client }}</strong></div>
+            <div><span>Site Location</span><strong>{{ tender.location }}</strong></div>
+          </div>
+        </section>
+
+        <div class="conversion-notice">
+          <span class="material-symbols-outlined">check_circle</span>
+          <p>Conversion event will be logged in Audit Trail and Tender status updated to "Won/Awarded".<br>Generates initial BOQ, Risk Register, Team, and Schedule phases.</p>
+        </div>
+        <p class="form-error" *ngIf="projectFormError">{{ projectFormError }}</p>
+      </div>
+
+      <footer class="workflow-modal-footer tender-modal-footer">
+        <button class="btn btn-secondary" type="button" (click)="closeTenderModal()">Cancel</button>
+        <button class="btn btn-dark" type="button" (click)="executeTenderConversion()">
+          <span class="material-symbols-outlined">auto_awesome</span>
+          Execute Award &amp; Instant Conversion
+        </button>
+      </footer>
+    </section>
+  </div>
+
+  <div class="modal-backdrop action-modal-backdrop invoice-wizard-backdrop" *ngIf="isInvoiceWizardOpen" (click)="closeInvoiceWizard()">
+    <section class="workflow-modal invoice-wizard-modal" role="dialog" aria-modal="true" aria-labelledby="invoiceWizardTitle" (click)="$event.stopPropagation()">
+      <header class="invoice-wizard-header">
+        <span class="invoice-wizard-icon material-symbols-outlined">calculate</span>
+        <div>
+          <h2 id="invoiceWizardTitle">Create New Progress Invoice</h2>
+          <p>Automatic quantities, deductions &amp; tax calculations</p>
+        </div>
+        <button class="modal-close" type="button" aria-label="Close dialog" (click)="closeInvoiceWizard()">×</button>
+      </header>
+
+      <nav class="invoice-wizard-steps" aria-label="Invoice creation steps">
+        <button type="button" *ngFor="let step of invoiceWizardSteps; let index = index"
+                [class.active]="invoiceWizardStep === index"
+                [class.completed]="invoiceWizardStep > index"
+                [disabled]="index > invoiceWizardStep"
+                (click)="goToInvoiceWizardStep(index)">
+          <span>{{ index + 1 }}</span>{{ step }}
+        </button>
+      </nav>
+
+      <div class="invoice-wizard-body">
+        <ng-container *ngIf="invoiceWizardStep === 0">
+          <div class="invoice-wizard-grid">
+            <label>Invoice Type *
+              <select [(ngModel)]="invoiceForm.type" name="invoiceType" (change)="updateInvoiceType()">
+                <option value="Client">Client Invoice (Submitted to Owner)</option>
+                <option value="Subcontractor">Subcontractor Invoice</option>
+              </select>
+            </label>
+            <label>Contracted Project *
+              <select [(ngModel)]="invoiceForm.projectCode" name="invoiceProject" (change)="selectInvoiceProject()">
+                <option *ngFor="let project of registryProjects" [value]="project.code">{{ project.code }} - {{ project.name }}</option>
+              </select>
+            </label>
+            <label>Invoice Number *
+              <input [(ngModel)]="invoiceForm.reference" name="invoiceNumber">
+            </label>
+            <label>{{ invoiceForm.type === 'Client' ? 'Client Name *' : 'Subcontractor Name *' }}
+              <input [(ngModel)]="invoiceForm.party" name="invoiceParty">
+            </label>
+            <label>Period (Arabic) *
+              <input dir="rtl" [(ngModel)]="invoiceForm.period" name="invoicePeriod">
+            </label>
+            <label>Submission Date *
+              <input type="date" [(ngModel)]="invoiceForm.submissionDate" name="invoiceSubmissionDate">
+            </label>
+            <label>Payment Terms (Days)
+              <select [(ngModel)]="invoiceForm.paymentTerms" name="invoicePaymentTerms">
+                <option [ngValue]="15">15 Days</option><option [ngValue]="30">30 Days</option>
+                <option [ngValue]="45">45 Days</option><option [ngValue]="60">60 Days</option>
+              </select>
+            </label>
+            <label>Auto Payment Due Date
+              <input class="invoice-due-date" [value]="invoiceDueDate" readonly>
+            </label>
+          </div>
+        </ng-container>
+
+        <ng-container *ngIf="invoiceWizardStep === 1">
+          <div class="invoice-boq-heading">
+            <div>
+              <strong>BOQ Items &amp; Execution Progress</strong>
+              <p>Cum Qty = Prev + Curr | Current Amount = Curr Qty * Price</p>
+            </div>
+            <button type="button" class="btn btn-primary" (click)="addInvoiceBoqLine()">
+              <span class="material-symbols-outlined">add</span> Add BOQ Line
+            </button>
+          </div>
+          <div class="invoice-boq-table-wrap">
+            <table class="invoice-boq-table">
+              <thead>
+                <tr><th>#</th><th>Item Description</th><th>Unit</th><th>Price</th><th>Prev Qty</th><th>Curr Qty</th><th>Cum Qty</th><th>Current Amount</th><th></th></tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let line of invoiceForm.boqLines; let index = index">
+                  <td><input [(ngModel)]="line.code" name="invoiceBoqCode{{ index }}"></td>
+                  <td><input [(ngModel)]="line.description" name="invoiceBoqDescription{{ index }}"></td>
+                  <td><input [(ngModel)]="line.unit" name="invoiceBoqUnit{{ index }}"></td>
+                  <td><input type="number" min="0" [(ngModel)]="line.unitPrice" name="invoiceBoqPrice{{ index }}"></td>
+                  <td><input type="number" min="0" [(ngModel)]="line.previousQuantity" name="invoiceBoqPrevious{{ index }}"></td>
+                  <td><input class="invoice-current-quantity" type="number" min="0" [(ngModel)]="line.currentQuantity" name="invoiceBoqCurrent{{ index }}"></td>
+                  <td class="invoice-cumulative-quantity">{{ invoiceCumulativeQuantity[index] | number:'1.0-2' }}</td>
+                  <td class="invoice-current-amount">{{ (line.currentQuantity * line.unitPrice) | number:'1.0-0' }} SAR</td>
+                  <td><button class="invoice-boq-delete" type="button" aria-label="Remove BOQ line" (click)="removeInvoiceBoqLine(index)"><span class="material-symbols-outlined">delete</span></button></td>
+                </tr>
+                <tr *ngIf="invoiceForm.boqLines.length === 0"><td colspan="9" class="invoice-boq-empty">No BOQ lines. Add a line to enter current work quantities.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="invoice-gross-total">Gross Current Work Amount: <strong>{{ invoiceGrossCurrentWork | number:'1.0-0' }} SAR</strong></div>
+        </ng-container>
+
+        <ng-container *ngIf="invoiceWizardStep === 2">
+          <div class="invoice-tax-heading">Contractual Deductions &amp; VAT Rate</div>
+          <div class="invoice-deductions-grid">
+            <label>Advance Recovery Rate (%)
+              <input type="number" min="0" max="100" [(ngModel)]="invoiceForm.advanceRecoveryRate" name="advanceRecoveryRate">
+              <strong class="invoice-deduction-red">Recovery: -{{ invoiceAdvanceRecovery | number:'1.0-0' }} SAR</strong>
+            </label>
+            <label>Retention Rate (%)
+              <input type="number" min="0" max="100" [(ngModel)]="invoiceForm.retentionRate" name="invoiceRetentionRate">
+              <strong class="invoice-deduction-amber">Retention: -{{ invoiceRetentionDeduction | number:'1.0-0' }} SAR</strong>
+            </label>
+            <label>Penalties &amp; Direct Fines (SAR)
+              <input type="number" min="0" [(ngModel)]="invoiceForm.penalties" name="invoicePenalties">
+            </label>
+            <label>KSA VAT Rate (%)
+              <input type="number" min="0" max="100" [(ngModel)]="invoiceForm.vatRate" name="invoiceVatRate">
+              <strong class="invoice-deduction-green">VAT: +{{ invoiceVatAmount | number:'1.0-0' }} SAR</strong>
+            </label>
+          </div>
+        </ng-container>
+
+        <ng-container *ngIf="invoiceWizardStep === 3">
+          <article class="invoice-review-card">
+            <div class="invoice-review-title">
+              <div>
+                <strong>{{ invoiceForm.reference }}</strong>
+                <h3>{{ invoiceForm.party }}</h3>
+                <span>{{ invoiceForm.submissionDate }} | {{ invoiceForm.period }}</span>
+              </div>
+              <span class="invoice-review-type">{{ invoiceForm.type }} Invoice</span>
+            </div>
+            <div class="invoice-review-metrics">
+              <div><span>Current Work Gross</span><strong>{{ invoiceGrossCurrentWork | number:'1.0-0' }} SAR</strong></div>
+              <div><span>Total Deductions</span><strong class="invoice-deduction-red">-{{ invoiceTotalDeductions | number:'1.0-0' }} SAR</strong></div>
+              <div><span>VAT {{ invoiceForm.vatRate }}%</span><strong class="invoice-deduction-green">+{{ invoiceVatAmount | number:'1.0-0' }} SAR</strong></div>
+              <div><span>Net Amount Due</span><strong>{{ invoiceNetAmountDue | number:'1.0-0' }} SAR</strong></div>
+            </div>
+            <div class="invoice-document-notice"><span class="material-symbols-outlined">check_circle</span>Auto generating 4 official document types</div>
+          </article>
+        </ng-container>
+
+        <p class="form-error" *ngIf="invoiceWizardError">{{ invoiceWizardError }}</p>
+      </div>
+
+      <footer class="invoice-wizard-footer">
+        <button class="btn btn-secondary" type="button" *ngIf="invoiceWizardStep > 0" (click)="previousInvoiceWizardStep()">
+          <span class="material-symbols-outlined">arrow_back</span> Back
+        </button>
+        <span *ngIf="invoiceWizardStep === 0"></span>
+        <button class="btn btn-primary invoice-next-button" type="button" *ngIf="invoiceWizardStep < 3" (click)="nextInvoiceWizardStep()">
+          Next <span class="material-symbols-outlined">arrow_forward</span>
+        </button>
+        <button class="btn btn-success invoice-submit-button" type="button" *ngIf="invoiceWizardStep === 3" (click)="saveProgressInvoice()">
+          <span class="material-symbols-outlined">check_circle</span> Save &amp; Issue Invoice Documents
+        </button>
+      </footer>
+    </section>
+  </div>
+
+  <div class="modal-backdrop action-modal-backdrop" *ngIf="isDocumentModalOpen" (click)="closeDocumentModal()">
+    <section class="workflow-modal action-modal document-entry-modal" role="dialog" aria-modal="true" aria-labelledby="documentModalTitle" (click)="$event.stopPropagation()">
+      <header class="workflow-modal-header">
+        <span class="material-symbols-outlined action-modal-icon">mail</span>
+        <h2 id="documentModalTitle">{{ editingDocument ? 'EDIT PROJECT DOCUMENT' : 'REGISTER PROJECT DOCUMENT' }}</h2>
+        <button class="modal-close" type="button" aria-label="Close dialog" (click)="closeDocumentModal()">×</button>
+      </header>
+      <div class="action-modal-body">
+        <div class="action-form-grid">
+          <label>Ref Number *<input [(ngModel)]="documentForm.reference" name="documentReference"></label>
+          <label>Type *
+            <select [(ngModel)]="documentForm.type" name="documentType">
+              <option>صادر إلى المشروع (Incoming)</option>
+              <option>صادر من المشروع (Outgoing)</option>
+              <option>Internal Correspondence</option>
+            </select>
+          </label>
+          <label class="action-form-full">Subject (Arabic) *<input [(ngModel)]="documentForm.subject" name="documentSubject"></label>
+          <label>Sender<input [(ngModel)]="documentForm.sender" name="documentSender"></label>
+          <label>Recipient<input [(ngModel)]="documentForm.recipient" name="documentRecipient"></label>
+        </div>
+        <p class="form-error" *ngIf="documentFormError">{{ documentFormError }}</p>
+      </div>
+      <footer class="action-modal-footer">
+        <button class="btn btn-secondary" type="button" (click)="closeDocumentModal()">Cancel</button>
+        <button class="btn btn-primary" type="button" (click)="saveDocument()">{{ editingDocument ? 'Save Changes' : 'Save Document' }}</button>
+      </footer>
+    </section>
+  </div>
+
+  <div class="modal-backdrop action-modal-backdrop" *ngIf="isScopeModalOpen" (click)="closeScopeModal()">
+    <section class="workflow-modal action-modal scope-entry-modal" role="dialog" aria-modal="true" aria-labelledby="scopeModalTitle" (click)="$event.stopPropagation()">
+      <header class="workflow-modal-header">
+        <span class="material-symbols-outlined action-modal-icon">edit</span>
+        <h2 id="scopeModalTitle">UPDATE CONTRACTUAL SCOPE OF WORK</h2>
+        <button class="modal-close" type="button" aria-label="Close dialog" (click)="closeScopeModal()">×</button>
+      </header>
+      <div class="action-modal-body">
+        <div class="scope-form-fields">
+          <label>Scope Description (Arabic) *
+            <textarea rows="3" dir="rtl" [(ngModel)]="scopeForm.arabic" name="scopeArabic"></textarea>
+          </label>
+          <label>Scope Description (English) *
+            <textarea rows="3" [(ngModel)]="scopeForm.english" name="scopeEnglish"></textarea>
+          </label>
+        </div>
+        <p class="form-error" *ngIf="scopeFormError">{{ scopeFormError }}</p>
+      </div>
+      <footer class="action-modal-footer">
+        <button class="btn btn-secondary" type="button" (click)="closeScopeModal()">Cancel</button>
+        <button class="btn btn-primary" type="button" (click)="saveScope()">Save Scope</button>
+      </footer>
+    </section>
+  </div>
+
+  <div class="modal-backdrop action-modal-backdrop" *ngIf="isBoqModalOpen" (click)="closeBoqModal()">
+    <section class="workflow-modal action-modal boq-entry-modal" role="dialog" aria-modal="true" aria-labelledby="boqModalTitle" (click)="$event.stopPropagation()">
+      <header class="workflow-modal-header">
+        <span class="material-symbols-outlined action-modal-icon">add</span>
+        <h2 id="boqModalTitle">{{ editingBoqItem ? 'EDIT BOQ ITEM' : 'ADD NEW BOQ ITEM' }}</h2>
+        <button class="modal-close" type="button" aria-label="Close dialog" (click)="closeBoqModal()">×</button>
+      </header>
+      <div class="action-modal-body">
+        <div class="action-form-grid">
+          <label>Item Number<input placeholder="e.g. 1.1" [(ngModel)]="boqForm.code" name="boqItemNumber"></label>
+          <label>Unit (Select from Settings) *
+            <select [(ngModel)]="boqForm.unit" name="boqUnit">
+              <option value="">-- Select Unit --</option>
+              <option *ngFor="let unit of boqUnits" [value]="unit">{{ unit }}</option>
+            </select>
+          </label>
+          <div class="action-form-full boq-description-field">
+            <div class="boq-description-heading">
+              <label for="boqSpecialty">BOQ Item Description (Select from Settings) *</label>
+              <span class="boq-specialty-badge">BOQ Specialties</span>
+            </div>
+            <select id="boqSpecialty" [(ngModel)]="selectedBoqSpecialty" name="boqSpecialty" (change)="selectBoqSpecialty()">
+              <option value="">-- Select BOQ Specialty --</option>
+              <option *ngFor="let specialty of boqSpecialties" [value]="specialty.description">{{ specialty.label }}</option>
+            </select>
+            <input dir="rtl" placeholder="Description in Arabic" [(ngModel)]="boqForm.description" name="boqDescriptionArabic">
+          </div>
+          <label>Contract Quantity *
+            <input type="number" min="0.01" [(ngModel)]="boqForm.quantity" name="boqQuantity">
+          </label>
+          <label>Unit Price (SAR) *
+            <input type="number" min="0" [(ngModel)]="boqForm.unitPrice" name="boqUnitPrice">
+          </label>
+        </div>
+        <p class="form-error" *ngIf="boqFormError">{{ boqFormError }}</p>
+      </div>
+      <footer class="action-modal-footer">
+        <button class="btn btn-secondary" type="button" (click)="closeBoqModal()">Cancel</button>
+        <button class="btn btn-primary" type="button" (click)="saveBoqItem()">{{ editingBoqItem ? 'Save Changes' : 'Add BOQ Item' }}</button>
+      </footer>
+    </section>
+  </div>
+
+  <div class="modal-backdrop action-modal-backdrop" *ngIf="isRiskModalOpen" (click)="closeRiskModal()">
+    <section class="workflow-modal action-modal risk-entry-modal" role="dialog" aria-modal="true" aria-labelledby="riskModalTitle" (click)="$event.stopPropagation()">
+      <header class="workflow-modal-header">
+        <span class="material-symbols-outlined action-modal-icon">shield</span>
+        <h2 id="riskModalTitle">{{ editingRisk ? 'EDIT RISK' : 'ADD RISK TO REGISTER' }}</h2>
+        <button class="modal-close" type="button" aria-label="Close dialog" (click)="closeRiskModal()">×</button>
+      </header>
+      <div class="action-modal-body">
+        <div class="action-form-grid risk-form-grid">
+          <label class="action-form-full">Risk Description (Arabic) *
+            <input [(ngModel)]="riskForm.title" name="riskTitle" placeholder="e.g. Delay in high voltage cables supply">
+          </label>
+          <label>Category
+            <select [(ngModel)]="riskForm.category" name="riskCategory">
+              <option>فني (Technical)</option><option>مالي (Financial)</option><option>جدول زمني (Schedule)</option><option>سلامة (Safety)</option><option>توريد (Supply)</option>
+            </select>
+          </label>
+          <label>Probability
+            <select [(ngModel)]="riskForm.probability" name="riskProbability">
+              <option>منخفضة (Low)</option><option>متوسطة (Medium)</option><option>عالية (High)</option>
+            </select>
+          </label>
+          <label>Impact
+            <select class="risk-impact-select" [(ngModel)]="riskForm.impact" name="riskImpact">
+              <option>منخفض (Low)</option><option>متوسط (Medium)</option><option>عالي (High)</option><option>حرج (Critical)</option>
+            </select>
+          </label>
+          <label class="action-form-full">Mitigation Plan (Arabic) *
+            <textarea rows="3" dir="rtl" [(ngModel)]="riskForm.mitigation" name="riskMitigation" placeholder="Mitigation plan details..."></textarea>
+          </label>
+        </div>
+        <p class="form-error" *ngIf="riskFormError">{{ riskFormError }}</p>
+      </div>
+      <footer class="action-modal-footer">
+        <button class="btn btn-secondary" type="button" (click)="closeRiskModal()">Cancel</button>
+        <button class="btn btn-primary" type="button" (click)="saveRisk()">{{ editingRisk ? 'Save Changes' : 'Add Risk' }}</button>
+      </footer>
+    </section>
+  </div>
+
+  <div class="modal-backdrop action-modal-backdrop" *ngIf="isChangeOrderModalOpen" (click)="closeChangeOrderModal()">
+    <section class="workflow-modal action-modal change-order-entry-modal" role="dialog" aria-modal="true" aria-labelledby="changeOrderModalTitle" (click)="$event.stopPropagation()">
+      <header class="workflow-modal-header">
+        <span class="material-symbols-outlined action-modal-icon">warning_amber</span>
+        <h2 id="changeOrderModalTitle">{{ editingChangeOrder ? 'EDIT CHANGE ORDER' : 'ADD CHANGE ORDER' }}</h2>
+        <button class="modal-close" type="button" aria-label="Close dialog" (click)="closeChangeOrderModal()">×</button>
+      </header>
+      <div class="action-modal-body">
+        <div class="action-form-grid">
+          <label>Order Number<input [(ngModel)]="changeOrderForm.reference" name="changeOrderReference"></label>
+          <label>Request Date<input type="date" [(ngModel)]="changeOrderForm.requestDate" name="changeOrderDate"></label>
+          <label class="action-form-full">Change Title (Arabic) *
+            <input [(ngModel)]="changeOrderForm.title" name="changeOrderTitle" placeholder="e.g. Additional CCTV system">
+          </label>
+          <label>Additional Amount (SAR)
+            <input class="change-order-amount" type="number" min="0" [(ngModel)]="changeOrderForm.amount" name="changeOrderAmount">
+          </label>
+          <label>Time Extension (Days)
+            <input type="number" min="0" [(ngModel)]="changeOrderForm.extensionDays" name="changeOrderExtension">
+          </label>
+        </div>
+        <p class="form-error" *ngIf="changeOrderFormError">{{ changeOrderFormError }}</p>
+      </div>
+      <footer class="action-modal-footer">
+        <button class="btn btn-secondary" type="button" (click)="closeChangeOrderModal()">Cancel</button>
+        <button class="btn btn-primary" type="button" (click)="saveChangeOrder()">{{ editingChangeOrder ? 'Save Changes' : 'Save Change Order' }}</button>
+      </footer>
+    </section>
+  </div>
+
+  <div class="modal-backdrop action-modal-backdrop" *ngIf="isPhotoModalOpen" (click)="closePhotoModal()">
+    <section class="workflow-modal action-modal photo-entry-modal" role="dialog" aria-modal="true" aria-labelledby="photoModalTitle" (click)="$event.stopPropagation()">
+      <header class="workflow-modal-header">
+        <span class="material-symbols-outlined action-modal-icon">photo_camera</span>
+        <h2 id="photoModalTitle">{{ editingPhoto ? 'EDIT SITE PHOTO' : 'ADD SITE PHOTO' }}</h2>
+        <button class="modal-close" type="button" aria-label="Close dialog" (click)="closePhotoModal()">×</button>
+      </header>
+      <div class="action-modal-body">
+        <div class="action-form-grid photo-form-grid">
+          <label class="action-form-full">Title (Arabic) *
+            <input [(ngModel)]="photoForm.title" name="photoTitle">
+          </label>
+          <label class="action-form-full">Photo URL
+            <input type="url" [(ngModel)]="photoForm.url" name="photoUrl" placeholder="https://images.example.com/site-photo.jpg">
+          </label>
+        </div>
+        <p class="form-error" *ngIf="photoFormError">{{ photoFormError }}</p>
+      </div>
+      <footer class="action-modal-footer">
+        <button class="btn btn-secondary" type="button" (click)="closePhotoModal()">Cancel</button>
+        <button class="btn btn-primary" type="button" (click)="savePhoto()">{{ editingPhoto ? 'Save Changes' : 'Add Photo' }}</button>
+      </footer>
+    </section>
+  </div>
+
+  <div class="modal-backdrop action-modal-backdrop" *ngIf="isMaterialModalOpen" (click)="closeMaterialModal()">
+    <section class="workflow-modal action-modal material-entry-modal" role="dialog" aria-modal="true" aria-labelledby="materialModalTitle" (click)="$event.stopPropagation()">
+      <header class="workflow-modal-header">
+        <span class="material-symbols-outlined action-modal-icon">local_shipping</span>
+        <h2 id="materialModalTitle">{{ editingMaterial ? 'EDIT MATERIAL' : 'ADD APPROVED MATERIAL' }}</h2>
+        <button class="modal-close" type="button" aria-label="Close dialog" (click)="closeMaterialModal()">×</button>
+      </header>
+      <div class="action-modal-body">
+        <div class="action-form-grid">
+          <label>Material Name (Arabic) *
+            <input [(ngModel)]="materialForm.name" name="materialName" dir="rtl">
+          </label>
+          <label>Submittal Ref
+            <input [(ngModel)]="materialForm.reference" name="materialReference">
+          </label>
+          <div class="action-form-full">
+            <div class="action-field-heading">
+              <label for="materialSupplier">Approved Supplier (Select from Settings) *</label>
+              <span class="action-field-badge">Master Suppliers</span>
+            </div>
+            <select id="materialSupplier" [(ngModel)]="materialForm.supplier" name="materialSupplier">
+              <option value="">-- Select Approved Supplier --</option>
+              <option *ngFor="let supplier of approvedSuppliers" [value]="supplier">{{ supplier }}</option>
+            </select>
+            <input class="action-field-fallback" placeholder="Or type supplier name" [(ngModel)]="materialForm.supplierName" name="materialSupplierName">
+          </div>
+          <label class="action-form-full">Approval Status
+            <select [(ngModel)]="materialForm.status" name="materialStatus">
+              <option>Approved (معتمد)</option>
+              <option>Pending (قيد المراجعة)</option>
+              <option>Rejected (مرفوض)</option>
+            </select>
+          </label>
+        </div>
+        <p class="form-error" *ngIf="materialFormError">{{ materialFormError }}</p>
+      </div>
+      <footer class="action-modal-footer">
+        <button class="btn btn-secondary" type="button" (click)="closeMaterialModal()">Cancel</button>
+        <button class="btn btn-primary" type="button" (click)="saveMaterial()">{{ editingMaterial ? 'Save Changes' : 'Save Material' }}</button>
+      </footer>
+    </section>
+  </div>
+
+  <div class="modal-backdrop action-modal-backdrop" *ngIf="isSubcontractorModalOpen" (click)="closeSubcontractorModal()">
+    <section class="workflow-modal action-modal subcontractor-entry-modal" role="dialog" aria-modal="true" aria-labelledby="subcontractorModalTitle" (click)="$event.stopPropagation()">
+      <header class="workflow-modal-header">
+        <span class="material-symbols-outlined action-modal-icon">groups</span>
+        <h2 id="subcontractorModalTitle">{{ editingSubcontractor ? 'EDIT SUBCONTRACTOR' : 'ADD SUBCONTRACTOR' }}</h2>
+        <button class="modal-close" type="button" aria-label="Close dialog" (click)="closeSubcontractorModal()">×</button>
+      </header>
+      <div class="action-modal-body">
+        <div class="action-form-grid">
+          <div class="action-form-full">
+            <div class="action-field-heading">
+              <label for="subcontractorCompany">Subcontractor Company (Select from Settings) *</label>
+              <span class="action-field-badge">Master Settings</span>
+            </div>
+            <select id="subcontractorCompany" [(ngModel)]="subcontractorForm.company" name="subcontractorCompany">
+              <option value="">-- Select Subcontractor --</option>
+              <option *ngFor="let company of subcontractorCompanies" [value]="company">{{ company }}</option>
+            </select>
+            <input class="action-field-fallback" placeholder="Or type company name" [(ngModel)]="subcontractorForm.companyName" name="subcontractorCompanyName">
+          </div>
+          <div class="action-form-full">
+            <div class="action-field-heading">
+              <label for="subcontractorSpecialty">Assigned Scope (Select from Settings) *</label>
+              <span class="action-field-badge">Specialties</span>
+            </div>
+            <select id="subcontractorSpecialty" [(ngModel)]="subcontractorForm.specialty" name="subcontractorSpecialty">
+              <option value="">-- Select Specialty --</option>
+              <option *ngFor="let specialty of subcontractorSpecialties" [value]="specialty">{{ specialty }}</option>
+            </select>
+            <input class="action-field-fallback" placeholder="Or type scope" [(ngModel)]="subcontractorForm.scope" name="subcontractorScope">
+          </div>
+          <label>Contract Value (SAR)
+            <input type="number" min="0" [(ngModel)]="subcontractorForm.value" name="subcontractorValue">
+          </label>
+          <label>Progress (%)
+            <input type="number" min="0" max="100" [(ngModel)]="subcontractorForm.progress" name="subcontractorProgress">
+          </label>
+        </div>
+        <p class="form-error" *ngIf="subcontractorFormError">{{ subcontractorFormError }}</p>
+      </div>
+      <footer class="action-modal-footer">
+        <button class="btn btn-secondary" type="button" (click)="closeSubcontractorModal()">Cancel</button>
+        <button class="btn btn-primary" type="button" (click)="saveSubcontractor()">{{ editingSubcontractor ? 'Save Changes' : 'Save Subcontractor' }}</button>
+      </footer>
+    </section>
+  </div>
+
+  <div class="modal-backdrop action-modal-backdrop" *ngIf="isObservationModalOpen" (click)="closeObservationModal()">
+    <section class="workflow-modal action-modal observation-entry-modal" role="dialog" aria-modal="true" aria-labelledby="observationModalTitle" (click)="$event.stopPropagation()">
+      <header class="workflow-modal-header">
+        <span class="material-symbols-outlined action-modal-icon">task_alt</span>
+        <h2 id="observationModalTitle">{{ editingObservation ? 'EDIT QA/QC OBSERVATION' : 'ADD QA/QC OBSERVATION' }}</h2>
+        <button class="modal-close" type="button" aria-label="Close dialog" (click)="closeObservationModal()">×</button>
+      </header>
+      <div class="action-modal-body">
+        <div class="action-form-grid">
+          <label>Category
+            <select [(ngModel)]="observationForm.category" name="observationCategory">
+              <option *ngFor="let category of observationCategories" [value]="category">{{ category }}</option>
+            </select>
+          </label>
+          <label>Severity
+            <select class="observation-severity" [(ngModel)]="observationForm.severity" name="observationSeverity">
+              <option *ngFor="let severity of observationSeverities" [value]="severity">{{ severity }}</option>
+            </select>
+          </label>
+          <label class="action-form-full">Details (Arabic) *
+            <textarea rows="3" dir="rtl" [(ngModel)]="observationForm.details" name="observationDetails"></textarea>
+          </label>
+        </div>
+        <p class="form-error" *ngIf="observationFormError">{{ observationFormError }}</p>
+      </div>
+      <footer class="action-modal-footer">
+        <button class="btn btn-secondary" type="button" (click)="closeObservationModal()">Cancel</button>
+        <button class="btn btn-primary" type="button" (click)="saveObservation()">{{ editingObservation ? 'Save Changes' : 'Save Observation' }}</button>
+      </footer>
+    </section>
+  </div>
+
+  <div class="modal-backdrop action-modal-backdrop" *ngIf="isSnagModalOpen" (click)="closeSnagModal()">
+    <section class="workflow-modal action-modal snag-entry-modal" role="dialog" aria-modal="true" aria-labelledby="snagModalTitle" (click)="$event.stopPropagation()">
+      <header class="workflow-modal-header">
+        <span class="material-symbols-outlined action-modal-icon">task_alt</span>
+        <h2 id="snagModalTitle">{{ editingSnagItem ? 'EDIT SNAG ITEM' : 'ADD SNAG ITEM' }}</h2>
+        <button class="modal-close" type="button" aria-label="Close dialog" (click)="closeSnagModal()">×</button>
+      </header>
+      <div class="action-modal-body">
+        <div class="action-form-grid">
+          <label>Item Code
+            <input [(ngModel)]="snagForm.reference" name="snagReference">
+          </label>
+          <label>Location
+            <input dir="rtl" [(ngModel)]="snagForm.location" name="snagLocation">
+          </label>
+          <label class="action-form-full">Description (Arabic) *
+            <input dir="rtl" [(ngModel)]="snagForm.description" name="snagDescription">
+          </label>
+          <label class="action-form-full">Responsible Party *
+            <input dir="rtl" [(ngModel)]="snagForm.responsibleParty" name="snagResponsibleParty">
+          </label>
+        </div>
+        <p class="form-error" *ngIf="snagFormError">{{ snagFormError }}</p>
+      </div>
+      <footer class="action-modal-footer">
+        <button class="btn btn-secondary" type="button" (click)="closeSnagModal()">Cancel</button>
+        <button class="btn btn-primary" type="button" (click)="saveSnagItem()">{{ editingSnagItem ? 'Save Changes' : 'Add Snag Item' }}</button>
+      </footer>
+    </section>
+  </div>
+
+  <div class="modal-backdrop action-modal-backdrop" *ngIf="isHandoverCertificateModalOpen" (click)="closeHandoverCertificateModal()">
+    <section class="workflow-modal action-modal certificate-entry-modal" role="dialog" aria-modal="true" aria-labelledby="certificateModalTitle" (click)="$event.stopPropagation()">
+      <header class="workflow-modal-header">
+        <span class="material-symbols-outlined action-modal-icon">workspace_premium</span>
+        <h2 id="certificateModalTitle">{{ editingHandoverCertificate ? 'EDIT HANDOVER CERTIFICATE' : 'ADD HANDOVER CERTIFICATE' }}</h2>
+        <button class="modal-close" type="button" aria-label="Close dialog" (click)="closeHandoverCertificateModal()">×</button>
+      </header>
+      <div class="action-modal-body">
+        <div class="action-form-grid">
+          <label>Certificate Type
+            <select [(ngModel)]="handoverCertificateForm.type" name="certificateType">
+              <option *ngFor="let type of handoverCertificateTypes" [value]="type">{{ type }}</option>
+            </select>
+          </label>
+          <label>Certificate No
+            <input [(ngModel)]="handoverCertificateForm.reference" name="certificateReference">
+          </label>
+          <label class="action-form-full">Notes (Arabic)
+            <textarea rows="3" dir="rtl" [(ngModel)]="handoverCertificateForm.notes" name="certificateNotes"></textarea>
+          </label>
+        </div>
+        <p class="form-error" *ngIf="handoverCertificateFormError">{{ handoverCertificateFormError }}</p>
+      </div>
+      <footer class="action-modal-footer">
+        <button class="btn btn-secondary" type="button" (click)="closeHandoverCertificateModal()">Cancel</button>
+        <button class="btn btn-primary" type="button" (click)="saveHandoverCertificate()">{{ editingHandoverCertificate ? 'Save Changes' : 'Save Certificate' }}</button>
+      </footer>
+    </section>
+  </div>
+
+  <div class="modal-backdrop action-modal-backdrop" *ngIf="isScheduleActivityAddOpen" (click)="closeScheduleActivityAdd()">
+    <section class="workflow-modal action-modal schedule-activity-add-modal" role="dialog" aria-modal="true" aria-labelledby="scheduleActivityAddTitle" (click)="$event.stopPropagation()">
+      <header class="workflow-modal-header">
+        <span class="material-symbols-outlined action-modal-icon">add</span>
+        <h2 id="scheduleActivityAddTitle">ADD NEW SCHEDULE ACTIVITY</h2>
+        <button class="modal-close" type="button" aria-label="Close dialog" (click)="closeScheduleActivityAdd()">×</button>
+      </header>
+      <div class="action-modal-body">
+        <div class="action-form-grid">
+          <label class="action-form-full">Select Phase *
+            <select [(ngModel)]="scheduleActivityAddForm.phaseCode" name="newActivityPhase" (ngModelChange)="updateNewActivityPhase()">
+              <option *ngFor="let phase of schedulePhases" [value]="phase.code">{{ phase.name }}</option>
+            </select>
+          </label>
+          <label>Activity Code *
+            <input [(ngModel)]="scheduleActivityAddForm.code" name="newActivityCode">
+          </label>
+          <label>Relative Weight (%) *
+            <input type="number" min="0.01" [(ngModel)]="scheduleActivityAddForm.weight" name="newActivityWeight">
+          </label>
+          <label class="action-form-full">Activity Title *
+            <input placeholder="e.g. Precast Column Erection" [(ngModel)]="scheduleActivityAddForm.name" name="newActivityName">
+          </label>
+          <label>Planned Start Date *
+            <input type="date" [(ngModel)]="scheduleActivityAddForm.startDate" name="newActivityStartDate">
+          </label>
+          <label>Planned End Date *
+            <input type="date" [(ngModel)]="scheduleActivityAddForm.endDate" name="newActivityEndDate">
+          </label>
+        </div>
+        <p class="form-error" *ngIf="scheduleActivityAddError">{{ scheduleActivityAddError }}</p>
+      </div>
+      <footer class="action-modal-footer">
+        <button class="btn btn-secondary" type="button" (click)="closeScheduleActivityAdd()">Cancel</button>
+        <button class="btn btn-dark" type="button" (click)="saveScheduleActivityAdd()">Save Activity</button>
+      </footer>
+    </section>
+  </div>
+
+  <div class="modal-backdrop action-modal-backdrop" *ngIf="isScheduleActivityEditOpen" (click)="closeScheduleActivityEdit()">
+    <section class="workflow-modal action-modal schedule-activity-edit-modal" role="dialog" aria-modal="true" aria-labelledby="scheduleActivityEditTitle" (click)="$event.stopPropagation()">
+      <header class="workflow-modal-header">
+        <span class="material-symbols-outlined action-modal-icon">edit</span>
+        <h2 id="scheduleActivityEditTitle">EDIT SCHEDULE ACTIVITY: {{ editingScheduleActivity?.code }}</h2>
+        <button class="modal-close" type="button" aria-label="Close dialog" (click)="closeScheduleActivityEdit()">×</button>
+      </header>
+      <div class="action-modal-body schedule-edit-body">
+        <div class="action-form-grid schedule-edit-grid">
+          <label>Phase *
+            <select [(ngModel)]="scheduleActivityEditForm.phaseCode" name="scheduleEditPhase">
+              <option *ngFor="let phase of schedulePhases" [value]="phase.code">{{ phase.name }}</option>
+            </select>
+          </label>
+          <label>Activity Code *
+            <input [(ngModel)]="scheduleActivityEditForm.code" name="scheduleEditCode">
+          </label>
+          <label>Status *
+            <select [(ngModel)]="scheduleActivityEditForm.status" name="scheduleActivityStatus">
+              <option value="Completed">Completed (مكتمل)</option>
+              <option value="At Risk">At Risk (متأخر)</option>
+              <option value="On Track">On Track (على المسار)</option>
+            </select>
+          </label>
+          <label class="schedule-edit-title-arabic">Title (Arabic)
+            <input dir="rtl" [(ngModel)]="scheduleActivityEditForm.titleArabic" name="scheduleActivityTitleArabic">
+          </label>
+          <label class="schedule-edit-title-english">Title (English) *
+            <input [(ngModel)]="scheduleActivityEditForm.name" name="scheduleActivityTitleEnglish">
+          </label>
+          <div class="schedule-date-group action-form-full">
+            <strong>PLANNED &amp; ACTUAL SCHEDULE DATES</strong>
+            <div class="action-form-grid schedule-date-grid">
+              <label>Planned Start *
+                <input type="date" [(ngModel)]="scheduleActivityEditForm.startDate" name="scheduleActivityPlannedStart">
+              </label>
+              <label>Planned End *
+                <input type="date" [(ngModel)]="scheduleActivityEditForm.endDate" name="scheduleActivityPlannedEnd">
+              </label>
+              <label>Actual Start
+                <input type="date" [(ngModel)]="scheduleActivityEditForm.actualStartDate" name="scheduleActivityActualStart">
+              </label>
+              <label>Actual End
+                <input type="date" [(ngModel)]="scheduleActivityEditForm.actualEndDate" name="scheduleActivityActualEnd">
+              </label>
+            </div>
+          </div>
+          <label>Completion (%) *
+            <input type="number" min="0" max="100" [(ngModel)]="scheduleActivityEditForm.progress" name="scheduleActivityProgress">
+          </label>
+          <label>Relative Weight (%) *
+            <input type="number" min="0.01" [(ngModel)]="scheduleActivityEditForm.weight" name="scheduleActivityWeight">
+          </label>
+          <label class="schedule-critical-checkbox">
+            <input type="checkbox" [(ngModel)]="scheduleActivityEditForm.critical" name="scheduleActivityCritical">
+            <span class="material-symbols-outlined">local_fire_department</span> Critical Path
+          </label>
+          <label>Assignee (Arabic)
+            <input dir="rtl" [(ngModel)]="scheduleActivityEditForm.assigneeArabic" name="scheduleActivityAssigneeArabic">
+          </label>
+          <label>Assignee (English)
+            <input [(ngModel)]="scheduleActivityEditForm.assignee" name="scheduleActivityAssigneeEnglish">
+          </label>
+          <label>Role Title
+            <input [(ngModel)]="scheduleActivityEditForm.roleTitle" name="scheduleActivityRoleTitle">
+          </label>
+        </div>
+        <p class="form-error" *ngIf="scheduleActivityEditError">{{ scheduleActivityEditError }}</p>
+      </div>
+      <footer class="action-modal-footer schedule-edit-footer">
+        <button class="btn btn-danger" type="button" (click)="deleteEditingActivity()">
+          <span class="material-symbols-outlined">delete_outline</span> Delete Activity
+        </button>
+        <div>
+          <button class="btn btn-secondary" type="button" (click)="closeScheduleActivityEdit()">Cancel</button>
+          <button class="btn btn-primary" type="button" (click)="saveScheduleActivityEdit()">Update Activity</button>
+        </div>
+      </footer>
+    </section>
+  </div>
+
+  </ng-container>
+
+  <ng-template #databaseLoading>
+    <section class="panel" role="status">
+      <h2>{{ persistenceFailed ? 'Projects could not be loaded' : 'Loading Construction Sites' }}</h2>
+      <p>{{ persistenceMessage }}</p>
+      <button class="btn btn-primary" type="button" *ngIf="persistenceFailed" (click)="retryDatabaseLoad()">
+        Retry loading projects
+      </button>
+    </section>
+  </ng-template>
+
+</div>

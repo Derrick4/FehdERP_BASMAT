@@ -1,0 +1,74 @@
+@startuml 05_sequence_ia
+!theme plain
+skinparam backgroundColor white
+skinparam defaultFontName "Segoe UI"
+skinparam shadowing false
+skinparam sequence {
+  ArrowColor #2F5580
+  ActorBorderColor #2F5580
+  LifeLineBorderColor #93AEC6
+  ParticipantBackgroundColor #EDF3F8
+  ParticipantBorderColor #3D6285
+}
+
+actor "Utilisateur\nautorisé" as U
+participant "Angular\nai-assistant" as FE
+participant "Spring Security\nJWT + @PreAuthorize" as SEC
+participant "AiAssistantController" as CTL
+participant "AssistantContextService" as CTX
+participant "AiAssistantService" as SVC
+participant "TenderIntelligenceService" as TIS
+participant "Gemini API\n(HTTPS)" as GEM
+database "PostgreSQL\n(erp_basmat)" as DB
+database "ai_reports" as REP
+
+U -> FE : pose une question
+FE -> SEC : POST /api/ai-assistant/chat\nAuthorization: Bearer <jwt>
+SEC -> SEC : valide la signature JWT\net charge le rôle
+
+alt rôle non autorisé
+  SEC --> FE : 403 Forbidden
+else rôle autorisé
+  SEC -> CTL : requête acceptée
+  CTL -> SVC : chat(question, historique, principal)
+
+  SVC -> CTX : buildContext(question, role)
+  CTX -> CTX : détecte l'intention\n(quel module interroger ?)
+  CTX -> DB : requêtes filtrées par rôle\n(tenders / projets / factures /\nespace RH du compte courant)
+  DB --> CTX : agrégats + au plus 50 détails\npar module
+  CTX --> SVC : contexte étiqueté\n(modules, compteurs, sources)
+
+  SVC -> SVC : assemble le prompt\nhistorique ≤ 8 messages\n+ instantané + consignes\nanti-invention
+
+  SVC -> TIS : generate(prompt)
+  TIS -> TIS : clé configurée ?
+  alt clé absente
+    TIS --> SVC : erreur explicite\n(configuration manquante)
+  else clé présente
+    TIS -> GEM : generateContent\n(modèle principal, T=0,2, max 8192)
+    alt 429 / 503
+      TIS -> GEM : nouvelle tentative (≤ 2)\npuis modèle de repli
+    end
+    GEM --> TIS : candidate.text\n+ groundingMetadata (si présent)
+    TIS -> TIS : concatène le texte\nfiltre les URLs HTTP(S) structurées
+    TIS --> SVC : réponse + sources
+  end
+
+  SVC --> CTL : réponse, fournisseur, modèle,\nsources ERP
+  CTL --> FE : 200 JSON
+  FE --> U : affiche la réponse (Markdown)\n+ sources ERP
+end
+
+note over SVC, REP
+  Le chat n'est PAS persisté :
+  aucune entité de conversation
+  n'existe dans le code.
+end note
+
+note over TIS, GEM
+  Aucun outil de recherche web
+  n'est activé : le prompt interdit
+  toute prétention de collecte
+  de prix de marché.
+end note
+@enduml

@@ -1,0 +1,142 @@
+@startuml 01_cas_utilisation_global
+!theme plain
+skinparam backgroundColor white
+skinparam defaultFontName "Segoe UI"
+skinparam shadowing false
+skinparam linetype ortho
+skinparam nodesep 18
+skinparam ranksep 42
+skinparam packageStyle rectangle
+skinparam usecase {
+  BackgroundColor #F2F7FB
+  BorderColor #4A6E8F
+  FontSize 12
+}
+skinparam actor {
+  BackgroundColor #E7EFF6
+  BorderColor #2F5580
+  FontSize 10
+}
+skinparam rectangle {
+  BorderColor #3D6285
+  BackgroundColor #FFFFFF
+}
+left to right direction
+
+actor "Visiteur" as Visitor
+actor "Utilisateur authentifié" as Authenticated
+actor "Administrateur (ADMIN)" as RoleAdmin
+actor "Direction générale (GM)" as RoleGM
+actor "Financier (FINANCE)" as RoleFinance
+actor "Équipe financière (FINANCE_TEAM)" as RoleFinanceTeam
+actor "Comptable (ACCOUNTANT)" as RoleAccountant
+actor "Chef de projet (PM)" as RolePM
+actor "Ingénieur chantier (ENGINEER)" as RoleEngineer
+actor "Responsable achats (PROCUREMENT)" as RoleProcurement
+
+RoleAdmin --|> Authenticated
+RoleGM --|> Authenticated
+RoleFinance --|> Authenticated
+RoleFinanceTeam --|> Authenticated
+RoleAccountant --|> Authenticated
+RolePM --|> Authenticated
+RoleEngineer --|> Authenticated
+RoleProcurement --|> Authenticated
+
+Visitor -[hidden]down-> Authenticated
+Authenticated -[hidden]down-> RoleAdmin
+RoleAdmin -[hidden]down-> RoleGM
+RoleGM -[hidden]down-> RoleFinance
+RoleFinance -[hidden]down-> RoleFinanceTeam
+RoleFinanceTeam -[hidden]down-> RoleAccountant
+RoleAccountant -[hidden]down-> RolePM
+RolePM -[hidden]down-> RoleEngineer
+RoleEngineer -[hidden]down-> RoleProcurement
+
+rectangle "ERP BASMAT" {
+  package "Authentification et services communs" {
+    usecase "S'authentifier" as UC_LOGIN
+    usecase "Se déconnecter" as UC_LOGOUT
+    usecase "Consulter le tableau de bord" as UC_DASHBOARD
+    usecase "Gérer ses préférences" as UC_PREFERENCES
+  }
+
+  package "Administration" {
+    usecase "Gérer les comptes utilisateurs" as UC_USERS
+  }
+
+  package "Appels d'offres" {
+    usecase "Consulter les appels d'offres\naccessibles" as UC_TENDER_READ
+    usecase "Gérer les appels d'offres" as UC_TENDER_MANAGE
+    usecase "Analyser un appel d'offres\navec l'IA" as UC_TENDER_AI
+  }
+
+  package "Projets de construction" {
+    usecase "Consulter les projets accessibles" as UC_PROJECT_READ
+    usecase "Gérer les projets et leur suivi" as UC_PROJECT_MANAGE
+  }
+
+  package "Facturation" {
+    usecase "Consulter les factures accessibles" as UC_INVOICE_READ
+    usecase "Gérer les factures" as UC_INVOICE_MANAGE
+  }
+
+  package "Ressources humaines" {
+    usecase "Gérer l'espace RH du compte" as UC_HR
+  }
+
+  package "Assistant IA" {
+    usecase "Interroger l'assistant IA\nsur les données accessibles" as UC_AI_ASSISTANT
+  }
+}
+
+Visitor -- UC_LOGIN
+
+Authenticated -- UC_LOGOUT
+Authenticated -- UC_DASHBOARD
+Authenticated -- UC_PREFERENCES
+Authenticated -- UC_TENDER_READ
+Authenticated -- UC_PROJECT_READ
+Authenticated -- UC_INVOICE_READ
+Authenticated -- UC_HR
+
+RoleAdmin -- UC_USERS
+RoleGM -- UC_USERS
+
+RoleAdmin -- UC_TENDER_MANAGE
+RoleGM -- UC_TENDER_MANAGE
+RolePM -- UC_TENDER_MANAGE
+RoleProcurement -- UC_TENDER_MANAGE
+
+RoleAdmin -- UC_PROJECT_MANAGE
+RoleGM -- UC_PROJECT_MANAGE
+RolePM -- UC_PROJECT_MANAGE
+RoleEngineer -- UC_PROJECT_MANAGE
+RoleProcurement -- UC_PROJECT_MANAGE
+
+RoleAdmin -- UC_INVOICE_MANAGE
+RolePM -- UC_INVOICE_MANAGE
+RoleEngineer -- UC_INVOICE_MANAGE
+RoleProcurement -- UC_INVOICE_MANAGE
+RoleFinance -- UC_INVOICE_MANAGE
+RoleAccountant -- UC_INVOICE_MANAGE
+
+RoleAdmin -- UC_TENDER_AI
+RoleGM -- UC_TENDER_AI
+RoleFinance -- UC_TENDER_AI
+RoleFinanceTeam -- UC_TENDER_AI
+RoleAccountant -- UC_TENDER_AI
+RolePM -- UC_TENDER_AI
+RoleProcurement -- UC_TENDER_AI
+
+RoleAdmin -- UC_AI_ASSISTANT
+RoleGM -- UC_AI_ASSISTANT
+RoleFinance -- UC_AI_ASSISTANT
+RoleFinanceTeam -- UC_AI_ASSISTANT
+RoleAccountant -- UC_AI_ASSISTANT
+RolePM -- UC_AI_ASSISTANT
+RoleProcurement -- UC_AI_ASSISTANT
+
+UC_TENDER_AI ..> UC_TENDER_MANAGE : <<extend>>
+
+@enduml

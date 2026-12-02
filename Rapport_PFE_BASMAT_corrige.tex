@@ -1,0 +1,1352 @@
+\documentclass[12pt,a4paper,oneside]{report}
+
+% =========================
+% PACKAGES
+% =========================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{graphicx}
+\usepackage{pdfpages}
+\usepackage{geometry}
+\usepackage{setspace}
+\usepackage{hyperref}
+\usepackage{eso-pic}
+\usepackage{float}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{url}
+\usepackage{xcolor}
+
+% =========================
+% TABLE OF CONTENTS SETTINGS
+% =========================
+% Include subsubsections in the Table des matières
+\setcounter{tocdepth}{3}
+
+% Number subsections and subsubsections
+\setcounter{secnumdepth}{3}
+
+% =========================
+% PAGE CONFIGURATION
+% =========================
+\geometry{
+    top=2.5cm,
+    bottom=2.5cm,
+    left=2.5cm,
+    right=2.5cm
+}
+
+\onehalfspacing
+
+\begin{document}
+
+% =========================
+% COVER PAGE - FIRST PAGE
+% =========================
+
+\thispagestyle{empty}
+
+% Put cover image on the first page background
+\AddToShipoutPictureBG*{
+    \AtPageLowerLeft{
+        \includegraphics[
+            width=\paperwidth,
+            height=\paperheight
+        ]{Cover Page.png}
+    }
+}
+
+% Force creation of the first page
+
+\null
+\clearpage
+
+% =========================
+% TABLE OF CONTENTS
+% =========================
+
+\pagenumbering{roman}
+
+\tableofcontents
+
+\listoffigures
+
+\listoftables
+
+% =========================
+% GENERAL INTRODUCTION
+% =========================
+
+\cleardoublepage
+\pagenumbering{arabic}
+
+\chapter*{Introduction Générale}
+\addcontentsline{toc}{chapter}{Introduction Générale}
+
+La transformation numérique occupe une place importante dans l'évolution des organisations. La gestion des activités d'une entreprise implique souvent plusieurs processus complémentaires : suivi des projets, gestion commerciale, facturation, ressources humaines et pilotage. La centralisation de ces informations dans un système intégré permet de faciliter leur consultation et de soutenir la coordination des activités.
+
+Dans ce contexte, le présent projet de fin d'études porte sur la conception et le développement d'un ERP métier destiné à BASMAT. Réalisé dans le cadre du stage au sein de Digital Choice, le projet vise à réunir plusieurs fonctionnalités de gestion dans une application web modulaire et à intégrer des capacités d'intelligence artificielle générative pour l'analyse et l'assistance.
+
+Le travail s'appuie sur une démarche progressive de développement, allant de l'étude du contexte et de l'identification des besoins jusqu'à la conception, la réalisation et la validation des modules. Le rapport présente le contexte du projet, les besoins auxquels la solution doit répondre, les choix de conception et les principaux aspects de réalisation.
+
+Le premier chapitre présente l'organisme d'accueil, le contexte du projet, la problématique, les objectifs et la méthodologie générale. Le deuxième chapitre formalise les acteurs, les besoins fonctionnels et non fonctionnels, la solution retenue et la planification. Le troisième chapitre est consacré à l'analyse et à la conception, notamment aux diagrammes UML et à la conception des données. Le quatrième chapitre présente l'environnement de réalisation, les technologies, les interfaces et les fonctionnalités développées. Enfin, la conclusion générale synthétise le travail réalisé et les perspectives d'évolution.
+
+% =========================================================
+% CHAPITRE 1 : CONTEXTE GENERAL DU PROJET
+% =========================================================
+
+\chapter{Contexte Général du Projet}
+
+\section*{Introduction}
+
+Ce premier chapitre présente le contexte général dans lequel
+s'inscrit notre projet de fin d'études. Nous commençons par
+présenter l'organisme d'accueil Digital Choice, ses principaux
+domaines d'activité ainsi que son organisation. Nous exposons
+ensuite le contexte du projet ERP BASMAT, la problématique
+identifiée et les objectifs poursuivis. Enfin, nous présentons
+la méthodologie de travail adoptée pour organiser les différentes
+phases de réalisation du projet.
+
+% =========================================================
+% 1.1 PRESENTATION DE L'ENTREPRISE
+% =========================================================
+
+\section{Présentation de l'entreprise Digital Choice}
+
+\subsection{Présentation générale}
+
+Digital Choice est une entreprise spécialisée dans les solutions
+numériques et les services informatiques. Elle accompagne les
+entreprises et les organisations dans leurs projets de transformation
+digitale à travers la conception, le développement et l'intégration
+de solutions technologiques adaptées à leurs besoins.
+
+Les informations institutionnelles et les domaines d'activité
+présentés dans cette section doivent être vérifiés à partir d'une
+source officielle de Digital Choice, qui devra être indiquée dans
+la bibliographie.
+
+L'entreprise intervient dans différents domaines du secteur
+informatique, notamment le développement de logiciels,
+l'intégration de systèmes de gestion, le conseil technologique
+et la mise en place d'infrastructures informatiques. Elle propose
+des solutions visant à améliorer les processus métiers,
+à faciliter la gestion des activités et à optimiser l'utilisation
+des ressources informatiques.
+
+Grâce à ses compétences dans plusieurs domaines technologiques,
+Digital Choice accompagne ses clients dans la mise en place
+de solutions numériques personnalisées, allant de l'analyse
+des besoins jusqu'à l'intégration et au support des systèmes
+développés.
+
+Son activité repose sur une approche orientée vers l'innovation,
+la qualité des services et l'accompagnement des clients.
+L'entreprise cherche ainsi à proposer des solutions adaptées
+aux exigences des organisations tout en favorisant leur
+évolution technologique.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.40\textwidth]{dg.png}
+    \caption{Logo de l'entreprise Digital Choice}
+    \label{fig:digital-choice}
+\end{figure}
+
+\subsection{Domaines d'activité}
+
+Les activités de Digital Choice couvrent plusieurs domaines
+complémentaires liés aux technologies de l'information
+et à la transformation numérique.
+
+Parmi ses principaux domaines d'activité, nous pouvons citer :
+
+\begin{itemize}
+    \item \textbf{Développement logiciel :}
+    conception et développement d'applications web,
+    mobiles et de logiciels sur mesure répondant
+    aux besoins spécifiques des clients.
+
+    \item \textbf{Solutions ERP et intégration Odoo :}
+    mise en place, configuration, personnalisation,
+    intégration et accompagnement autour des systèmes
+    de gestion intégrés.
+
+    \item \textbf{Conseil informatique et transformation digitale :}
+    accompagnement des entreprises dans leurs choix
+    technologiques, l'amélioration de leurs processus
+    métiers et la modernisation de leurs systèmes
+    d'information.
+
+    \item \textbf{Infrastructure et sécurité informatique :}
+    mise en place de solutions réseau, de systèmes
+    informatiques, de dispositifs de sécurité et
+    d'équipements de surveillance.
+
+    \item \textbf{Vente de matériel informatique :}
+    fourniture d'équipements informatiques, de périphériques,
+    de composants et de solutions technologiques.
+\end{itemize}
+
+Ces différents domaines permettent à Digital Choice de proposer
+un accompagnement couvrant plusieurs aspects des besoins
+informatiques des organisations. L'entreprise intervient aussi
+bien dans la fourniture de solutions technologiques que dans
+leur développement, leur intégration et leur évolution.
+
+\subsection{Organisation de l'entreprise}
+
+Les activités de Digital Choice nécessitent la collaboration
+entre différentes compétences techniques et fonctionnelles
+afin d'assurer la réalisation et le suivi des projets informatiques.
+
+Les interventions de l'entreprise peuvent être regroupées
+selon plusieurs domaines fonctionnels, notamment le
+développement logiciel, l'intégration des systèmes de gestion,
+le conseil informatique, l'infrastructure et les services
+de support.
+
+Cette description fonctionnelle ne remplace pas un organigramme
+officiel. Toute information sur les services ou les responsabilités
+internes doit être confirmée par l'organisme d'accueil.
+
+Le développement des solutions nécessite généralement
+plusieurs étapes, allant de l'analyse des besoins et de la
+définition des solutions techniques jusqu'à leur développement,
+leur intégration et leur validation. Cette organisation permet
+d'assurer une cohérence entre les besoins des clients,
+les choix technologiques et les fonctionnalités proposées.
+
+Dans le cadre de notre projet de fin d'études, nous avons
+bénéficié d'un environnement professionnel permettant
+de travailler sur une application de gestion intégrée et de mettre
+en pratique les compétences acquises durant notre formation
+en Génie Logiciel.
+
+% =========================================================
+% 1.2 PRESENTATION DU PROJET
+% =========================================================
+
+\section{Présentation du projet}
+
+\subsection{Contexte du projet}
+
+La gestion des activités d'une entreprise nécessite la
+coordination de plusieurs processus métiers, notamment
+la gestion des projets, le suivi financier, le traitement
+des appels d'offres, la gestion des ressources humaines
+et le suivi des opérations.
+
+Lorsque ces activités sont gérées à travers différents outils
+ou systèmes, la centralisation des informations et le suivi
+global des opérations peuvent devenir plus complexes.
+La disponibilité de données cohérentes et accessibles
+constitue alors un enjeu important pour faciliter la gestion
+et améliorer la prise de décision.
+
+Dans ce contexte, les systèmes ERP (Enterprise Resource
+Planning) représentent une solution permettant de regrouper
+plusieurs domaines fonctionnels au sein d'une plateforme
+unifiée. Ils facilitent la circulation des informations entre
+les différents modules et permettent de centraliser les données
+nécessaires au suivi des activités de l'entreprise.
+
+C'est dans cette perspective que s'inscrit notre projet
+de fin d'études, intitulé \textbf{ERP BASMAT}, qui consiste
+à concevoir et développer une application web de gestion
+intégrée destinée à centraliser plusieurs processus métiers.
+
+Le stage est effectué au sein de Digital Choice, organisme d'accueil du projet. BASMAT représente l'entreprise bénéficiaire et le contexte métier pour lequel la solution ERP est développée.
+
+La plateforme regroupe plusieurs modules fonctionnels,
+notamment la gestion des utilisateurs, le tableau de bord,
+les appels d'offres, les projets de construction, la facturation
+et les ressources humaines. Elle permet ainsi de regrouper
+les principales informations de gestion au sein d'un même
+environnement numérique.
+
+En complément des fonctionnalités classiques d'un ERP,
+le projet intègre des fonctionnalités basées sur l'intelligence
+artificielle générative à travers le service Gemini. Cette
+intégration permet notamment d'analyser les informations
+relatives aux appels d'offres et de proposer un assistant
+conversationnel capable de répondre à des questions
+à partir du contexte métier disponible.
+
+L'objectif du projet est donc de proposer une plateforme
+modulaire permettant de faciliter la gestion des activités,
+d'améliorer l'accès aux informations et d'enrichir l'expérience
+des utilisateurs grâce à l'intégration de fonctionnalités
+intelligentes.
+
+% =========================================================
+% 1.3 PROBLEMATIQUE
+% =========================================================
+
+\section{Problématique}
+
+La gestion de plusieurs processus métiers au sein d'une
+organisation représente un défi en matière de centralisation
+des informations, de coordination des activités et de suivi
+des opérations.
+
+Les domaines tels que les appels d'offres, les projets,
+la facturation et les ressources humaines nécessitent
+des données structurées, des règles de gestion spécifiques
+et des mécanismes permettant d'assurer la cohérence
+des informations.
+
+L'absence d'un environnement unifié peut rendre plus difficile
+la consultation des données, le suivi des différentes opérations
+et la coordination entre les domaines fonctionnels.
+
+Par ailleurs, l'évolution des technologies d'intelligence
+artificielle générative ouvre de nouvelles possibilités pour
+l'analyse des informations métier et l'assistance aux utilisateurs.
+Toutefois, leur intégration dans un système de gestion
+nécessite de prendre en considération la confidentialité
+des données, la pertinence du contexte transmis et
+la fiabilité des réponses générées.
+
+Dans ce contexte, il devient nécessaire de concevoir
+une solution permettant de regrouper les différents
+processus de gestion au sein d'une plateforme cohérente,
+tout en intégrant des fonctionnalités intelligentes
+capables d'exploiter les informations disponibles.
+
+La problématique de notre projet peut ainsi être formulée
+comme suit :
+
+\begin{quote}
+    \centering
+    \textit{Comment concevoir et développer un ERP web modulaire
+    permettant de centraliser les processus métiers, d'assurer
+    la cohérence et la sécurité des données et d'intégrer
+    l'intelligence artificielle générative afin de faciliter
+    l'analyse des informations et d'améliorer l'assistance
+    aux utilisateurs ?}
+\end{quote}
+
+% =========================================================
+% 1.4 OBJECTIFS DU PROJET
+% =========================================================
+
+\section{Objectifs du projet}
+
+\subsection{Objectif général}
+
+L'objectif général de ce projet est de concevoir et de
+développer une application web ERP modulaire permettant
+de centraliser plusieurs processus de gestion au sein
+d'une plateforme unique.
+
+La solution vise à faciliter la gestion des appels d'offres,
+des projets de construction, de la facturation et des
+ressources humaines, tout en offrant une interface
+centralisée permettant aux utilisateurs de consulter
+et de gérer les informations relatives à leurs activités.
+
+L'application intègre également des fonctionnalités
+d'intelligence artificielle générative afin d'enrichir
+les fonctionnalités de gestion par des analyses
+et une assistance conversationnelle.
+
+\subsection{Objectifs spécifiques}
+
+Afin d'atteindre cet objectif général, plusieurs objectifs
+spécifiques ont été définis. Ils concernent les fonctionnalités
+métier, les choix techniques et l'intégration
+de l'intelligence artificielle.
+
+% ---------------------------------------------------------
+% 1.4.2.1 OBJECTIFS FONCTIONNELS
+% ---------------------------------------------------------
+
+\subsubsection{Objectifs fonctionnels}
+
+Les principaux objectifs fonctionnels du projet consistent à :
+
+\begin{itemize}
+    \item Mettre en place un système d'authentification
+    sécurisé permettant l'accès à l'application.
+
+    \item Assurer la gestion des utilisateurs et des rôles
+    afin de contrôler l'accès aux différentes fonctionnalités.
+
+    \item Développer un tableau de bord permettant
+    de visualiser les indicateurs essentiels de l'activité.
+
+    \item Gérer les appels d'offres, leurs informations,
+    leurs étapes de traitement, les critères d'évaluation
+    et les lignes de quantités et de prix (BOQ).
+
+    \item Assurer le suivi des projets de construction
+    à travers leurs informations générales, leurs budgets,
+    leurs jalons, leurs activités et les éléments associés.
+
+    \item Mettre en place un module de facturation
+    permettant la gestion des factures clients et
+    des factures liées aux sous-traitants.
+
+    \item Développer un espace de gestion des ressources
+    humaines permettant de gérer les employés, le recrutement,
+    la paie et les processus d'intégration et de départ.
+
+    \item Permettre le stockage et la consultation
+    des documents associés aux différentes activités.
+
+    \item Fournir un assistant conversationnel permettant
+    aux utilisateurs d'interroger les informations métier
+    disponibles dans l'application.
+\end{itemize}
+
+% ---------------------------------------------------------
+% 1.4.2.2 OBJECTIFS TECHNIQUES
+% ---------------------------------------------------------
+
+\subsubsection{Objectifs techniques}
+
+Les objectifs techniques du projet sont les suivants :
+
+\begin{itemize}
+    \item Concevoir une architecture logicielle modulaire
+    permettant de séparer les responsabilités entre
+    les différentes couches de l'application.
+
+    \item Développer une interface utilisateur web
+    moderne et responsive reposant sur Angular 19.
+
+    \item Développer les services backend à l'aide
+    de Spring Boot et Java 21.
+
+    \item Mettre en place une API REST permettant
+    la communication entre le frontend et le backend.
+
+    \item Utiliser PostgreSQL pour la persistance
+    des données et JPA/Hibernate pour le mapping
+    objet-relationnel.
+
+    \item Mettre en place un mécanisme d'authentification
+    basé sur JWT et un système de contrôle d'accès
+    permettant de sécuriser les fonctionnalités.
+
+    \item Assurer la validation des données et la cohérence
+    des traitements métier côté serveur.
+
+    \item Faciliter la maintenabilité et l'évolution
+    de l'application à travers une organisation
+    structurée des composants et des services.
+
+    \item Vérifier le bon fonctionnement des fonctionnalités
+    développées à travers des tests automatisés.
+\end{itemize}
+
+% ---------------------------------------------------------
+% 1.4.2.3 OBJECTIFS LIES A L'IA
+% ---------------------------------------------------------
+
+\subsubsection{Objectifs liés à l'intelligence artificielle}
+
+L'intelligence artificielle générative constitue un axe
+complémentaire du projet. Son intégration vise à exploiter
+les informations métier disponibles afin de fournir
+des analyses et une assistance aux utilisateurs.
+
+Les principaux objectifs liés à l'intelligence artificielle
+sont les suivants :
+
+\begin{itemize}
+    \item Intégrer un service d'intelligence artificielle
+    générative basé sur Gemini.
+
+    \item Développer une fonctionnalité d'analyse
+    des appels d'offres permettant de générer des analyses
+    de risques et de faisabilité à partir des informations
+    disponibles.
+
+    \item Exploiter les données des lignes BOQ afin
+    de calculer un aperçu financier déterministe
+    avant la génération de l'analyse par l'intelligence
+    artificielle.
+
+    \item Développer un assistant conversationnel
+    permettant d'interroger les informations de l'ERP
+    en langage naturel.
+
+    \item Fournir des réponses contextualisées à partir
+    des informations métier autorisées selon le profil
+    de l'utilisateur.
+
+    \item Faciliter l'accès aux données et leur compréhension
+    grâce à des analyses et des réponses générées.
+
+    \item Assurer une intégration côté serveur permettant
+    de limiter l'exposition des informations sensibles
+    et de gérer les erreurs liées au service externe.
+\end{itemize}
+
+% =========================================================
+% 1.5 METHODOLOGIE DE TRAVAIL
+% =========================================================
+
+\section{Méthodologie de travail}
+
+Dans le cadre de ce projet de fin d'études, une démarche
+progressive et incrémentale a été adoptée afin d'organiser
+les différentes phases de développement de l'ERP BASMAT.
+
+Cette démarche repose sur la décomposition du projet
+en plusieurs étapes et lots fonctionnels permettant
+de traiter progressivement les besoins identifiés,
+depuis l'analyse et la conception jusqu'au développement,
+l'intégration et la validation des fonctionnalités.
+
+Le projet comporte plusieurs modules interconnectés,
+notamment l'authentification, la gestion des appels d'offres,
+les projets, la facturation, les ressources humaines
+et l'intelligence artificielle. Une organisation progressive
+permet ainsi de faciliter le développement de ces modules,
+leur intégration et le suivi de l'avancement des travaux.
+
+\subsection{Déroulement général du projet}
+
+La réalisation du projet s'est organisée autour de plusieurs
+phases principales :
+
+\begin{enumerate}
+    \item Analyse du contexte du projet et identification
+    des besoins fonctionnels et techniques.
+
+    \item Définition de la problématique et des objectifs
+    de la solution à développer.
+
+    \item Étude et conception de l'architecture logicielle
+    ainsi que de la structure des données.
+
+    \item Développement du backend et mise en place
+    des API REST nécessaires aux différents modules.
+
+    \item Développement de l'interface utilisateur
+    et intégration des fonctionnalités frontend.
+
+    \item Réalisation des modules métier, notamment
+    les appels d'offres, les projets, la facturation
+    et les ressources humaines.
+
+    \item Intégration des fonctionnalités d'intelligence
+    artificielle à travers le service Gemini.
+
+    \item Réalisation des tests, vérification des fonctionnalités,
+    correction des anomalies et amélioration de la solution.
+\end{enumerate}
+
+Cette organisation a permis de structurer les activités
+du projet et de faciliter la progression entre les différentes
+phases de réalisation.
+
+\subsection{Organisation incrémentale}
+
+Le développement est structuré de manière incrémentale, en
+regroupant les fonctionnalités par domaine et en tenant compte
+des dépendances entre les modules. Le backlog fonctionnel
+et la répartition détaillée des lots sont présentés au chapitre
+suivant afin de conserver une vue unique de la planification.
+
+Cette organisation permet de réaliser et d'intégrer les modules
+progressivement, tout en vérifiant leur cohérence avec les
+fonctionnalités déjà développées.
+
+\subsection{Suivi de l'avancement}
+
+Le suivi de l'avancement du projet repose sur la planification
+des différentes tâches et sur la vérification progressive
+des fonctionnalités réalisées.
+
+Le planning prévisionnel permet de visualiser les phases
+du projet, les périodes consacrées aux différents lots
+et leur enchaînement. Il constitue un outil de référence
+pour organiser les activités de développement et suivre
+leur progression.
+
+Le suivi peut également s'appuyer sur la vérification
+des fonctionnalités développées, les tests réalisés
+et l'identification des éventuelles anomalies.
+
+Cette démarche permet de mieux maîtriser l'avancement
+du projet, de mettre en évidence les difficultés rencontrées
+et de définir les priorités pour les étapes suivantes.
+
+\subsection{Application de la méthodologie Agile}
+
+Le développement du projet s'appuie sur une démarche
+incrémentale inspirée des principes Agile, notamment
+la progression par lots fonctionnels, la priorisation
+des fonctionnalités et la validation progressive des modules.
+Cette formulation décrit l'approche adoptée sans prétendre
+à la mise en œuvre de l'ensemble des cérémonies Scrum.
+
+Cette approche est adaptée à un projet comportant
+plusieurs domaines fonctionnels et nécessitant
+l'intégration progressive de composants techniques
+et de services externes.
+
+Le développement par lots permet de se concentrer
+sur un ensemble cohérent de fonctionnalités, de vérifier
+leur fonctionnement et de procéder aux ajustements
+nécessaires avant de poursuivre les étapes suivantes.
+
+La démarche adoptée repose principalement sur les principes
+suivants :
+
+\begin{itemize}
+    \item La progression par étapes fonctionnelles ;
+    \item La priorisation des fonctionnalités essentielles ;
+    \item L'intégration progressive des modules ;
+    \item La validation des fonctionnalités développées ;
+    \item La correction des anomalies identifiées ;
+    \item L'amélioration continue de la solution.
+\end{itemize}
+
+Le planning prévisionnel fourni permet de structurer
+les activités du projet selon les différents lots
+et périodes ciblées. Il constitue une base d'organisation
+et de suivi, sans être considéré à lui seul comme
+un relevé des dates d'exécution réelles.
+
+\subsection{Apports de la méthodologie adoptée}
+
+L'approche progressive adoptée dans le cadre du projet
+présente plusieurs avantages.
+
+Elle permet tout d'abord de mieux organiser les activités
+de développement en séparant les différents domaines
+fonctionnels. Cette organisation facilite la planification
+des tâches et permet de se concentrer sur les objectifs
+de chaque étape.
+
+Elle favorise également une intégration progressive
+des modules, ce qui permet de vérifier leur fonctionnement
+et leur cohérence avant de poursuivre le développement
+des fonctionnalités suivantes.
+
+La validation régulière des fonctionnalités contribue
+à identifier les anomalies plus tôt et à faciliter
+leur correction. Elle permet également de maintenir
+une meilleure visibilité sur l'avancement du projet.
+
+Enfin, cette approche facilite l'adaptation aux contraintes
+techniques rencontrées durant le développement et permet
+d'améliorer progressivement la qualité de la solution.
+
+Les principaux apports de cette méthodologie peuvent
+être résumés comme suit :
+
+\begin{itemize}
+    \item Une meilleure organisation des activités
+    de développement ;
+
+    \item Une planification progressive des fonctionnalités ;
+
+    \item Une intégration structurée des différents modules ;
+
+    \item Une validation progressive de la solution ;
+
+    \item Une détection plus rapide des anomalies ;
+
+    \item Une meilleure visibilité sur l'avancement
+    des travaux ;
+
+    \item Une amélioration continue de la qualité
+    et de la maintenabilité de l'application.
+\end{itemize}
+
+% =========================================================
+% CONCLUSION DU CHAPITRE
+% =========================================================
+
+\section*{Conclusion}
+\addcontentsline{toc}{section}{Conclusion}
+
+Dans ce premier chapitre, nous avons présenté le contexte
+général du projet ainsi que l'organisme d'accueil Digital Choice
+et ses principaux domaines d'activité.
+
+Nous avons également exposé le contexte du projet ERP BASMAT,
+la problématique liée à la centralisation des processus métier
+et à l'intégration de l'intelligence artificielle générative,
+ainsi que les objectifs fonctionnels, techniques et liés
+à l'intelligence artificielle.
+
+Enfin, nous avons présenté la méthodologie de travail adoptée
+et l'organisation progressive des différentes activités
+de développement.
+
+Ces éléments constituent le cadre de référence du projet
+et permettent de mieux comprendre les besoins auxquels
+la solution développée doit répondre.
+
+Le chapitre suivant sera consacré à l'analyse et à la
+spécification des besoins, à l'identification des acteurs,
+aux besoins fonctionnels et non fonctionnels ainsi qu'à
+la conception générale de la solution.
+
+% =========================
+% CHAPTER 2
+% =========================
+
+\chapter{Analyse et Spécification des Besoins}
+\label{chap:besoins}
+
+\section*{Introduction}
+\addcontentsline{toc}{section}{Introduction}
+
+Après avoir présenté le contexte général du projet, ce chapitre
+formalise les besoins auxquels l'ERP BASMAT doit répondre.
+Il identifie les principaux acteurs, décrit les besoins
+fonctionnels et non fonctionnels, présente la solution proposée
+et expose l'organisation prévisionnelle du travail. Cette étape
+permet de définir un périmètre cohérent avant d'aborder
+les choix de conception détaillés au chapitre suivant.
+
+\section{Analyse du périmètre fonctionnel}
+
+Le projet ERP BASMAT s'inscrit dans un contexte de gestion
+qui regroupe plusieurs domaines métier : les appels d'offres,
+les projets de construction, la facturation, les ressources
+humaines et le pilotage de l'activité. Dans le cadre de cette
+étude, l'existant est abordé à travers le périmètre fonctionnel
+visé par l'application et les processus qu'elle cherche à
+regrouper. En l'absence de documentation détaillée sur un
+ancien système ou sur des procédures manuelles utilisées
+par BASMAT, il n'est pas possible d'établir une comparaison
+quantitative avec une solution antérieure.
+
+Les domaines fonctionnels couverts par le projet sont résumés
+dans le tableau suivant.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Périmètre fonctionnel de l'ERP BASMAT}
+    \label{tab:perimetre-erp}
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabularx}{\textwidth}{|p{3.1cm}|X|}
+        \hline
+        \textbf{Domaine} & \textbf{Description du périmètre} \\
+        \hline
+        Tableau de bord & Présentation synthétique des indicateurs, informations importantes et activités récentes. \\
+        \hline
+        Utilisateurs et rôles & Authentification, gestion des comptes et contrôle d'accès aux fonctionnalités. \\
+        \hline
+        Appels d'offres & Gestion des informations d'appel d'offres, workflow, préparation des dossiers et lignes BOQ. \\
+        \hline
+        Tender Intelligence & Assistance à l'analyse de risque et de faisabilité ainsi qu'à l'analyse financière à partir des informations de l'appel d'offres. \\
+        \hline
+        Chantiers et projets & Suivi des projets de construction, de leurs informations, budgets, activités et éléments d'avancement. \\
+        \hline
+        Facturation et encaissements & Gestion des factures, informations de facturation, statuts et suivi des opérations de paiement. \\
+        \hline
+        Ressources humaines & Espace de gestion des informations relatives aux employés, au recrutement, à la paie et aux processus RH couverts. \\
+        \hline
+        Assistant intelligent & Interface conversationnelle destinée à interroger les informations métier disponibles et autorisées. \\
+        \hline
+    \end{tabularx}
+\end{table}
+
+Ce périmètre décrit les modules visés par le projet. La profondeur
+fonctionnelle de chaque module, les règles de gestion et les
+fonctionnalités effectivement réalisées seront détaillées dans
+les chapitres de conception et de réalisation. Les fonctions
+d'intelligence artificielle fournissent une aide à l'analyse;
+elles ne remplacent pas les validations métier ni les calculs
+déterministes effectués par l'application.
+
+L'analyse Tender Intelligence s'appuie sur les informations
+disponibles dans le dossier d'appel d'offres et sur les données
+BOQ. Elle ne doit pas être présentée comme une extraction ou une
+analyse automatique du contenu des fichiers téléversés.
+
+\section{Identification des acteurs}
+
+Un acteur représente un rôle ou une catégorie d'utilisateur
+qui interagit avec le système. Les acteurs retenus pour
+la spécification fonctionnelle sont présentés ci-dessous.
+Les permissions précises seront définies et vérifiées selon
+les règles d'accès implémentées dans l'application.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Acteurs principaux et responsabilités}
+    \label{tab:acteurs}
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabularx}{\textwidth}{|p{3.3cm}|X|}
+        \hline
+        \textbf{Acteur} & \textbf{Responsabilités principales} \\
+        \hline
+        Administrateur & Gestion des utilisateurs, des rôles et des paramètres ou fonctions d'administration autorisés. \\
+        \hline
+        Direction / General Manager & Consultation des indicateurs de pilotage et accès aux fonctionnalités prévues pour la direction. \\
+        \hline
+        Finance, Finance Team et Accountant & Consultation et traitement des opérations de facturation et de suivi financier selon les autorisations attribuées. \\
+        \hline
+        Project Manager (PM) & Consultation et suivi des projets de construction et des informations relatives à leur avancement. \\
+        \hline
+        Engineer & Accès aux informations et activités de projet nécessaires à son rôle. \\
+        \hline
+        Procurement & Consultation et traitement des informations liées aux appels d'offres et aux activités d'approvisionnement couvertes. \\
+        \hline
+        Utilisateur authentifié & Accès aux fonctionnalités permises par son compte et son rôle. \\
+        \hline
+    \end{tabularx}
+\end{table}
+
+Les rôles constituent une base de description des interactions
+avec l'application. Les règles d'autorisation détaillées,
+les associations entre rôles et fonctionnalités ainsi que
+les scénarios d'utilisation seront représentés dans les
+diagrammes UML du chapitre de conception.
+
+\section{Besoins fonctionnels}
+
+Les besoins fonctionnels définissent les services que le système
+doit offrir à ses utilisateurs. Ils sont regroupés par domaine
+afin de faciliter leur lecture et leur traçabilité.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Synthèse des besoins fonctionnels}
+    \label{tab:besoins-fonctionnels}
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabularx}{\textwidth}{|p{2.3cm}|p{2.1cm}|X|}
+        \hline
+        \textbf{Référence} & \textbf{Module} & \textbf{Besoin fonctionnel} \\
+        \hline
+        BF01 & Authentification & Permettre à l'utilisateur de s'authentifier et de terminer sa session. \\
+        \hline
+        BF02 & Utilisateurs & Permettre la gestion des comptes et des rôles, selon les droits autorisés. \\
+        \hline
+        BF03 & Dashboard & Afficher une synthèse des informations et indicateurs disponibles. \\
+        \hline
+        BF04 & Appels d'offres & Créer, consulter, modifier et suivre les informations des appels d'offres et leurs étapes de workflow. \\
+        \hline
+        BF05 & BOQ & Gérer les lignes de quantités, les coûts unitaires et les données financières associées à un appel d'offres. \\
+        \hline
+        BF06 & Tender Intelligence & Produire une analyse assistée de risque et de faisabilité à partir des informations disponibles et présenter un aperçu financier calculé par le système. \\
+        \hline
+        BF07 & Chantiers & Créer et suivre les projets de construction et consulter les informations associées à leur avancement. \\
+        \hline
+        BF08 & Facturation & Gérer les informations des factures, leurs lignes, statuts et opérations de suivi. \\
+        \hline
+        BF09 & Ressources humaines & Gérer les informations RH prises en charge, notamment les données des employés, le recrutement, la paie et les documents associés. \\
+        \hline
+        BF10 & Documents & Permettre l'ajout, la consultation et la gestion des documents associés aux domaines métier lorsque cette fonction est disponible. \\
+        \hline
+        BF11 & Assistant IA & Permettre à l'utilisateur de poser des questions en langage naturel sur le contexte ERP accessible et recevoir une réponse contextualisée. \\
+        \hline
+        BF12 & Préférences & Permettre la gestion des préférences personnelles prises en charge par l'application. \\
+        \hline
+    \end{tabularx}
+\end{table}
+
+Ces besoins décrivent les principaux services attendus de
+l'application. Les scénarios détaillés, les règles de validation,
+les préconditions et les postconditions seront précisés lors
+de la conception des cas d'utilisation et des modules métier.
+
+\section{Besoins non fonctionnels}
+
+Les besoins non fonctionnels définissent les contraintes
+de qualité et les propriétés attendues de la solution,
+au-delà des services qu'elle fournit.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Besoins non fonctionnels de l'ERP BASMAT}
+    \label{tab:besoins-non-fonctionnels}
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabularx}{\textwidth}{|p{3cm}|X|}
+        \hline
+        \textbf{Critère} & \textbf{Description} \\
+        \hline
+        Sécurité & Protéger les comptes, authentifier les utilisateurs, limiter l'accès aux fonctionnalités selon les rôles et protéger les données sensibles. \\
+        \hline
+        Ergonomie & Proposer une interface claire, cohérente et facile à utiliser, avec une navigation adaptée aux différents modules. \\
+        \hline
+        Performance & Réduire les temps de réponse et éviter les traitements inutilement lourds lors de la consultation ou de la manipulation des données. \\
+        \hline
+        Fiabilité & Assurer la cohérence des données, gérer les erreurs et éviter les états métier invalides. \\
+        \hline
+        Maintenabilité & Organiser le code en composants, services et couches distinctes afin de faciliter la correction et l'évolution. \\
+        \hline
+        Évolutivité & Permettre l'ajout de fonctionnalités et l'évolution des modules sans remettre en cause l'ensemble de l'application. \\
+        \hline
+        Compatibilité & Permettre l'utilisation de l'application via les navigateurs web modernes et sur des tailles d'écran adaptées. \\
+        \hline
+        Confidentialité & Limiter les données exposées, notamment lors de l'utilisation de services d'intelligence artificielle externes. \\
+        \hline
+    \end{tabularx}
+\end{table}
+
+Ces critères orientent les choix de conception et de réalisation.
+Ils doivent être pris en compte tout au long du développement
+et évalués, autant que possible, par les tests et les
+ vérifications techniques. Ils décrivent des objectifs de qualité
+ et ne constituent pas, à eux seuls, la preuve que chaque objectif
+ a été mesuré ou atteint.
+
+\section{Solution proposée}
+
+La solution proposée est un ERP web modulaire qui regroupe
+les principaux domaines de gestion de BASMAT dans une
+interface centralisée. L'application s'appuie sur un frontend
+web, un backend fournissant les services métier et une base
+de données permettant de conserver les informations.
+
+La solution vise à offrir les éléments suivants :
+\begin{itemize}
+    \item Une interface centralisée pour accéder aux différents modules ;
+    \item Une séparation entre interface, logique métier et persistance ;
+    \item Des mécanismes d'authentification et de contrôle d'accès ;
+    \item Des workflows adaptés aux processus métier couverts ;
+    \item Une gestion cohérente des données et des documents ;
+    \item Des fonctionnalités d'intelligence artificielle générative pour l'analyse et l'assistance ;
+    \item Une architecture permettant la maintenance et l'évolution progressive de la solution.
+\end{itemize}
+
+L'intégration de Gemini est envisagée comme un service d'aide
+à l'analyse et à la formulation de réponses. Les données
+financières calculées par l'application, notamment à partir
+des lignes BOQ, restent distinctes des commentaires générés
+par le modèle. Cette distinction contribue à préserver
+la traçabilité et à faciliter la vérification des résultats.
+
+\section{Organisation du travail et backlog général}
+
+Le travail est organisé en lots fonctionnels qui représentent
+les principaux ensembles de fonctionnalités à développer
+et à intégrer. Ce backlog général sert à structurer le périmètre
+et les priorités du projet; il ne constitue pas un historique
+formel de sprints ni une preuve de réalisation dans un ordre
+strictement linéaire.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Backlog général du projet ERP BASMAT}
+    \label{tab:backlog-general}
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabularx}{\textwidth}{|c|p{3.3cm}|X|}
+        \hline
+        \textbf{Lot} & \textbf{Intitulé} & \textbf{Éléments du backlog} \\
+        \hline
+        1 & Socle applicatif & Architecture initiale, authentification, utilisateurs, rôles et tableau de bord. \\
+        \hline
+        2 & Appels d'offres & Gestion des dossiers, workflow, documents, critères et BOQ. \\
+        \hline
+        3 & Tender Intelligence & Analyse assistée, risques, faisabilité et synthèse des données financières. \\
+        \hline
+        4 & Chantiers et projets & Création et suivi des projets, budgets, activités, jalons et informations de chantier. \\
+        \hline
+        5 & Facturation & Factures, détails, statuts et suivi des opérations client et sous-traitant. \\
+        \hline
+        6 & Ressources humaines & Données employés, recrutement, informations de paie, documents et processus RH. \\
+        \hline
+        7 & Assistant intelligent & Intégration conversationnelle, contextualisation des requêtes et traitement des réponses. \\
+        \hline
+        8 & Intégration et validation & Vérifications fonctionnelles, tests, corrections, documentation et préparation finale. \\
+        \hline
+    \end{tabularx}
+\end{table}
+
+La priorisation de ces lots tient compte des dépendances
+entre les fonctionnalités. Le socle d'authentification et
+les structures de données constituent les fondations des
+modules métier; les fonctions d'analyse intelligente
+s'appuient ensuite sur les informations disponibles dans
+l'application.
+
+Ces huit lots représentent un regroupement fonctionnel du
+périmètre. Ils ne constituent pas une numérotation de sprints.
+Le Gantt présente la planification détaillée; si une table de
+sprints est également conservée dans le rapport, ses intitulés
+et ses périodes doivent être cohérents avec ce diagramme.
+
+\section{Planification prévisionnelle}
+
+Le planning prévisionnel organise les activités du projet
+entre l'analyse, la conception, le développement des modules,
+l'intégration et la validation. Les périodes peuvent se
+chevaucher afin de permettre l'intégration progressive
+et les vérifications continues.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{gantt.png}
+    \caption{Diagramme de Gantt prévisionnel du projet ERP BASMAT}
+    \label{fig:gantt-erp}
+\end{figure}
+
+Le diagramme présente les périodes planifiées pour les
+principales activités du projet. Il constitue un outil de
+planification prévisionnelle; les dates qui y figurent ne
+sont pas présentées comme un historique d'exécution réel.
+
+\section*{Conclusion}
+\addcontentsline{toc}{section}{Conclusion}
+
+Ce chapitre a permis de définir le périmètre fonctionnel
+de l'ERP BASMAT, d'identifier les acteurs principaux et
+de formaliser les besoins fonctionnels et non fonctionnels.
+Il a également présenté la solution proposée, l'organisation
+générale du backlog et la planification prévisionnelle.
+
+Ces spécifications constituent une base pour la conception
+détaillée. Le chapitre suivant portera sur les modèles UML,
+l'architecture de l'application et la conception des données,
+afin de traduire les besoins en une structure technique
+cohérente.
+
+% =========================
+% CHAPTER 3
+% =========================
+
+\chapter{Analyse et Conception}
+\label{chap:conception}
+
+\section{Introduction}
+
+Ce chapitre présente la conception de l'ERP BASMAT. Il décrit
+les acteurs et les interactions avec le système à travers
+les diagrammes UML, puis expose l'architecture logique
+et la conception des données. Les modèles doivent représenter
+les fonctionnalités et les entités réellement retenues
+dans le projet.
+
+\section{Analyse des cas d'utilisation}
+
+\subsection{Acteurs du système}
+
+Les acteurs retenus sont ceux présentés au chapitre précédent :
+administrateur, direction, équipes financières, chef de projet,
+ingénieur, approvisionnement et utilisateur authentifié. Les droits
+d'accès ne sont pas identiques pour tous les rôles; les associations
+entre acteurs et fonctionnalités doivent donc être établies à partir
+des règles d'autorisation effectivement appliquées par le backend.
+Le tableau des besoins constitue une vue synthétique et ne remplace
+pas cette vérification détaillée.
+
+\subsection{Diagramme général de cas d'utilisation}
+
+Le diagramme général doit représenter les interactions principales
+avec l'authentification, le tableau de bord, les appels d'offres,
+les projets de construction, la facturation, les ressources humaines
+et les fonctions d'intelligence artificielle. Les associations avec
+les rôles doivent respecter les autorisations réellement définies
+dans l'application.
+
+\begin{figure}[htbp]
+    \centering
+    \fbox{\parbox{0.85\textwidth}{\centering
+    Insérer ici le diagramme général de cas d'utilisation,
+    établi à partir des rôles et fonctionnalités vérifiés.}}
+    \caption{Diagramme général de cas d'utilisation de l'ERP BASMAT}
+    \label{fig:use-case-global}
+\end{figure}
+
+\section{Conception de l'architecture}
+
+L'application repose sur un frontend Angular 19 qui communique
+avec un backend Java 21 développé avec Spring Boot au moyen
+d'API REST. Le backend regroupe les contrôleurs, les services
+métier, la sécurité et l'accès aux données. La persistance
+principale est assurée par PostgreSQL avec JPA/Hibernate.
+Les fonctions d'intelligence artificielle font appel au service
+Gemini depuis le backend; les données de contexte doivent être
+limitées aux informations autorisées pour l'utilisateur.
+
+\begin{figure}[htbp]
+    \centering
+    \fbox{\parbox{0.85\textwidth}{\centering
+    Insérer ici le diagramme d'architecture indiquant le frontend,
+    l'API REST, le backend, PostgreSQL et le service Gemini.}}
+    \caption{Architecture logique de l'ERP BASMAT}
+    \label{fig:architecture}
+\end{figure}
+
+\section{Conception de la base de données}
+
+Les données métier sont principalement persistées dans PostgreSQL
+et mappées côté backend avec JPA/Hibernate. Le modèle couvre
+notamment les utilisateurs, les appels d'offres et leurs éléments
+BOQ, les projets de construction et les factures. Le module RH
+utilise également une structure de données JSONB pour l'espace
+de travail, tandis que les documents RH sont gérés séparément.
+Le diagramme présenté dans cette section doit reprendre les entités,
+associations et contraintes réellement présentes dans le modèle
+backend, et non des entités uniquement envisagées.
+
+\begin{figure}[htbp]
+    \centering
+    \fbox{\parbox{0.85\textwidth}{\centering
+    Insérer ici le diagramme de classes ou le modèle de données
+    vérifié à partir des entités et de la persistance du backend.}}
+    \caption{Modèle de données principal de l'ERP BASMAT}
+    \label{fig:modele-donnees}
+\end{figure}
+
+\section{Diagrammes UML complémentaires}
+
+Les diagrammes complémentaires doivent décrire des scénarios
+réellement pris en charge par l'application. Les séquences
+d'authentification et d'analyse Tender Intelligence, ainsi que
+les activités du workflow d'appel d'offres, peuvent être détaillées
+ici. Chaque diagramme devra être accompagné d'une explication
+précisant les acteurs, les composants sollicités et les principales
+conditions du scénario.
+
+\section{Conclusion}
+
+Ce chapitre a présenté les éléments de conception qui permettent de structurer l'ERP BASMAT. Les diagrammes et modèles définis servent de référence pour la réalisation des différents modules, présentée dans le chapitre suivant.
+
+% =========================
+% CHAPTER 4
+% =========================
+
+\chapter{Réalisation}
+
+\section{Introduction}
+
+Ce chapitre présente l'environnement technique, les principales
+technologies et les modules réalisés. Il décrit également
+l'intégration de l'intelligence artificielle et la démarche
+de tests. Les résultats de validation présentés doivent correspondre
+aux tests effectivement exécutés.
+
+\section{Environnement de développement}
+
+La réalisation s'appuie sur Java 21 et Spring Boot pour le backend,
+Angular 19 pour le frontend et PostgreSQL pour la persistance.
+Présenter ici les outils effectivement utilisés pour éditer le code,
+gérer les dépendances, lancer l'application et vérifier les modules,
+en précisant leurs versions lorsqu'elles sont connues.
+
+\section{Technologies utilisées}
+
+Le frontend est développé avec Angular et communique avec le backend
+à travers des API REST. Le backend Spring Boot utilise JPA/Hibernate
+pour l'accès aux données et Spring Security avec JWT pour
+l'authentification et le contrôle d'accès. PostgreSQL assure
+la persistance des données. L'intégration d'intelligence artificielle
+utilise le service Gemini côté serveur.
+
+\section{Réalisation des modules métier}
+
+Présenter les interfaces et fonctionnalités réellement disponibles
+dans les modules Tableau de bord, Appels d'offres, Chantiers et projets,
+Facturation, Utilisateurs et rôles, Ressources humaines et Assistant
+intelligent. Pour chaque module, ajouter des captures d'écran issues
+de l'application et expliquer les actions prises en charge sans
+présenter comme réalisées les fonctions qui restent à développer.
+
+\section{Intégration de l'intelligence artificielle}
+
+Le service Gemini est appelé par le backend pour produire une analyse
+assistée des appels d'offres et des réponses de l'assistant
+conversationnel. Pour Tender Intelligence, distinguer les indicateurs
+financiers calculés de manière déterministe à partir des données BOQ
+des commentaires générés par le modèle. Pour l'assistant, expliquer
+la contextualisation des questions et le filtrage des données selon
+les autorisations du rôle. Préciser que le modèle peut produire des
+réponses inexactes et que les résultats doivent être vérifiés.
+Ne pas affirmer que le contenu des fichiers téléversés est analysé
+automatiquement.
+
+\section{Tests et validation}
+
+La validation vise à vérifier que les principales règles métier,
+les contrôles d'accès et les comportements des interfaces restent
+conformes aux besoins définis. Elle s'appuie sur deux niveaux
+complémentaires : des tests automatisés du backend et des tests
+de composants du frontend. Les résultats ci-dessous correspondent
+aux exécutions effectuées le 2 décembre 2026 sur la version du projet
+présentée dans ce rapport.
+
+\subsection{Stratégie de validation}
+
+Les tests backend vérifient les services métier, la persistance,
+la sérialisation des données et les règles appliquées aux API.
+Les tests d'autorisation contrôlent notamment les réponses associées
+aux rôles et aux requêtes anonymes. Les tests frontend vérifient
+le comportement des composants, des formulaires, de la navigation
+et des éléments d'interface soumis aux permissions. Cette approche
+permet de contrôler les fonctionnalités à plusieurs niveaux sans
+confondre les tests automatisés avec une recette exhaustive en
+conditions réelles.
+
+\subsection{Périmètre des scénarios}
+
+Le tableau \ref{tab:tests-perimetre} présente les principaux domaines
+couverts par les tests présents dans le projet.
+
+\begin{table}[H]
+    \centering
+    \small
+    \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.1cm}|X|}
+        \hline
+        \textbf{Niveau} & \textbf{Scénarios vérifiés} \\
+        \hline
+        Backend -- sécurité et accès &
+        Rejet des requêtes anonymes, contrôle des droits selon les rôles
+        pour les opérations protégées, authentification JWT et filtrage
+        des données métier accessibles à l'assistant. \\
+        \hline
+        Backend -- règles métier et données &
+        Création et mise à jour des utilisateurs, validation des rôles
+        et des photos de profil, gestion des préférences, notifications
+        et données RH, ainsi que persistance des appels d'offres et
+        de leurs éléments de prix. \\
+        \hline
+        Backend -- intégrité des réponses &
+        Sérialisation des factures et des projets après la fermeture
+        de la transaction de lecture, traitement des erreurs du
+        fournisseur d'IA et vérification des en-têtes CORS. \\
+        \hline
+        Frontend -- accès et navigation &
+        Redirections, garde d'authentification, intercepteur HTTP,
+        affichage des options selon le rôle et navigation entre
+        les modules. \\
+        \hline
+        Frontend -- modules métier &
+        Comportements des pages Tableau de bord, Facturation,
+        Appels d'offres, Chantiers, Ressources humaines, Utilisateurs
+        et rôles, Paramètres et Assistant intelligent, y compris
+        la validation de formulaires et les retours d'interface. \\
+        \hline
+    \end{tabularx}
+    \caption{Périmètre des scénarios de tests automatisés}
+    \label{tab:tests-perimetre}
+\end{table}
+
+\subsection{Environnement et exécution}
+
+Les tests backend sont écrits avec JUnit et les outils de test
+Spring Boot; Mockito est utilisé pour isoler les dépendances lorsque
+cela est nécessaire. Ils sont exécutés avec le Maven Wrapper depuis
+le répertoire \texttt{backend/erp}. Les tests frontend utilisent
+Jasmine et Karma, avec Chrome en mode sans interface graphique.
+La commande est exécutée depuis le répertoire \texttt{frontend}.
+
+\begin{table}[H]
+    \centering
+    \small
+    \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{2.3cm}|X|>{\raggedright\arraybackslash}p{4.2cm}|}
+        \hline
+        \textbf{Partie} & \textbf{Commande} & \textbf{Outils principaux} \\
+        \hline
+        Backend &
+        \texttt{mvnw.cmd test} &
+        Java 21, Spring Boot, JUnit, Mockito \\
+        \hline
+        Frontend &
+        \texttt{ng test --watch=false --browsers=ChromeHeadless} &
+        Angular 19, Jasmine, Karma et Chrome Headless \\
+        \hline
+    \end{tabularx}
+    \caption{Commandes et outils d'exécution des tests}
+    \label{tab:tests-commandes}
+\end{table}
+
+\subsection{Résultats obtenus}
+
+Les suites ont été exécutées séparément. Le tableau
+\ref{tab:tests-resultats} synthétise les résultats observés dans
+les sorties des outils de test.
+
+\begin{table}[H]
+    \centering
+    \small
+    \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{2.3cm}|X|>{\raggedright\arraybackslash}p{2.7cm}|}
+        \hline
+        \textbf{Suite} & \textbf{Résultat} & \textbf{État} \\
+        \hline
+        Backend &
+        76 tests exécutés ; 0 échec, 0 erreur et 0 test ignoré. &
+        Réussie \\
+        \hline
+        Frontend &
+        181 tests exécutés avec Chrome Headless ; 0 échec. &
+        Réussie \\
+        \hline
+    \end{tabularx}
+    \caption{Synthèse des résultats des tests automatisés}
+    \label{tab:tests-resultats}
+\end{table}
+
+Ces résultats confirment que les scénarios automatisés recensés
+dans le périmètre ci-dessus passent sur l'environnement d'exécution
+utilisé. Ils ne constituent toutefois ni une mesure de couverture
+du code ni une preuve de l'absence de défauts : aucun rapport de
+couverture n'a été produit pour ces exécutions.
+
+\subsection{Limites de la validation}
+
+Les tests d'API utilisent des environnements de test et des
+dépendances simulées lorsque cela est nécessaire. En particulier,
+les tests du fournisseur d'intelligence artificielle vérifient
+les échanges et les réactions aux erreurs dans un cadre contrôlé ;
+ils ne garantissent pas la disponibilité du service Gemini en
+production, la qualité de toutes ses réponses ni les performances
+du système sous forte charge. Les tests de composants frontend ne
+remplacent pas non plus une recette fonctionnelle menée par les
+utilisateurs sur l'environnement de déploiement. Des tests de charge,
+une validation complète en production et une mesure de couverture
+restent donc des travaux complémentaires à réaliser.
+
+\section{Conclusion}
+
+Ce chapitre a décrit les technologies et les principaux modules
+de l'ERP BASMAT, ainsi que l'intégration de l'intelligence artificielle
+et les moyens de validation. Les résultats présentés doivent être
+interprétés en fonction des fonctionnalités effectivement réalisées
+et des tests réellement exécutés.
+
+% =========================
+% GENERAL CONCLUSION
+% =========================
+
+\chapter*{Conclusion Générale}
+\addcontentsline{toc}{chapter}{Conclusion Générale}
+
+Ce projet de fin d'études a porté sur la conception et la réalisation
+d'un ERP web modulaire destiné à centraliser plusieurs domaines
+de gestion de BASMAT. Le travail a couvert l'authentification,
+les modules métier, la persistance des données et l'intégration
+de fonctionnalités d'intelligence artificielle.
+
+La solution réalisée offre un socle permettant de regrouper les
+informations et les opérations prises en charge par les modules
+développés. L'assistant intelligent et l'analyse Tender Intelligence
+constituent des fonctions d'aide; leurs résultats ne remplacent ni
+les règles métier ni la vérification humaine.
+
+Les limites observées, les fonctionnalités restant à compléter
+et les résultats détaillés des tests doivent être précisés à partir
+de l'état réel du projet. Les perspectives peuvent notamment porter
+sur l'évolution des modules, l'amélioration de la validation
+et l'enrichissement des fonctions d'assistance.
+
+% =========================
+% REFERENCES
+% =========================
+
+\chapter*{Bibliographie}
+\addcontentsline{toc}{chapter}{Bibliographie}
+
+Compléter cette bibliographie avec les sources effectivement
+consultées : documentation officielle de Digital Choice pour
+les informations sur l'organisme d'accueil, document de planification
+du projet et documentations officielles des technologies utilisées.
+Indiquer pour chaque référence son titre, son éditeur ou auteur,
+son URL lorsqu'elle existe et sa date de consultation.
+
+\end{document}

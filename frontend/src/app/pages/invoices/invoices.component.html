@@ -1,0 +1,1048 @@
+<div class="invoices-dashboard" [class.document-print-mode]="selectedInvoiceDocument !== null">
+  <div
+    *ngIf="invoicePersistenceMessage"
+    class="invoice-persistence-status"
+    [class.error]="invoicePersistenceFailed"
+    role="status">
+    <span>{{ invoicePersistenceMessage }}</span>
+    <button
+      *ngIf="invoiceLoadFailed && !invoiceLoading"
+      type="button"
+      (click)="retryInvoiceLoad()">
+      Retry loading
+    </button>
+  </div>
+  <header class="module-shell">
+    <div class="module-header">
+      <div class="module-title-wrap">
+        <div class="module-icon">
+          <span class="material-symbols-outlined">receipt_long</span>
+        </div>
+
+        <div class="module-title-block">
+          <div class="eyebrow">PROGRESS INVOICES &amp; COLLECTIONS SYSTEM</div>
+          <h1>Progress Invoices &amp; Collections Module</h1>
+        </div>
+
+        <span class="status-badge">ZATCA Ready</span>
+      </div>
+
+      <label class="role-picker">
+        <span class="material-symbols-outlined role-icon">person</span>
+        <span>Role:</span>
+        <select [(ngModel)]="selectedRole" (ngModelChange)="persistSelectedRole()" aria-label="Select role">
+          <option *ngFor="let role of roles" [value]="role.name">{{ role.name }}</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="module-toolbar">
+      <nav class="tab-group" aria-label="Invoices navigation">
+        <button type="button" class="tab-button" [class.active]="activeView === 'dashboard'" (click)="setActiveView('dashboard')">
+          <span class="material-symbols-outlined">dashboard</span>
+          Analytics Dashboard
+        </button>
+        <button type="button" class="tab-button" [class.active]="activeView === 'list'" (click)="setActiveView('list')">
+          <span class="material-symbols-outlined">format_list_bulleted</span>
+          Invoices List ({{ invoiceRows.length }})
+        </button>
+        <button type="button" class="tab-button" [class.active]="activeView === 'reports'" (click)="setActiveView('reports')">
+          <span class="material-symbols-outlined">description</span>
+          Reports &amp; Export
+        </button>
+      </nav>
+
+      <button type="button" class="primary-action" (click)="openCreateWizard()">
+        <span class="material-symbols-outlined">add</span>
+        Create New Invoice
+      </button>
+    </div>
+  </header>
+
+  <div *ngIf="noticeSent" class="notice-success" role="status">
+    <span class="material-symbols-outlined">send</span>
+    <strong>{{ noticeMessage }}</strong>
+    <button type="button" aria-label="Dismiss notification" (click)="dismissNotice()">
+      <span class="material-symbols-outlined">close</span>
+    </button>
+  </div>
+
+  <section *ngIf="activeView === 'dashboard'" class="dashboard-view">
+    <section class="summary-grid" aria-label="Invoice summary cards">
+      <article *ngFor="let card of summaryCards" class="summary-card" [ngClass]="card.accent">
+        <div class="card-heading">
+          <div class="card-label">{{ card.label }}</div>
+          <span class="card-icon" [ngClass]="card.accent">
+            <span class="material-symbols-outlined">{{ card.icon }}</span>
+          </span>
+        </div>
+
+        <div class="card-value">{{ card.amount }}</div>
+
+        <div class="card-footer">
+          <span *ngIf="card.helperIcon" class="helper-icon" [ngClass]="card.accent">
+            <span class="material-symbols-outlined">{{ card.helperIcon }}</span>
+          </span>
+          <span class="card-helper">{{ card.helperText }}</span>
+        </div>
+      </article>
+    </section>
+
+    <section class="alert-bar" role="alert">
+      <div class="alert-message">
+        <span class="material-symbols-outlined alarming-icon">warning</span>
+        <div>
+          <strong>Automated Delay Alert:</strong>
+          <span>{{ dashboardReminderInvoice ? 'Overdue Invoice Needs Follow Up' : 'No Overdue Invoices' }}</span>
+        </div>
+      </div>
+
+      <div class="alert-note">
+        <span *ngIf="dashboardReminderInvoice as invoice">
+          Invoice {{ invoice.id }} for {{ invoice.project }} is {{ invoice.agingDays ?? 0 }} days overdue with {{ invoice.netAmount }} pending.
+        </span>
+        <span *ngIf="!dashboardReminderInvoice">No overdue invoices currently need follow up.</span>
+      </div>
+
+      <button type="button" class="send-notice" [disabled]="!canSendAutomatedNotice()" (click)="sendAutomatedNotice()">
+        <span class="material-symbols-outlined">send</span>
+        Send Automated Notice
+      </button>
+    </section>
+
+    <section class="analytics-grid">
+      <article class="panel chart-panel">
+        <div class="panel-title">MONTHLY CASH FLOW &amp; COLLECTIONS</div>
+        <div class="panel-subtitle">Client Invoices vs Subcontractors vs Cash Collected</div>
+
+        <div class="bar-chart" aria-label="Monthly cash flow chart">
+          <div
+            *ngFor="let column of monthlyBars"
+            class="bar-group"
+            [class.active]="activeChartMonth === column.month"
+            [attr.aria-label]="getMonthlyTooltip(column)"
+            (mouseenter)="activeChartMonth = column.month"
+            (mouseleave)="activeChartMonth = null"
+            (focusin)="activeChartMonth = column.month"
+            (focusout)="activeChartMonth = null"
+            tabindex="0">
+            <div class="bar-stack">
+              <div
+                *ngIf="column.cash > 0"
+                class="bar cash"
+                [style.height.%]="column.cash * 100 / 6000000">
+              </div>
+              <div
+                *ngIf="column.invoices > 0"
+                class="bar invoices"
+                [style.height.%]="column.invoices * 100 / 6000000">
+              </div>
+              <div
+                *ngIf="column.subcontractors > 0"
+                class="bar subcontractors"
+                [style.height.%]="column.subcontractors * 100 / 6000000">
+              </div>
+            </div>
+            <span class="chart-label">{{ column.month }}</span>
+            <div *ngIf="activeChartMonth === column.month" class="month-tooltip" role="status">
+              <strong>{{ column.month }}</strong>
+              <span class="tooltip-cash">: {{ column.cash | number:'1.0-0' }} SAR</span>
+              <span class="tooltip-invoices">: {{ column.invoices | number:'1.0-0' }} SAR</span>
+              <span class="tooltip-subcontractors">: {{ column.subcontractors | number:'1.0-0' }} SAR</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="legend">
+          <div class="legend-item"><span class="swatch cash"></span> Cash Collected</div>
+          <div class="legend-item"><span class="swatch invoices"></span> Client Invoices</div>
+          <div class="legend-item"><span class="swatch subcontractors"></span> Subcontractors</div>
+        </div>
+      </article>
+
+      <article class="panel donut-panel">
+        <div class="panel-title">INVOICE STATUS DISTRIBUTION</div>
+        <div class="panel-subtitle">Status breakdown</div>
+
+        <div class="donut-wrap">
+          <svg class="donut-chart" viewBox="0 0 220 220" role="img" aria-label="Invoice status distribution. Focus or hover a segment for details.">
+            <circle class="donut-track" cx="110" cy="110" r="78"></circle>
+            <circle
+              *ngFor="let segment of statusBreakdown"
+              class="donut-segment"
+              cx="110"
+              cy="110"
+              r="78"
+              transform="rotate(-90 110 110)"
+              fill="none"
+              stroke-width="19"
+              [attr.stroke]="segment.color"
+              [attr.stroke-dasharray]="getDonutDash(segment.value)"
+              [attr.stroke-dashoffset]="getDonutOffset(segment.offset)"
+              [attr.tabindex]="segment.count ? 0 : -1"
+              [attr.aria-label]="segment.label + ': ' + segment.count + ' invoices, ' + (segment.value | number:'1.0-1') + '%'"
+              [attr.aria-hidden]="segment.count === 0">
+              <title>{{ segment.label }}: {{ segment.count }} invoices ({{ segment.value | number:'1.0-1' }}%)</title>
+            </circle>
+          </svg>
+        </div>
+
+        <div class="legend legend-inline">
+          <div *ngFor="let segment of statusBreakdown" class="legend-item">
+            <span class="swatch" [style.background]="segment.color"></span>
+            <span [title]="segment.count + ' invoices (' + (segment.value | number:'1.0-1') + '%)'">
+              {{ segment.label }}
+            </span>
+          </div>
+        </div>
+      </article>
+    </section>
+  </section>
+
+  <section *ngIf="activeView === 'list'" class="list-view">
+    <section class="status-banner" aria-live="polite">
+      <div class="status-banner-left">
+        <span class="material-symbols-outlined status-icon">person_check</span>
+        <div class="status-content">
+          <div class="status-copy">
+            <strong>Active Role: {{ selectedRoleDisplayName }}</strong>
+            <span>RBAC Authorized</span>
+          </div>
+          <p>{{ selectedRoleDescription }}</p>
+        </div>
+      </div>
+
+      <div class="status-actions">
+        <button type="button" class="action-btn secondary" (click)="exportInvoicesCsv()">
+          <span class="material-symbols-outlined">download</span>
+          Export CSV
+        </button>
+        <button type="button" class="action-btn primary" (click)="openCreateWizard()">
+          <span class="material-symbols-outlined">add</span>
+          New Invoice
+        </button>
+      </div>
+    </section>
+
+    <section class="control-panel">
+      <div class="search-wrap">
+        <span class="material-symbols-outlined">search</span>
+        <input
+          type="search"
+          [(ngModel)]="invoiceSearch"
+          [ngModelOptions]="{standalone: true}"
+          placeholder="Search invoice #, project, client..."
+          aria-label="Search invoices" />
+      </div>
+
+      <button type="button" class="add-invoice-btn" (click)="openCreateWizard()">
+        <span class="material-symbols-outlined">add</span>
+        New Progress Invoice
+      </button>
+    </section>
+
+    <section class="filters-row" aria-label="Invoice filters">
+      <label class="field">
+        <span>Invoice Type:</span>
+        <select [(ngModel)]="invoiceTypeFilter" [ngModelOptions]="{standalone: true}">
+          <option value="All Types">All Types</option>
+          <option value="Client Invoice">Client Invoices</option>
+          <option value="Subcontractor">Subcontractors</option>
+        </select>
+      </label>
+
+      <label class="field">
+        <span>Status Filter:</span>
+        <select [(ngModel)]="invoiceStatusFilter" [ngModelOptions]="{standalone: true}">
+          <option value="All Statuses">All Statuses</option>
+          <option *ngFor="let status of invoiceStatuses" [value]="status">{{ status }}</option>
+        </select>
+      </label>
+
+      <label class="field">
+        <span>Project Filter:</span>
+        <select [(ngModel)]="invoiceProjectFilter" [ngModelOptions]="{standalone: true}">
+          <option value="All Projects">All Projects</option>
+          <option *ngFor="let project of projects" [value]="project">{{ project }}</option>
+        </select>
+      </label>
+    </section>
+
+    <section
+      class="table-card"
+      [class.admin-view]="selectedRole === 'Admin'"
+      [class.finance-view]="selectedRole === 'Finance Team'"
+      aria-label="Invoice list table">
+      <table>
+        <thead>
+          <tr>
+            <th [attr.aria-sort]="sortColumn === 'id' ? (sortAscending ? 'ascending' : 'descending') : 'none'"><button type="button" class="sort-button" [attr.aria-label]="'Sort by invoice number ' + (sortColumn === 'id' ? (sortAscending ? 'descending' : 'ascending') : 'ascending')" (click)="sortInvoicesBy('id')">Invoice # &amp; Type <span aria-hidden="true">{{ sortColumn === 'id' ? (sortAscending ? '↑' : '↓') : '↕' }}</span></button></th>
+            <th>Project &amp; Client</th>
+            <th>Period</th>
+            <th [attr.aria-sort]="sortColumn === 'submittedDate' ? (sortAscending ? 'ascending' : 'descending') : 'none'"><button type="button" class="sort-button" [attr.aria-label]="'Sort by submitted date ' + (sortColumn === 'submittedDate' ? (sortAscending ? 'descending' : 'ascending') : 'ascending')" (click)="sortInvoicesBy('submittedDate')">Submitted Date <span aria-hidden="true">{{ sortColumn === 'submittedDate' ? (sortAscending ? '↑' : '↓') : '↕' }}</span></button></th>
+            <th>Current Gross</th>
+            <th>Deductions &amp; VAT</th>
+            <th [attr.aria-sort]="sortColumn === 'netAmountValue' ? (sortAscending ? 'ascending' : 'descending') : 'none'"><button type="button" class="sort-button" [attr.aria-label]="'Sort by net amount ' + (sortColumn === 'netAmountValue' ? (sortAscending ? 'descending' : 'ascending') : 'ascending')" (click)="sortInvoicesBy('netAmountValue')">Net Amount <span aria-hidden="true">{{ sortColumn === 'netAmountValue' ? (sortAscending ? '↑' : '↓') : '↕' }}</span></button></th>
+            <th>Due Date</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let row of filteredInvoiceRows">
+            <td class="invoice-cell" data-label="Invoice # & Type">
+              <div class="invoice-code">{{ row.id }}</div>
+              <div class="invoice-type" [ngClass]="getTypeClass(row.type)">{{ row.type }}</div>
+            </td>
+
+            <td class="project-cell" data-label="Project & Client">
+              <div class="project-name">{{ row.project }}</div>
+              <div class="project-client">{{ row.client }}</div>
+            </td>
+
+            <td data-label="Period">{{ row.period }}</td>
+            <td data-label="Submitted Date">{{ formatInvoiceDate(row.submittedDate) }}</td>
+            <td class="money-cell" data-label="Current Gross">{{ row.gross }}</td>
+            <td class="deduction-cell" [ngClass]="getDeductionClass(row.deductions)">
+              <span>{{ row.deductions }}</span>
+              <span *ngIf="row.vat" class="vat-amount">{{ row.vat }}</span>
+            </td>
+            <td class="money-cell net" data-label="Net Amount">{{ row.netAmount }}</td>
+            <td data-label="Due Date" class="due-date-cell">
+              <strong>{{ formatInvoiceDate(row.dueDate) }}</strong>
+              <span *ngIf="row.hasWarning" class="delay-days">10d overdue</span>
+            </td>
+            <td data-label="Status">
+              <span class="status-badge-row" [ngClass]="getStatusClass(row.status)">
+                {{ row.status }}
+              </span>
+            </td>
+            <td class="actions-cell">
+              <button type="button" class="icon-btn info" [attr.aria-label]="'View invoice ' + row.id" [title]="'View ' + row.id" (click)="viewInvoice(row)">
+                <span class="material-symbols-outlined">visibility</span>
+              </button>
+              <button *ngIf="canEditInvoice(row)" type="button" class="icon-btn edit" [attr.aria-label]="'Edit invoice ' + row.id" [title]="'Edit ' + row.id" (click)="openEditWizard(row)">
+                <span class="material-symbols-outlined">edit</span>
+              </button>
+              <button *ngIf="canSendInvoiceReminder(row)" type="button" class="icon-btn reminder" [attr.aria-label]="'Send reminder for ' + row.id" title="Send payment reminder" (click)="sendInvoiceReminder(row)">
+                <span class="material-symbols-outlined">send</span>
+              </button>
+              <button *ngIf="canDeleteInvoices()" type="button" class="icon-btn delete" [attr.aria-label]="'Delete invoice ' + row.id" [title]="'Delete ' + row.id" (click)="deleteInvoice(row)">
+                <span class="material-symbols-outlined">delete</span>
+              </button>
+            </td>
+          </tr>
+          <tr *ngIf="filteredInvoiceRows.length === 0">
+            <td class="empty-state" colspan="10">No invoices match the selected search and filters.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </section>
+
+  <section *ngIf="activeView === 'reports'" class="report-view">
+    <nav class="report-toolbar" aria-label="Invoice report types">
+      <div class="report-tabs">
+        <button
+          *ngFor="let tab of reportTabs"
+          type="button"
+          [class.active]="activeReportTab === tab"
+          (click)="activeReportTab = tab">
+          {{ tab }}
+        </button>
+      </div>
+      <div class="report-actions">
+        <button type="button" class="report-export" (click)="exportInvoiceReport()">
+          <span class="material-symbols-outlined">download</span>
+          Export Excel
+        </button>
+        <button type="button" class="report-print" (click)="printInvoiceReport()">
+          <span class="material-symbols-outlined">print</span>
+          Print PDF
+        </button>
+      </div>
+    </nav>
+
+    <section class="report-card">
+      <header class="report-heading">
+        <div>
+          <h2>Al-Mamar Contracting - Progress Invoices &amp; Collections Report</h2>
+          <p>Generated Date: {{ reportGeneratedDate }}</p>
+        </div>
+        <strong>[CONFIDENTIAL - FINANCIAL MANAGEMENT REPORT]</strong>
+      </header>
+
+      <h3>{{ reportTitle }}</h3>
+
+      <section *ngIf="activeReportTab === 'Aging Analysis'" class="aging-summary">
+        <article *ngFor="let bucket of reportAgingBuckets" [ngClass]="bucket.style">
+          <span>{{ bucket.label }}</span>
+          <strong>{{ bucket.amount ? formatCurrency(bucket.amount) : '0 SAR' }}</strong>
+        </article>
+      </section>
+
+      <section *ngIf="activeReportTab === 'Cash Flow Forecast'" class="cashflow-summary">
+        <article>
+          <span>Expected Client Collections</span>
+          <strong>{{ formatCurrency(reportCashFlow.clientCollections) }}</strong>
+        </article>
+        <article>
+          <span>Subcontractor Payables</span>
+          <strong>{{ formatCurrency(reportCashFlow.subcontractorPayables) }}</strong>
+        </article>
+        <article>
+          <span>Forecasted Net Margin</span>
+          <strong>{{ formatCurrency(reportCashFlow.netMargin) }}</strong>
+        </article>
+      </section>
+
+      <div *ngIf="activeReportTab !== 'Cash Flow Forecast'" class="report-table-wrap">
+        <table
+          class="report-table"
+          [class.client-report]="activeReportTab === 'Client Invoices'"
+          [class.subcontractor-report]="activeReportTab === 'Subcontractors'">
+          <thead>
+            <tr>
+              <th *ngFor="let column of reportColumns">{{ column }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let row of reportRows; let index = index">
+              <td *ngFor="let value of getReportRowValues(row, index); let cellIndex = index" [ngClass]="getReportCellClass(cellIndex)">{{ value }}</td>
+            </tr>
+            <tr *ngIf="reportRows.length === 0">
+              <td [attr.colspan]="reportColumns.length" class="report-empty">No invoices are available for this report.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </section>
+
+  <div *ngIf="selectedInvoice as invoice" class="details-backdrop" (click)="closeInvoiceDetails()">
+    <section class="invoice-details" role="dialog" aria-modal="true" [attr.aria-label]="'Invoice details ' + invoice.id" (click)="$event.stopPropagation()">
+      <header class="invoice-details-header">
+        <div class="details-title">
+          <span class="details-logo material-symbols-outlined">description</span>
+          <div>
+            <div class="details-id-line">
+              <strong>{{ invoice.id }}</strong>
+              <span class="status-badge-row" [ngClass]="getStatusClass(invoice.status)">{{ invoice.status }}</span>
+              <span *ngIf="invoice.status === 'Delayed'" class="details-overdue-badge">
+                <span class="material-symbols-outlined" aria-hidden="true">schedule</span>
+                {{ invoice.agingDays ?? 0 }} days overdue
+              </span>
+            </div>
+            <h2>{{ invoice.project }}</h2>
+          </div>
+        </div>
+        <div class="details-header-actions">
+          <button *ngIf="canShowDetailsReminder(invoice)" type="button" class="details-reminder" (click)="sendInvoiceReminder(invoice, true)">
+            <span class="material-symbols-outlined">send</span>
+            Send Payment Reminder
+          </button>
+          <button type="button" class="details-close" aria-label="Close invoice details" (click)="closeInvoiceDetails()">
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        </div>
+      </header>
+
+      <div class="invoice-details-content">
+        <section class="details-metadata" aria-label="Invoice overview">
+          <article>
+            <span>Contractor / Client:</span>
+            <strong>{{ invoice.client }}</strong>
+            <small>{{ invoice.type === 'Client Invoice' ? 'Client Owner' : 'Subcontractor' }}</small>
+          </article>
+          <article>
+            <span>Billing Period:</span>
+            <strong>{{ invoice.period }}</strong>
+            <small>Submitted: {{ formatInvoiceDate(invoice.submittedDate) }}</small>
+          </article>
+          <article>
+            <span>Approval &amp; Due Date:</span>
+            <strong>
+              {{ formatInvoiceDate(invoice.approvalDate ?? invoice.dueDate) }} →
+              {{ invoice.approvalDate ? formatInvoiceDate(invoice.dueDate) : getInvoiceApprovalLabel(invoice) }}
+            </strong>
+            <small *ngIf="invoice.paymentTermsDays !== undefined">Terms: {{ invoice.paymentTermsDays }} Days</small>
+            <small *ngIf="invoice.paymentTermsDays === undefined">Terms: not recorded</small>
+          </article>
+          <article>
+            <span>Collection Status:</span>
+            <strong *ngIf="invoice.status === 'Paid'">{{ invoice.netAmount }}</strong>
+            <strong *ngIf="invoice.status !== 'Paid'">{{ getInvoiceCollectionStatus(invoice) }}</strong>
+            <small *ngIf="invoice.paidDate" class="details-paid-date">Paid: {{ formatInvoiceDate(invoice.paidDate) }}</small>
+          </article>
+        </section>
+
+        <section class="details-section financial-summary">
+          <h3>Financial Calculation Summary</h3>
+          <div class="financial-cards">
+            <article class="gross-card">
+              <span>Current Gross Work Value</span>
+              <strong>{{ invoice.gross }}</strong>
+              <small *ngIf="invoice.details as details">Cumulative Gross: {{ formatCurrency(details.cumulativeGross) }}</small>
+              <small *ngIf="!invoice.details">Cumulative gross details not recorded</small>
+            </article>
+            <article class="deductions-card">
+              <div><strong>Total Deductions:</strong><b>{{ invoice.deductions }}</b></div>
+              <ng-container *ngIf="invoice.details as details; else deductionsNotRecorded">
+                <div><strong>Advance Recovery:</strong><b>-{{ formatCurrency(details.advanceRecovery) }}</b></div>
+                <div><strong>Retention:</strong><b>-{{ formatCurrency(details.retention) }}</b></div>
+                <div *ngIf="details.penalties"><strong>Penalties:</strong><b>-{{ formatCurrency(details.penalties) }}</b></div>
+              </ng-container>
+              <ng-template #deductionsNotRecorded>
+                <div class="detail-unavailable">Deduction breakdown not recorded</div>
+              </ng-template>
+            </article>
+            <article class="payable-card">
+              <span>Net Amount Payable (VAT Incl.)</span>
+              <strong>{{ invoice.netAmount }}</strong>
+              <small *ngIf="invoice.vat">Incl. VAT ({{ getInvoiceVatRate(invoice) }}%): {{ getInvoiceVatDisplay(invoice) }}</small>
+            </article>
+          </div>
+        </section>
+
+        <section class="details-section boq-breakdown">
+          <h3>BOQ Quantity &amp; Progress Breakdown</h3>
+          <div class="details-table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Description</th>
+                  <th>Unit</th>
+                  <th>Price</th>
+                  <th>Prev Qty</th>
+                  <th>Curr Qty</th>
+                  <th>Cum Qty</th>
+                  <th>Current Amount</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let line of invoice.details?.boq">
+                  <td>{{ line.itemNumber }}</td>
+                  <td>{{ line.description }}</td>
+                  <td>{{ line.unit }}</td>
+                  <td>{{ formatCurrency(line.price) }}</td>
+                  <td>{{ line.previousQuantity }}</td>
+                  <td class="current-quantity">{{ line.currentQuantity }}</td>
+                  <td>{{ line.cumulativeQuantity }}</td>
+                  <td class="current-amount">{{ formatCurrency(line.currentAmount) }}</td>
+                </tr>
+                <tr *ngIf="!invoice.details?.boq?.length">
+                  <td colspan="8" class="detail-unavailable">BOQ breakdown not recorded for this invoice.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="details-section generated-documents">
+          <div class="details-section-heading">
+            <h3>Auto Generated Invoice Documents</h3>
+            <span>Print / Export Ready</span>
+          </div>
+          <div class="document-cards">
+            <button
+              *ngFor="let document of invoice.details?.documents"
+              type="button"
+              class="document-card"
+              (click)="openInvoiceDocument(invoice, document)"
+              [attr.aria-label]="'Open ' + document.title + ' ' + document.reference">
+              <span class="material-symbols-outlined">{{ document.icon }}</span>
+              <strong>{{ document.title }}</strong>
+              <small>{{ document.reference }}</small>
+            </button>
+            <p *ngIf="!invoice.details?.documents?.length" class="detail-unavailable">No generated document references recorded for this invoice.</p>
+          </div>
+        </section>
+
+        <section class="details-section audit-trail">
+          <h3>Audit Trail &amp; Workflow History</h3>
+          <article *ngFor="let entry of getInvoiceAuditTrail(invoice)">
+            <div>
+              <strong>{{ entry.title }}</strong>
+              <span>{{ entry.user }}</span>
+            </div>
+            <time [attr.datetime]="entry.date">{{ entry.date | date:(entry.date.length > 10 ? 'yyyy-MM-dd HH:mm' : 'yyyy-MM-dd') }}</time>
+          </article>
+          <p *ngIf="!getInvoiceAuditTrail(invoice).length" class="detail-unavailable">No audit history recorded for this invoice.</p>
+        </section>
+
+        <footer class="details-role-footer">
+          <div>
+            <strong>Active Role: {{ selectedRoleDisplayName }}</strong>
+            <p>
+              <span class="material-symbols-outlined" aria-hidden="true">person</span>
+              <span>{{ selectedRoleDescription }}</span>
+            </p>
+          </div>
+          <span>RBAC Control Active</span>
+          <div *ngIf="hasInvoiceFooterActions(invoice)" class="details-footer-divider" aria-hidden="true"></div>
+          <button
+            *ngIf="canSubmitInvoiceForApproval(invoice)"
+            type="button"
+            class="details-submit"
+            (click)="submitInvoiceForApproval(invoice)">
+            Submit for Approval
+          </button>
+          <div *ngIf="canReviewSubmittedInvoice(invoice) || canRejectSubmittedInvoice(invoice)" class="details-review-actions">
+            <button *ngIf="canReviewSubmittedInvoice(invoice)" type="button" class="details-approve" (click)="approveSubmittedInvoice(invoice)">
+              <span class="material-symbols-outlined">check_circle</span>
+              Approve &amp; Issue Certificate
+            </button>
+            <button *ngIf="canRejectSubmittedInvoice(invoice)" type="button" class="details-reject" (click)="rejectSubmittedInvoice(invoice)">
+              Reject Invoice
+            </button>
+          </div>
+          <button
+            *ngIf="canMarkInvoicePaid(invoice)"
+            type="button"
+            class="details-mark-paid"
+            (click)="markInvoicePaid(invoice)">
+            <span class="material-symbols-outlined">attach_money</span>
+            Mark as Paid &amp; Record Deposit
+          </button>
+          <button
+            *ngIf="canEscalateDelayedInvoice(invoice)"
+            type="button"
+            class="details-escalate"
+            (click)="escalateDelayedInvoice(invoice)">
+            <span class="material-symbols-outlined">send</span>
+            Escalate Delayed Invoice
+          </button>
+          <p *ngIf="canShowApprovalRestriction(invoice)" class="details-restricted-action">
+            <span class="material-symbols-outlined" aria-hidden="true">lock</span>
+            Approval restricted to PM &amp; Finance roles
+          </p>
+          <p *ngIf="canShowDepositRestriction(invoice)" class="details-restricted-action">
+            <span class="material-symbols-outlined" aria-hidden="true">lock</span>
+            Bank deposit entry restricted to Finance Team
+          </p>
+          <div *ngIf="!hasInvoiceFooterActions(invoice)" class="details-footer-spacer" aria-hidden="true"></div>
+        </footer>
+      </div>
+    </section>
+  </div>
+
+  <div
+    *ngIf="selectedInvoiceDocument as document"
+    class="document-hub-backdrop"
+    (click)="closeInvoiceDocument()">
+    <section
+      *ngIf="selectedInvoice as invoice"
+      class="document-hub"
+      role="dialog"
+      aria-modal="true"
+      [attr.aria-label]="'Generated invoice document ' + document.title"
+      (click)="$event.stopPropagation()">
+      <header class="document-hub-header">
+        <div class="document-hub-title">
+          <span class="material-symbols-outlined">description</span>
+          <div>
+            <strong>Official Document &amp; E-Invoicing Hub</strong>
+            <small>{{ invoice.id }} | {{ invoice.project }}</small>
+          </div>
+        </div>
+        <div class="document-hub-actions">
+          <button type="button" class="document-print-button" (click)="printInvoiceDocument()">
+            <span class="material-symbols-outlined">print</span>
+            Print / Save PDF
+          </button>
+          <button type="button" class="document-hub-close" aria-label="Close document" (click)="closeInvoiceDocument()">
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        </div>
+      </header>
+
+      <nav class="document-hub-tabs" aria-label="Generated invoice documents">
+        <button
+          *ngFor="let invoiceDocument of invoice.details?.documents"
+          type="button"
+          [class.active]="invoiceDocument.kind === document.kind"
+          (click)="selectedInvoiceDocument = invoiceDocument">
+          <span class="material-symbols-outlined">{{ invoiceDocument.icon }}</span>
+          {{ invoiceDocument.title }}
+        </button>
+      </nav>
+
+      <main class="official-document">
+        <header class="official-document-company">
+          <div>
+            <h2>Al-Mamar General Contracting &amp; Concrete Co.</h2>
+            <p>KSA - Riyadh | CR: 1010884920 | VAT: 30012294100003</p>
+          </div>
+          <div class="official-document-number">
+            <strong>{{ invoice.id }}</strong>
+            <span>Date: {{ formatDocumentDate(invoice.submittedDate) }}</span>
+          </div>
+        </header>
+
+        <ng-container [ngSwitch]="document.kind">
+          <ng-container *ngSwitchCase="'certificate'">
+            <section class="official-document-banner certificate">
+              <strong>PAYMENT CERTIFICATE</strong>
+              <span>{{ document.reference }}</span>
+            </section>
+            <section class="official-document-metadata">
+              <div><span>Project Name:</span><strong>{{ invoice.project }}</strong></div>
+              <div><span>Client / Owner:</span><strong>{{ invoice.client }}</strong></div>
+              <div><span>Billing Period:</span><strong>{{ invoice.period }}</strong></div>
+              <div>
+                <span>Approval &amp; Due Date:</span>
+                <strong>{{ formatDocumentDate(invoice.approvalDate ?? invoice.dueDate) }} → {{ formatDocumentDate(invoice.dueDate) }}</strong>
+              </div>
+            </section>
+            <table class="official-document-table certificate-table">
+              <thead><tr><th colspan="2">Financial Value Breakdown</th></tr></thead>
+              <tbody>
+                <tr class="certificate-gross"><td>Gross Current Work Amount:</td><td>{{ formatDocumentAmount(invoice.grossValue) }}</td></tr>
+                <tr class="document-deduction"><td>(-) Advance Payment Recovery:</td><td>-{{ formatDocumentAmount(invoice.details?.advanceRecovery ?? 0) }}</td></tr>
+                <tr class="certificate-retention"><td>(-) Retention (Holdback):</td><td>-{{ formatDocumentAmount(invoice.details?.retention ?? 0) }}</td></tr>
+                <tr *ngIf="invoice.details?.penalties" class="document-deduction"><td>(-) Penalties:</td><td>-{{ formatDocumentAmount(invoice.details?.penalties ?? 0) }}</td></tr>
+                <tr class="document-tax"><td>(+) VAT Amount ({{ getInvoiceVatRate(invoice) }}%):</td><td>+{{ formatDocumentAmount(getInvoiceVatValue(invoice)) }}</td></tr>
+                <tr class="document-total"><th>Net Payable Amount:</th><th>{{ formatDocumentAmount(invoice.netAmountValue) }}</th></tr>
+              </tbody>
+            </table>
+            <section class="document-signatures">
+              <ng-template #approvalPending>Awaiting approval</ng-template>
+              <div>
+                <strong>QS / Site Engineer</strong>
+                <span class="signature-line">
+                  <ng-container *ngIf="invoice.status === 'Approved' || invoice.status === 'Paid'; else approvalPending">
+                    <span class="material-symbols-outlined signature-approved" aria-label="Approved">check_circle</span>
+                  </ng-container>
+                </span>
+              </div>
+              <div>
+                <strong>Project Manager</strong>
+                <span class="signature-line">
+                  <ng-container *ngIf="invoice.status === 'Approved' || invoice.status === 'Paid'; else approvalPending">
+                    <span class="material-symbols-outlined signature-approved" aria-label="Approved">check_circle</span>
+                  </ng-container>
+                </span>
+              </div>
+              <div>
+                <strong>Chief Finance Officer</strong>
+                <span class="signature-line">
+                  <ng-container *ngIf="invoice.status === 'Approved' || invoice.status === 'Paid'; else approvalPending">
+                    <span class="material-symbols-outlined signature-approved" aria-label="Approved">check_circle</span>
+                  </ng-container>
+                </span>
+              </div>
+            </section>
+          </ng-container>
+
+          <ng-container *ngSwitchCase="'claim'">
+            <section class="official-document-banner claim">
+              <strong>OFFICIAL FINANCIAL CLAIM</strong>
+              <span>{{ document.reference }}</span>
+            </section>
+            <section class="document-claim-summary">
+              <strong>To: Finance &amp; Contracts Department</strong>
+              <strong>Organization: {{ invoice.client }}</strong>
+              <p>Pursuant to the contract executed for ({{ invoice.project }}), we hereby submit this official financial claim for work completed during ({{ invoice.period }}).</p>
+              <div><strong>Total Net Claimed Amount:</strong><b>{{ formatDocumentAmount(invoice.netAmountValue) }}</b></div>
+            </section>
+            <table class="official-document-table claim-table">
+              <thead><tr><th>#</th><th>Description</th><th>Qty</th><th>Rate</th><th>Amount</th></tr></thead>
+              <tbody>
+                <tr *ngFor="let line of invoice.details?.boq; let index = index">
+                  <td>{{ index + 1 }}</td>
+                  <td><strong>{{ line.description }}</strong></td>
+                  <td>{{ line.currentQuantity }} {{ line.unit }}</td>
+                  <td>{{ formatDocumentAmount(line.price) }}</td>
+                  <td><strong>{{ formatDocumentAmount(line.currentAmount) }}</strong></td>
+                </tr>
+                <tr *ngIf="!invoice.details?.boq?.length"><td colspan="5">BOQ lines not recorded.</td></tr>
+              </tbody>
+            </table>
+            <section class="document-supporting-files">
+              <strong>Attached Supporting Documents:</strong>
+              <ul>
+                <li>Signed field measurement sheets</li>
+                <li>Concrete quality test reports</li>
+                <li>Geo-tagged site progress photos</li>
+              </ul>
+            </section>
+          </ng-container>
+
+          <ng-container *ngSwitchCase="'tax-invoice'">
+            <section class="official-document-banner tax-invoice">
+              <strong>TAX INVOICE (FATOORA)</strong>
+              <span>{{ document.reference }}</span>
+              <span class="document-qr-placeholder">
+                <span class="material-symbols-outlined" aria-hidden="true">qr_code_2</span>
+                <small>QR not issued</small>
+              </span>
+            </section>
+            <section class="official-document-metadata document-tax-parties">
+              <div>
+                <strong>Seller Info:</strong>
+                <span>Al-Mamar General Contracting</span>
+                <span>VAT ID: 30012294100003</span>
+              </div>
+              <div>
+                <strong>Buyer Info:</strong>
+                <span>{{ invoice.client }}</span>
+                <span>VAT ID: To be provided by buyer</span>
+              </div>
+            </section>
+            <table class="official-document-table">
+              <thead><tr><th>Description</th><th>Net Before VAT</th><th>VAT ({{ getInvoiceVatRate(invoice) }}%)</th><th>Total Incl. VAT</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td><strong>Construction Works ({{ invoice.period }})</strong></td>
+                  <td><strong>{{ formatDocumentAmount(invoice.grossValue - (invoice.details?.advanceRecovery ?? 0) - (invoice.details?.retention ?? 0) - (invoice.details?.penalties ?? 0)) }}</strong></td>
+                  <td class="document-tax-value"><strong>+{{ formatDocumentAmount(getInvoiceVatValue(invoice)) }}</strong></td>
+                  <td class="document-total-value"><strong>{{ formatDocumentAmount(invoice.netAmountValue) }}</strong></td>
+                </tr>
+              </tbody>
+            </table>
+            <section class="document-tax-reference document-tax-preview">
+              <div>
+                <strong>ZATCA submission unavailable</strong>
+                <span>{{ document.reference }}</span>
+                <small>Preview only. Submission and cryptographic stamp validation require the connected invoicing service.</small>
+              </div>
+              <span class="document-qr-unavailable" aria-label="QR code unavailable">
+                <span class="material-symbols-outlined" aria-hidden="true">qr_code_2</span>
+                <small>QR not issued</small>
+              </span>
+            </section>
+          </ng-container>
+
+          <ng-container *ngSwitchCase="'journal-entry'">
+            <section class="official-document-banner journal-entry">
+              <strong>AUTOMATED JOURNAL VOUCHER</strong>
+              <span>{{ document.reference }}</span>
+            </section>
+            <table class="official-document-table journal-table">
+              <thead><tr><th>Account Code</th><th>Account Title</th><th>Debit (SAR)</th><th>Credit (SAR)</th></tr></thead>
+              <tbody>
+                <ng-container *ngIf="invoice.type === 'Subcontractor'; else clientJournal">
+                  <tr class="journal-receivable"><td>510200</td><td>Subcontractor Project Expenses</td><td>{{ formatJournalAmount(invoice.grossValue) }}</td><td>0.00</td></tr>
+                  <tr class="journal-advance"><td>110900</td><td>Advance Payment Recovery</td><td>0.00</td><td>{{ formatJournalAmount(invoice.details?.advanceRecovery ?? 0) }}</td></tr>
+                  <tr class="journal-retention"><td>110800</td><td>Retention Account</td><td>0.00</td><td>{{ formatJournalAmount(invoice.details?.retention ?? 0) }}</td></tr>
+                  <tr *ngIf="invoice.details?.penalties" class="journal-advance"><td>410200</td><td>Penalties &amp; Backcharges</td><td>0.00</td><td>{{ formatJournalAmount(invoice.details?.penalties ?? 0) }}</td></tr>
+                  <tr class="journal-vat"><td>110500</td><td>Input VAT</td><td>{{ formatJournalAmount(getInvoiceVatValue(invoice)) }}</td><td>0.00</td></tr>
+                  <tr class="journal-revenue"><td>210200</td><td>Accounts Payable - Subcontractors</td><td>0.00</td><td>{{ formatJournalAmount(invoice.netAmountValue) }}</td></tr>
+                </ng-container>
+                <ng-template #clientJournal>
+                  <tr class="journal-receivable"><td>110200</td><td>110200 - Accounts Receivable Client</td><td>{{ formatJournalAmount(invoice.netAmountValue) }}</td><td>0.00</td></tr>
+                  <tr class="journal-revenue"><td>410100</td><td>410100 - Project Revenue</td><td>0.00</td><td>{{ formatJournalAmount(invoice.grossValue) }}</td></tr>
+                  <tr class="journal-advance"><td>110900</td><td>Advance Payment Recovery</td><td>0.00</td><td>{{ formatJournalAmount(invoice.details?.advanceRecovery ?? 0) }}</td></tr>
+                  <tr class="journal-retention"><td>110800</td><td>Retention Account</td><td>{{ formatJournalAmount(invoice.details?.retention ?? 0) }}</td><td>0.00</td></tr>
+                  <tr *ngIf="invoice.details?.penalties" class="journal-advance"><td>410200</td><td>Penalties &amp; Backcharges</td><td>0.00</td><td>{{ formatJournalAmount(invoice.details?.penalties ?? 0) }}</td></tr>
+                  <tr class="journal-vat"><td>210800</td><td>VAT Payable</td><td>0.00</td><td>{{ formatJournalAmount(getInvoiceVatValue(invoice)) }}</td></tr>
+                </ng-template>
+              </tbody>
+            </table>
+            <section class="document-journal-status">
+              <span>General Ledger Post Status:</span>
+              <strong>{{ invoice.status === 'Paid' ? 'POSTED TO GL' : 'PENDING APPROVAL / POSTING' }}</strong>
+            </section>
+          </ng-container>
+        </ng-container>
+
+        <footer class="official-document-footer">
+          <span>Generated automatically by Al-Mamar Contract &amp; Invoice Platform</span>
+          <strong><span class="material-symbols-outlined">verified_user</span> Digital Audit Reference</strong>
+        </footer>
+      </main>
+    </section>
+  </div>
+
+  <div *ngIf="createWizardOpen" class="wizard-backdrop" (click)="closeCreateWizard()">
+    <section
+      class="invoice-wizard"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="invoice-wizard-title"
+      (click)="$event.stopPropagation()">
+      <header class="wizard-header">
+        <span class="wizard-logo material-symbols-outlined">receipt_long</span>
+        <div>
+          <h2 id="invoice-wizard-title">Create New Progress Invoice</h2>
+          <p>Automatic quantities, deductions &amp; tax calculations</p>
+        </div>
+        <button type="button" class="wizard-close" aria-label="Close wizard" (click)="closeCreateWizard()">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </header>
+
+      <nav class="wizard-steps" aria-label="Invoice creation steps">
+        <button type="button" *ngFor="let step of [1, 2, 3, 4]" [class.active]="wizardStep === step" [class.complete]="wizardStep > step" (click)="goToWizardStep(step)">
+          <span>{{ step }}</span>
+          {{ step === 1 ? 'Contract & Info' : step === 2 ? 'BOQ & Quantities' : step === 3 ? 'Deductions & Tax' : 'Review & Submit' }}
+        </button>
+      </nav>
+
+      <div class="wizard-content">
+        <div *ngIf="wizardError" class="wizard-error" role="alert">{{ wizardError }}</div>
+
+        <div *ngIf="wizardStep === 1" class="contract-form">
+          <label class="wizard-field">
+            <span>Invoice Type *</span>
+            <select [(ngModel)]="invoiceType" [ngModelOptions]="{standalone: true}">
+              <option>Client Invoice (Submitted to Owner)</option>
+              <option>Subcontractor Invoice (Received)</option>
+            </select>
+          </label>
+
+          <label class="wizard-field">
+            <span>Contracted Project *</span>
+            <select [(ngModel)]="selectedProject" [ngModelOptions]="{standalone: true}">
+              <option>PRJ-101 - Al-Mamar Premium Residential Towers</option>
+              <option>PRJ-102 - Riyadh Ring Road Storm Drainage - Zone B</option>
+              <option>PRJ-103 - Diriyah Heritage Hotel Precast Facades</option>
+              <option>PRJ-104 - Al-Mamar Precast Factory Expansion - Line 4</option>
+              <option>PRJ-105 - Dammam Industrial Port Logistics Depot</option>
+            </select>
+          </label>
+
+          <label class="wizard-field">
+            <span>Invoice Number *</span>
+            <input [(ngModel)]="invoiceNumber" [ngModelOptions]="{standalone: true}" required />
+          </label>
+
+          <label class="wizard-field">
+            <span>Client Name *</span>
+            <input [(ngModel)]="clientName" [ngModelOptions]="{standalone: true}" required />
+          </label>
+
+          <label class="wizard-field">
+            <span>Period (Arabic) *</span>
+            <input [(ngModel)]="invoicePeriod" [ngModelOptions]="{standalone: true}" required />
+          </label>
+
+          <label class="wizard-field">
+            <span>Submission Date *</span>
+            <input type="date" [(ngModel)]="submissionDate" [ngModelOptions]="{standalone: true}" required />
+          </label>
+
+          <label class="wizard-field">
+            <span>Payment Terms (Days)</span>
+            <select [(ngModel)]="paymentTerms" [ngModelOptions]="{standalone: true}">
+              <option [ngValue]="15">15 Days</option>
+              <option [ngValue]="30">30 Days</option>
+              <option [ngValue]="45">45 Days</option>
+              <option [ngValue]="60">60 Days</option>
+              <option [ngValue]="90">90 Days</option>
+            </select>
+          </label>
+
+          <label class="wizard-field">
+            <span>Auto Payment Due Date</span>
+            <input class="readonly-field" [value]="paymentDueDate | date:'dd/MM/yyyy'" readonly />
+          </label>
+        </div>
+
+        <div *ngIf="wizardStep === 2" class="boq-step">
+          <div class="boq-heading">
+            <div>
+              <strong>BOQ Items &amp; Execution Progress</strong>
+              <p>Cum Qty = Prev + Curr | Current Amount = Curr Qty * Price</p>
+            </div>
+            <button type="button" class="wizard-button primary small" (click)="addBoqLine()">
+              <span class="material-symbols-outlined">add</span> Add BOQ Line
+            </button>
+          </div>
+
+          <div class="boq-table-wrap">
+            <table class="boq-table">
+              <thead>
+                <tr>
+                  <th>#</th><th>Item Description</th><th>Unit</th><th>Price</th><th>Prev Qty</th><th>Curr Qty</th><th>Cum Qty</th><th>Current Amount</th><th></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let line of boqLines; let i = index">
+                  <td>{{ (i + 1) | number:'1.2-2' }}</td>
+                  <td><input [(ngModel)]="line.description" [ngModelOptions]="{standalone: true}" aria-label="BOQ item description" /></td>
+                  <td><input [(ngModel)]="line.unit" [ngModelOptions]="{standalone: true}" aria-label="BOQ unit" /></td>
+                  <td><input type="number" min="0" [(ngModel)]="line.price" [ngModelOptions]="{standalone: true}" aria-label="BOQ unit price" /></td>
+                  <td><input type="number" min="0" [(ngModel)]="line.previousQuantity" [ngModelOptions]="{standalone: true}" aria-label="Previous quantity" /></td>
+                  <td><input type="number" min="0" [(ngModel)]="line.currentQuantity" [ngModelOptions]="{standalone: true}" aria-label="Current quantity" /></td>
+                  <td class="boq-total">{{ getCumulativeQuantity(line) | number:'1.0-2' }}</td>
+                  <td class="boq-amount">{{ getBoqLineAmount(line) | number:'1.0-0' }} SAR</td>
+                  <td>
+                    <button type="button" class="remove-boq" aria-label="Remove BOQ line" [disabled]="boqLines.length === 1" (click)="removeBoqLine(i)">
+                      <span class="material-symbols-outlined">delete</span>
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="gross-total">Gross Current Work Amount: <strong>{{ formatCurrency(grossCurrentWork) }}</strong></div>
+        </div>
+
+        <div *ngIf="wizardStep === 3" class="deductions-step">
+          <h3>Contractual Deductions &amp; VAT Rate</h3>
+          <div class="deductions-grid">
+            <label class="wizard-field calculation-field">
+              <span>Advance Recovery Rate (%)</span>
+              <input type="number" min="0" [(ngModel)]="advanceRecoveryRate" [ngModelOptions]="{standalone: true}" />
+              <strong class="recovery">Recovery: -{{ formatCurrency(advanceRecovery) }}</strong>
+            </label>
+            <label class="wizard-field calculation-field">
+              <span>Retention Rate (%)</span>
+              <input type="number" min="0" [(ngModel)]="retentionRate" [ngModelOptions]="{standalone: true}" />
+              <strong class="retention-value">Retention: -{{ formatCurrency(retention) }}</strong>
+            </label>
+            <label class="wizard-field calculation-field">
+              <span>Penalties &amp; Direct Fines (SAR)</span>
+              <input type="number" min="0" [(ngModel)]="penalties" [ngModelOptions]="{standalone: true}" />
+            </label>
+            <label class="wizard-field calculation-field">
+              <span>KSA VAT Rate (%)</span>
+              <input type="number" min="0" [(ngModel)]="vatRate" [ngModelOptions]="{standalone: true}" />
+              <strong class="vat-value">VAT: +{{ formatCurrency(vatAmount) }}</strong>
+            </label>
+          </div>
+        </div>
+
+        <div *ngIf="wizardStep === 4" class="review-step">
+          <div class="review-header">
+            <div>
+              <strong>{{ invoiceNumber }}</strong>
+              <h3>{{ clientName }}</h3>
+              <p>{{ reviewDate }} | {{ invoicePeriod }}</p>
+            </div>
+            <span class="review-type">{{ formattedInvoiceType }}</span>
+          </div>
+
+          <div class="review-summary">
+            <article><span>Current Work Gross</span><strong>{{ formatCurrency(grossCurrentWork) }}</strong></article>
+            <article><span>Total Deductions</span><strong class="review-deduction">-{{ formatCurrency(advanceRecovery + retention + penalties) }}</strong></article>
+            <article><span>VAT {{ vatRate }}%</span><strong class="review-vat">+{{ formatCurrency(vatAmount) }}</strong></article>
+            <article><span>Net Amount Due</span><strong class="review-net">{{ formatCurrency(netAmountDue) }}</strong></article>
+          </div>
+
+          <div class="document-note">
+            <span class="material-symbols-outlined">check_circle</span>
+            Auto generating 4 official document types
+          </div>
+        </div>
+      </div>
+
+      <footer class="wizard-footer">
+        <button *ngIf="wizardStep > 1" type="button" class="wizard-button back" (click)="previousWizardStep()">
+          <span class="material-symbols-outlined">arrow_back</span> Back
+        </button>
+        <span *ngIf="wizardStep === 1"></span>
+        <button *ngIf="wizardStep < 4" type="button" class="wizard-button primary" (click)="nextWizardStep()">
+          Next <span class="material-symbols-outlined">arrow_forward</span>
+        </button>
+        <button *ngIf="wizardStep === 4" type="button" class="wizard-button save" [disabled]="invoiceSaving || invoiceLoading" (click)="saveInvoice()">
+          <span class="material-symbols-outlined">check_circle</span>
+          {{ invoiceSaving ? 'Saving invoice…' : 'Save & Issue Invoice Documents' }}
+        </button>
+      </footer>
+    </section>
+  </div>
+</div>

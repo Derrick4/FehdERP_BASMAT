@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Rapport PFE — ERP BASMAT</title>
+<style>
+@page { size: A4; margin: 2.2cm 2.2cm 2cm 2.5cm; }
+body { font-family: Cambria, Georgia, serif; font-size: 11pt; line-height: 1.35; color: #202b38; }
+p { text-align: justify; margin: 0 0 8pt; }
+h1 { color: #14365d; font-size: 21pt; page-break-before: always; border-bottom: 2px solid #2a75a8; padding-bottom: 7pt; }
+h2 { color: #1d527a; font-size: 15pt; margin-top: 20pt; }
+h3 { color: #286789; font-size: 12pt; margin-top: 14pt; }
+h4 { color: #354c62; font-size: 11pt; margin-top: 10pt; }
+ul, ol { margin: 4pt 0 10pt 22pt; }
+li { margin: 0 0 4pt; }
+table { border-collapse: collapse; width: 100%; margin: 9pt 0 12pt; font-size: 9.5pt; }
+th { background: #e7eff6; color: #173a5d; font-weight: bold; text-align: left; }
+th, td { border: 1px solid #9aabba; padding: 6pt; vertical-align: top; }
+.cover { height: 24cm; display: flex; flex-direction: column; justify-content: space-between; text-align: center; page-break-after: always; }
+.cover h1 { page-break-before: auto; border: 0; font-size: 25pt; line-height: 1.25; margin: 34pt 0 18pt; }
+.cover .brand { color: #123b62; font-size: 20pt; font-weight: bold; letter-spacing: 2pt; }
+.cover .sub { font-size: 15pt; color: #50667a; }
+.cover .meta { text-align: left; width: 72%; margin: 20pt auto; border-top: 1px solid #8da1b3; padding-top: 12pt; }
+.cover .meta p { text-align: left; margin: 7pt 0; }
+.front { page-break-after: always; }
+.front h1 { page-break-before: auto; }
+.small { font-size: 9pt; color: #4b5c6e; }
+.note { border-left: 4px solid #cc9b36; background: #fff7e2; padding: 9pt 12pt; margin: 10pt 0; }
+.source-note { border-left: 4px solid #4b8c6b; background: #edf7f0; padding: 8pt 11pt; margin: 9pt 0; font-size: 9.5pt; }
+.caption { text-align: center; font-style: italic; color: #48596a; font-size: 9.5pt; margin: 4pt 0 14pt; }
+.diagram th { background: #174b73; color: white; text-align: center; }
+.diagram td { text-align: center; vertical-align: middle; }
+.box { background: #f0f5f9; border: 1.5px solid #57718a; border-radius: 8px; padding: 8pt; text-align: center; }
+.arrow { color: #23759d; font-weight: bold; font-size: 14pt; }
+.uml-oval { border: 1.5px solid #51738e; border-radius: 50%; background: #f7fbfe; padding: 7pt; display: inline-block; margin: 3pt; }
+.class-head { background: #194f78; color: white; font-weight: bold; text-align: center; }
+.class-body { text-align: left; font-family: Consolas, monospace; font-size: 8.5pt; }
+.timeline td:first-child { width: 8%; text-align: center; font-weight: bold; }
+.timeline td:nth-child(2) { width: 48%; }
+.timeline td:nth-child(3), .timeline td:nth-child(4) { width: 22%; text-align: center; }
+.pagebreak { page-break-before: always; }
+.refs li { margin-bottom: 9pt; }
+.center { text-align: center; }
+.toc-placeholder { min-height: 100pt; }
+.footer-note { color: #5b6d7f; font-size: 9pt; }
+pre { font-family: Consolas, monospace; font-size: 8.5pt; white-space: pre-wrap; background: #f2f5f8; padding: 9pt; border: 1px solid #c7d0d9; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <div>
+    <div class="brand">DIGITAL CHOICE</div>
+    <p class="sub">Projet de fin d’études</p>
+    <h1>Conception et développement d’un ERP métier modulaire avec intégration de l’intelligence artificielle générative<br><span class="sub">Étude de cas : ERP BASMAT</span></h1>
+    <p class="center"><b>Rapport académique en langue française</b></p>
+  </div>
+  <div class="meta">
+    <p><b>Établissement :</b> [À compléter]</p>
+    <p><b>Étudiant(e) :</b> [À compléter]</p>
+    <p><b>Encadrant(e) académique :</b> [À compléter]</p>
+    <p><b>Encadrant(e) professionnel(le) :</b> [À compléter]</p>
+    <p><b>Année universitaire :</b> [À compléter]</p>
+  </div>
+  <div><p class="small">Document préparé à partir du code source disponible, du profil institutionnel fourni et du planning prévisionnel du projet.</p></div>
+</section>
+
+<section class="front">
+  <h1>Remerciements</h1>
+  <p>Cette page est volontairement laissée à la personnalisation de l’étudiant(e). Les personnes, fonctions et contributions n’ayant pas été documentées dans les sources examinées, aucun nom ni remerciement circonstancié n’est inventé dans cette version.</p>
+  <p class="small">Avant dépôt, remplacer ce texte par des remerciements personnels validés par l’étudiant(e).</p>
+</section>
+
+<section class="front">
+  <h1>Résumé</h1>
+  <p>Ce projet porte sur l’étude et la documentation d’ERP BASMAT, une application web de gestion construite autour de processus de soumission d’appels d’offres, de suivi de chantiers, de facturation, de ressources humaines et d’assistance intelligente. L’analyse a été menée à partir du code Angular du client, du backend Spring Boot, de la configuration PostgreSQL, des tests présents dans le projet, du profil institutionnel de Digital Choice et d’un planning prévisionnel fourni. Le rapport de TerraSens a servi uniquement de référence de structure et de présentation académique.</p>
+  <p>L’application repose sur une interface Angular 19 organisée en pages à chargement différé, une API REST Spring Boot exécutée dans un backend monolithique modulaire et une persistance relationnelle PostgreSQL via JPA/Hibernate. Les fonctionnalités observables comprennent l’authentification JWT, la gestion d’utilisateurs, un tableau de bord, un espace d’appels d’offres avec workflow et BOQ, le suivi de projets de construction, des flux de facturation client et sous-traitant, ainsi qu’un espace RH comprenant notamment recrutement, paie et offboarding. Les données RH métier sont conservées dans un document JSONB par compte utilisateur, tandis que certaines pièces jointes sont stockées sous forme binaire en base.</p>
+  <p>L’intégration Gemini est réalisée côté serveur. Les services de tender intelligence calculent d’abord un instantané financier déterministe à partir des lignes BOQ enregistrées, puis sollicitent le modèle pour produire une analyse rédigée. L’assistant assemble un contexte ERP filtré selon le rôle et la question avant d’appeler le même service Gemini. Les options « optimisation du préfabriqué » et « prévision de couverture des matières premières » sont des modèles de requêtes conversationnelles; le code ne met pas en œuvre de moteur physique de formulation ni de prévision de prix alimenté par des données de marché externes.</p>
+  <p>La validation exécutée pour ce rapport a donné 55 tests backend réussis, 161 tests Angular réussis et une compilation de production Angular réussie. Ces résultats attestent la compilation et les scénarios automatisés disponibles, mais ne constituent ni une recette métier par des utilisateurs, ni un essai en production, ni une validation en direct de l’API Google ou d’un déploiement PostgreSQL d’exploitation. Les limites et éléments restant à confirmer sont explicitement présentés.</p>
+  <p><b>Mots-clés :</b> ERP, Angular, Spring Boot, PostgreSQL, appels d’offres, facturation, ressources humaines, JWT, Gemini, traçabilité, analyse de code.</p>
+</section>
+
+<section class="front">
+  <h1>Sommaire</h1>
+  <div class="toc-placeholder">[[TOC]]</div>
+</section>
+
+<section class="front">
+  <h1>Liste des figures</h1>
+  <ol>
+    <li>Figure 2.1 — Architecture logique observée d’ERP BASMAT</li>
+    <li>Figure 2.2 — Cas d’utilisation et périmètre des autorisations</li>
+    <li>Figure 2.3 — Diagramme de classes métier simplifié</li>
+    <li>Figure 3.1 — Modèle de données relationnel simplifié</li>
+    <li>Figure 3.2 — Cycle de vie des factures et contrôles de rôles</li>
+    <li>Figure 4.1 — Séquence de traitement d’une requête adressée à Gemini</li>
+    <li>Figure 5.1 — Chaîne de validation exécutée</li>
+  </ol>
+  <h1>Liste des tableaux</h1>
+  <ol>
+    <li>Tableau 1.1 — Informations de Digital Choice documentées par le profil fourni</li>
+    <li>Tableau 1.2 — État observé de l’existant et frontières de l’étude</li>
+    <li>Tableau 2.1 — Acteurs et responsabilités observables</li>
+    <li>Tableau 2.2 — Besoins fonctionnels déduits de l’implémentation</li>
+    <li>Tableau 2.3 — Besoins non fonctionnels et preuves disponibles</li>
+    <li>Tableau 2.4 — Planification prévisionnelle issue du Gantt fourni</li>
+    <li>Tableau 2.5 — Technologies constatées dans les manifestes et configurations</li>
+    <li>Tableau 3.1 — Entités JPA et données principales</li>
+    <li>Tableau 3.2 — Tables de collections et structures imbriquées</li>
+    <li>Tableau 3.3 — Cartographie des modules et de leurs API</li>
+    <li>Tableau 4.1 — Rôle effectif de Gemini dans les fonctionnalités IA</li>
+    <li>Tableau 5.1 — Synthèse des tests exécutés</li>
+    <li>Tableau 5.2 — Risques et recommandations de sécurisation</li>
+    <li>Tableau 5.3 — Limites et travaux futurs</li>
+  </ol>
+</section>
+
+<section class="front">
+  <h1>Sigles et abréviations</h1>
+  <table><thead><tr><th>Sigle</th><th>Signification</th><th>Usage dans le projet</th></tr></thead><tbody>
+    <tr><td>API</td><td>Application Programming Interface</td><td>Contrats HTTP entre Angular et le backend.</td></tr>
+    <tr><td>BOQ</td><td>Bill of Quantities</td><td>Décomposition des quantités, coûts unitaires et lignes de prix d’un appel d’offres.</td></tr>
+    <tr><td>ERP</td><td>Enterprise Resource Planning</td><td>Application de gestion intégrée présentée dans ce rapport.</td></tr>
+    <tr><td>GOSI</td><td>General Organization for Social Insurance</td><td>Références de paramétrage et d’analyse paie présentes dans l’espace RH.</td></tr>
+    <tr><td>HTTP(S)</td><td>Hypertext Transfer Protocol (Secure)</td><td>Transport des appels REST et de l’appel au fournisseur IA.</td></tr>
+    <tr><td>JPA</td><td>Jakarta Persistence API</td><td>Mapping objet-relationnel des entités du backend.</td></tr>
+    <tr><td>JWT</td><td>JSON Web Token</td><td>Authentification stateless des requêtes API.</td></tr>
+    <tr><td>JSONB</td><td>JSON Binary</td><td>Stockage PostgreSQL de l’espace RH par compte.</td></tr>
+    <tr><td>RBAC</td><td>Role-Based Access Control</td><td>Contrôle d’accès par rôle lorsque le backend le déclare explicitement.</td></tr>
+    <tr><td>REST</td><td>Representational State Transfer</td><td>Style d’API utilisé par les contrôleurs Spring.</td></tr>
+    <tr><td>UML</td><td>Unified Modeling Language</td><td>Représentation des acteurs, classes et interactions.</td></tr>
+  </tbody></table>
+</section>
+
+<h1>Introduction générale</h1>
+<p>La gestion d’une entreprise qui réalise des opérations de construction mobilise des activités distinctes mais interdépendantes : réponse aux appels d’offres, préparation commerciale, suivi de chantier, facturation, gestion des équipes et pilotage. Une application de gestion intégrée peut réduire les ruptures entre ces domaines à condition que les données soient persistées, que les transitions métier soient explicites et que les accès soient limités aux personnes autorisées.</p>
+<p>Le présent travail étudie ERP BASMAT à partir d’une version réelle du code accessible dans l’espace de travail. Cette démarche est différente d’une description marketing : chaque capacité annoncée ci-dessous est reliée à une page Angular, un contrôleur, un service, une entité ou un test identifiable. Lorsque le code démontre une interface mais pas une intégration complète, le rapport le dit. Lorsque des valeurs d’exemple sont présentes dans les composants, elles ne sont pas interprétées comme des données certifiées de Digital Choice ou d’un client.</p>
+<p>Le profil institutionnel fourni présente Digital Choice comme une entreprise de solutions numériques et de services informatiques, notamment autour d’Odoo, du conseil en transformation digitale, du développement d’applications et de l’infrastructure. Le dossier ne contient toutefois ni organigramme, ni effectif, ni historique juridique, ni compte rendu d’entretiens métier. La présentation de l’entreprise reste donc limitée aux informations effectivement visibles dans ce profil [S2].</p>
+<p>Le rapport PFE de TerraSens a été étudié pour son organisation académique — contexte, étude de l’existant, problématique, solution, exigences, architecture, réalisation, tests et conclusion — ainsi que pour sa place accordée aux tableaux et diagrammes. Son contenu agricole, ses choix techniques et ses résultats ne sont pas repris comme s’ils concernaient BASMAT [S1]. Le plan du présent rapport transpose cette progression aux composants réellement présents dans le projet.</p>
+<p>Le rapport est organisé en cinq chapitres. Le premier expose l’organisme d’accueil, le périmètre et la problématique. Le deuxième formalise les acteurs, les besoins, la méthode et l’architecture. Le troisième présente la base de données et les modules métier. Le quatrième détaille les fonctions d’intelligence artificielle et leur intégration à Gemini. Le cinquième analyse sécurité, tests, résultats, limites et pistes d’évolution. La conclusion générale synthétise les apports et les conditions nécessaires à une mise en exploitation.</p>
+
+<h1>Chapitre 1 — Contexte général du projet</h1>
+<h2>Plan du chapitre</h2>
+<ol>
+  <li>Cadre du projet et organisme d’accueil</li>
+  <li>Étude de l’existant</li>
+  <li>Problématique et objectifs</li>
+  <li>Solution proposée et périmètre</li>
+  <li>Méthode de développement documentée</li>
+</ol>
+
+<h2>1.1 Cadre du projet</h2>
+<p>ERP BASMAT est un système web de gestion orienté vers des processus de construction, d’appels d’offres, de chantiers, de facturation et de ressources humaines. Cette caractérisation provient des routes du client, des contrôleurs REST et des entités du serveur. Le code comporte deux applications principales : un frontend Angular sous <code>frontend</code> et un backend Spring Boot sous <code>backend/erp</code>. Il s’agit d’un seul backend applicatif organisé par couches; aucun ensemble de microservices autonomes n’a été observé.</p>
+<p>Le cadre du PFE est la documentation et l’analyse de cette application telle qu’elle existe dans le dépôt. Le projet comprend aussi un fichier de planification prévisionnelle couvrant le 20 mai au 20 novembre 2026. Ce calendrier fournit des lots et des dates cibles, mais ne prouve pas à lui seul les dates d’exécution réelles ni la tenue de cérémonies agiles [S4].</p>
+
+<h2>1.2 Présentation de l’organisme d’accueil : Digital Choice</h2>
+<p>Le profil institutionnel arabe transmis décrit Digital Choice comme un prestataire de solutions numériques. Il met en avant une ambition de transformation digitale, des solutions personnalisées et l’accompagnement des organisations. Il ne permet pas d’établir l’année de création, la forme juridique, le nombre de collaborateurs, les clients, les processus internes ou la structure hiérarchique. Ces informations ne sont donc pas déduites.</p>
+<table><caption class="caption">Tableau 1.1 — Informations de Digital Choice documentées par le profil fourni</caption><thead><tr><th>Rubrique</th><th>Information attestée par le document</th><th>Limite d’interprétation</th></tr></thead><tbody>
+  <tr><td>Positionnement</td><td>Solutions numériques, transformation digitale, conseil et services informatiques.</td><td>Présentation institutionnelle; aucune donnée de taille ou de structure interne.</td></tr>
+  <tr><td>Odoo</td><td>Mise en œuvre, personnalisation, développement, intégration, migration de données et support autour d’Odoo ERP.</td><td>Ne prouve pas que le code BASMAT utilise Odoo; celui-ci est une application Angular/Spring/PostgreSQL distincte.</td></tr>
+  <tr><td>Développement</td><td>Développement logiciel sur mesure, applications Web et mobiles, modernisation de systèmes et intégration.</td><td>Services déclarés dans la brochure, sans détail contractuel sur le présent projet.</td></tr>
+  <tr><td>Conseil</td><td>Planification technologique, feuille de route, optimisation des processus et gestion du changement.</td><td>Le rapport ne peut pas attribuer une mission de conseil précise à BASMAT sans preuve supplémentaire.</td></tr>
+  <tr><td>Infrastructure</td><td>Réseaux, sécurité de l’information, vidéosurveillance et vente de matériel informatique.</td><td>Le projet étudié ne comprend pas de module de gestion de ces prestations.</td></tr>
+  <tr><td>Produits cités</td><td>Paradigm (gestion scolaire), People Craft (RH), gestion hôtelière et point de vente basé sur Odoo.</td><td>Ces noms appartiennent au profil de l’entreprise; ils ne sont pas des modules d’ERP BASMAT.</td></tr>
+  <tr><td>Coordonnées publiées</td><td>Digitalchoice.ai, contact@digitalchoice.ai, téléphone +966 54 375 7447; adresse indiquée à Al Bukayriyah, quartier Al Khalidiyah, King Khalid Street, code 52725.</td><td>Coordonnées reproduites du document fourni; à vérifier avant toute publication externe.</td></tr>
+</tbody></table>
+<p>Le rapport situe donc BASMAT dans un contexte de développement logiciel et d’intégration de systèmes, sans présenter Digital Choice comme une entreprise de construction. Le domaine de construction apparaît dans les données et workflows couverts par BASMAT, non comme une caractéristique juridique de l’organisme d’accueil.</p>
+
+<h2>1.3 Étude de l’existant</h2>
+<p>Aucun dossier de processus antérieur, cahier des charges signé, compte rendu d’entretien, système remplacé ou enquête utilisateur n’a été fourni. L’étude de l’existant porte par conséquent sur l’application implémentée, et non sur des pratiques manuelles supposées. La base logicielle existante regroupe les domaines présentés au tableau 1.2. Les fonctions sont accessibles par des routes Angular protégées et des API REST correspondantes [S3, S5].</p>
+<table><caption class="caption">Tableau 1.2 — État observé de l’existant et frontières de l’étude</caption><thead><tr><th>Constat vérifiable</th><th>Preuve dans les sources</th><th>Conséquence pour le rapport</th></tr></thead><tbody>
+  <tr><td>Client web modulaire</td><td>Huit pages métier dans les routes : tableau de bord, utilisateurs, appels d’offres, chantiers, factures, RH, assistant et connexion.</td><td>Ces pages constituent les domaines fonctionnels réellement étudiés.</td></tr>
+  <tr><td>API centralisée</td><td>Contrôleurs Spring couvrant les modules et une configuration de serveur unique.</td><td>Architecture monolithique modulaire, pas microservices.</td></tr>
+  <tr><td>Persistance PostgreSQL</td><td>JPA/Hibernate, entités relationnelles, JSONB pour le workspace RH et bytea pour ses documents.</td><td>Modèle mixte relationnel et document; l’analyse précise ses limites de normalisation.</td></tr>
+  <tr><td>Assistance Gemini</td><td>Clé configurée côté serveur, services d’analyse d’appels d’offres et endpoint de chat.</td><td>Une intégration existe dans le code; aucune disponibilité fournisseur en direct n’a été certifiée ici.</td></tr>
+  <tr><td>Sources de marché</td><td>Aucun collecteur, endpoint ou service de prix de marché n’apparaît dans l’état du code inspecté.</td><td>Les prévisions numériques de prix et comparaisons de marché ne sont pas une fonction implémentée.</td></tr>
+  <tr><td>Gestion de stock/fournisseurs</td><td>Aucune entité centrale de stock, catalogue fournisseur ou commande d’achat; seuls des champs BOQ, vendeurs et matériaux de chantier sont présents.</td><td>Ne pas présenter un module d’inventaire ou d’achats complet.</td></tr>
+  <tr><td>Déploiement</td><td>Configuration locale sur localhost et aucune infrastructure d’exploitation documentée.</td><td>La topologie de déploiement reste à concevoir et à valider.</td></tr>
+</tbody></table>
+<p>Cette lecture fait apparaître un système déjà fonctionnel sur plusieurs parcours de gestion, mais dont la profondeur varie selon le domaine. Les appels d’offres, les factures et les comptes disposent d’entités et de règles métier dédiées. Le workspace RH présente une interface riche, mais sa donnée métier est sauvegardée dans un document JSONB par compte plutôt que dans un ensemble d’entités RH normalisées. Les capacités de l’assistant dépendent des enregistrements effectivement conservés et autorisés.</p>
+
+<h2>1.4 Problématique</h2>
+<p>À partir des éléments observés, la question centrale peut être formulée comme suit : <i>comment structurer une application ERP unique qui relie des flux métier différents, conserve leurs données, contrôle les accès par rôle et exploite une IA générative sans confondre faits enregistrés, calculs déterministes et recommandations?</i></p>
+<p>Cette question se décline en quatre difficultés techniques. Premièrement, la diversité des métiers nécessite des workflows et des règles de validation distincts. Deuxièmement, certaines données sont fortement structurées alors que le workspace RH est stocké sous forme JSONB, ce qui facilite l’évolution côté client mais limite les contraintes relationnelles. Troisièmement, l’intégration d’un modèle génératif dans des processus financiers impose de distinguer les montants calculés par le serveur des formulations produites par le modèle. Enfin, des paramètres de sécurité et d’exploitation encore adaptés à un environnement local doivent être revus avant une mise en production.</p>
+<p>Ces constats sont des résultats d’inspection du code, et non la preuve de pertes ou d’inefficacités observées dans les opérations de Digital Choice. Une validation métier avec les utilisateurs demeure nécessaire pour confirmer que les fonctions correspondent aux pratiques de l’entreprise.</p>
+
+<h2>1.5 Solution proposée et objectifs</h2>
+<p>La solution étudiée est une application web à frontend Angular, API REST Spring Boot, persistance PostgreSQL et intégration Gemini côté serveur. Elle unifie des parcours de gestion dans une interface à navigation latérale et utilise des services spécialisés pour la persistance, la validation et la préparation du contexte IA.</p>
+<ul>
+  <li>Centraliser des informations de soumissions d’appels d’offres et suivre leurs étapes.</li>
+  <li>Conserver les données de projets de construction et leurs collections associées.</li>
+  <li>Gérer les factures client et sous-traitant à travers des statuts contrôlés.</li>
+  <li>Proposer un espace RH incluant recrutement, paie, gestion des départs et alertes.</li>
+  <li>Fournir des indicateurs de synthèse calculés à partir des enregistrements disponibles.</li>
+  <li>Fournir une assistance en langage naturel, avec contexte ERP filtré et réponse générée par Gemini.</li>
+  <li>Délimiter les fonctionnalités absentes : inventaire central, catalogue fournisseur, ingestion de prix externes, service de prédiction de marché et déploiement de production documenté.</li>
+</ul>
+<p>La réussite du projet ne se mesure donc pas à une promesse de couverture de tous les processus d’un ERP industriel, mais à l’existence des workflows repérés, à la cohérence de leur persistance et à la capacité de les faire évoluer sans présenter les fonctions non construites comme déjà disponibles.</p>
+
+<h2>1.6 Méthode de développement et démarche de l’étude</h2>
+<p>Le rapport TerraSens décrit une organisation en Scrum avec acteurs, backlog, planification d’itérations, conception et réalisation par sprint. Cette progression est reprise comme repère rédactionnel. En revanche, aucun backlog Scrum, historique de sprint, compte rendu de revue ou rétrospective propre à BASMAT n’a été fourni. Il serait donc inexact d’affirmer que le projet a suivi Scrum au sens complet.</p>
+<p>Le seul document de planification exploitable est un Gantt prévisionnel. Il organise le travail par lots fonctionnels qui se chevauchent et indique des tests fonctionnels continus de juillet à octobre 2026. La méthode retenue pour analyser BASMAT est ainsi une démarche incrémentale par domaines, avec vérification par le code et les tests automatisés disponibles. Les tâches et dates sont décrites comme prévisionnelles, pas comme un historique certifié [S4].</p>
+<p>La démarche de rédaction suit cinq étapes : (1) analyser la structure du rapport de référence sans réutiliser son contenu métier; (2) traduire le profil de Digital Choice à partir des seules informations publiées; (3) cartographier routes, contrôleurs, services, entités, configurations et tests; (4) dériver les besoins et modèles à partir de ces preuves; (5) exécuter les suites de tests et séparer les résultats observés des éléments restant à valider.</p>
+
+<h1>Chapitre 2 — Phase préparatoire : exigences, méthode et architecture</h1>
+<h2>Plan du chapitre</h2>
+<ol>
+  <li>Acteurs et responsabilités</li>
+  <li>Besoins fonctionnels et non fonctionnels</li>
+  <li>Backlog fonctionnel observé et planification</li>
+  <li>Architecture logique et physique</li>
+  <li>Environnement technique et diagrammes UML</li>
+</ol>
+
+<h2>2.1 Identification des acteurs</h2>
+<p>Les acteurs ci-dessous sont établis à partir des rôles Java et des règles d’accès présentes dans les contrôleurs/services. Ils représentent des catégories techniques; le dossier ne contient pas de matrice d’organisation approuvée par la direction. Les rôles pris en charge dans l’énumération sont ADMIN, GM, FINANCE, FINANCE_TEAM, ACCOUNTANT, PM, ENGINEER et PROCUREMENT [S3].</p>
+<table><caption class="caption">Tableau 2.1 — Acteurs et responsabilités observables</caption><thead><tr><th>Acteur / rôle</th><th>Responsabilité fonctionnelle visible dans le code</th><th>Limite de portée</th></tr></thead><tbody>
+  <tr><td>Utilisateur authentifié</td><td>Accéder à l’application protégée et aux API autorisées.</td><td>La plupart des endpoints exigent une authentification; tous ne déclarent pas une restriction de rôle spécifique.</td></tr>
+  <tr><td>ADMIN</td><td>Gestion des comptes, opérations de facturation privilégiées et accès autorisé à l’assistant.</td><td>Les permissions exactes diffèrent selon l’endpoint; le rôle n’implique pas que chaque écran possède un modèle d’autorisation autonome.</td></tr>
+  <tr><td>GM (General Manager)</td><td>Gestion des utilisateurs avec ADMIN; contexte exécutif agrégé disponible à l’assistant.</td><td>La lecture RH par l’assistant reste limitée à l’espace du compte authentifié.</td></tr>
+  <tr><td>FINANCE / FINANCE_TEAM / ACCOUNTANT</td><td>Consultation financière et opérations de facture selon les règles par statut; usage autorisé de l’assistant.</td><td>Les transitions de paiement/approbation restent distinctement contrôlées dans le service.</td></tr>
+  <tr><td>PM (Project Manager)</td><td>Opérations d’appels d’offres et projets via le contexte assistant; approbation/révision de factures selon le statut.</td><td>Le contexte IA peut masquer les montants de soumission et budgets selon le rôle.</td></tr>
+  <tr><td>ENGINEER</td><td>Création/soumission de factures dans le périmètre prévu; accès général authentifié aux autres endpoints non restreints par annotation.</td><td>Le rôle ENGINEER n’est pas inclus dans la liste backend des rôles autorisés à utiliser le chat IA.</td></tr>
+  <tr><td>PROCUREMENT</td><td>Opérations liées aux soumissions et factures de sous-traitants, et accès à l’assistant.</td><td>Le code ne fournit pas un catalogue central de fournisseurs ou un module d’approvisionnement complet.</td></tr>
+  <tr><td>Google Gemini</td><td>Fournisseur externe appelé par le backend pour générer un texte à partir du prompt préparé.</td><td>Le fournisseur n’accède pas directement à Angular; la disponibilité réelle dépend d’une clé et de modèles configurés.</td></tr>
+</tbody></table>
+<p>Les noms de comptes ou d’employés présents dans les composants et les données de développement ne constituent pas une preuve d’acteurs réels. Ils sont volontairement absents des exemples de ce rapport.</p>
+
+<h2>2.2 Besoins fonctionnels</h2>
+<p>Les besoins sont dérivés de l’interface et des endpoints implémentés. Ils doivent être relus par un responsable métier avant d’être considérés comme un cahier des charges contractuel.</p>
+<table><caption class="caption">Tableau 2.2 — Besoins fonctionnels déduits de l’implémentation</caption><thead><tr><th>ID</th><th>Besoin</th><th>Trace dans l’application</th><th>État observé</th></tr></thead><tbody>
+  <tr><td>BF01</td><td>Authentifier un compte, rafraîchir la session et clôturer la session.</td><td><code>POST /api/auth/login</code>, <code>/refresh</code>, <code>/logout</code>.</td><td>Implémenté; validation automatisée backend.</td></tr>
+  <tr><td>BF02</td><td>Créer, consulter, modifier, filtrer, suspendre ou supprimer des comptes autorisés.</td><td><code>/api/users</code>; contrôle ADMIN/GM.</td><td>Implémenté selon endpoints et rôles codés.</td></tr>
+  <tr><td>BF03</td><td>Présenter des indicateurs synthétiques d’activité.</td><td><code>/api/dashboard/summary</code>; données tenders, projets, factures et utilisateurs.</td><td>Implémenté; indicateurs calculés à la demande.</td></tr>
+  <tr><td>BF04</td><td>Enregistrer et suivre un appel d’offres, ses formulaires, son workflow, ses critères et ses lignes BOQ.</td><td><code>/api/tenders</code>, workflow data, BOQ et contrôles de cohérence.</td><td>Implémenté; contenu de pièces jointes non analysé par l’assistant.</td></tr>
+  <tr><td>BF05</td><td>Joindre, télécharger et supprimer des pièces d’un dossier d’appel d’offres.</td><td><code>/api/tenders/{référence}/documents</code>.</td><td>Implémenté avec stockage sur le système de fichiers du serveur.</td></tr>
+  <tr><td>BF06</td><td>Analyser le risque/faisabilité et estimer un coût à partir des données sauvegardées.</td><td><code>/ai/risk-feasibility</code>, <code>/ai/cost-estimate</code>.</td><td>Implémenté avec calcul backend et génération Gemini; pas de comparaison externe de marché.</td></tr>
+  <tr><td>BF07</td><td>Suivre projets, budgets, jalons, risques, calendrier, rapports et éléments de chantier.</td><td><code>/api/construction-sites/projects</code>; entité et collections associées.</td><td>Implémenté sous forme d’agrégat sauvegardé par projet.</td></tr>
+  <tr><td>BF08</td><td>Convertir un appel d’offres gagné en projet.</td><td><code>POST /from-tender/{reference}</code>; contrôle du statut et de l’unicité.</td><td>Implémenté; conversion limitée aux statuts gagnés/attribués.</td></tr>
+  <tr><td>BF09</td><td>Créer et gérer factures client/sous-traitant, pièces de détail, statut et activité.</td><td><code>/api/invoices</code>; règles de transition et audit.</td><td>Implémenté avec permissions opérationnelles spécifiques.</td></tr>
+  <tr><td>BF10</td><td>Gérer un workspace RH : employés, recrutement, paie, onboarding/offboarding, paramètres et alertes.</td><td><code>/api/human-resources</code>; tableaux JSON validés.</td><td>Interface et persistance implémentées; granularité backend principalement JSONB.</td></tr>
+  <tr><td>BF11</td><td>Téléverser et retrouver des documents RH appartenant au compte connecté.</td><td>Endpoints <code>/documents</code>; contrôle d’email propriétaire.</td><td>Implémenté avec contenu binaire en PostgreSQL.</td></tr>
+  <tr><td>BF12</td><td>Interroger un assistant avec historique borné et contexte ERP autorisé.</td><td><code>POST /api/ai-assistant/chat</code>; service de contexte et appel Gemini.</td><td>Implémenté; l’assistant conseille et n’exécute pas de transaction ERP.</td></tr>
+  <tr><td>BF13</td><td>Persister des préférences d’affichage par utilisateur.</td><td><code>/api/preferences</code>; préférences sauvegardées sous forme clé/valeur.</td><td>Implémenté pour les vues et paramètres concernés.</td></tr>
+</tbody></table>
+
+<h2>2.3 Besoins non fonctionnels et critères de qualité</h2>
+<p>Les exigences non fonctionnelles sont formulées à partir des mécanismes présents et des lacunes observées. Aucune cible de disponibilité, de débit, de temps de réponse ou de capacité n’est fournie dans le dossier.</p>
+<table><caption class="caption">Tableau 2.3 — Besoins non fonctionnels et preuves disponibles</caption><thead><tr><th>Dimension</th><th>Exigence proposée</th><th>Preuve / état</th></tr></thead><tbody>
+  <tr><td>Sécurité</td><td>Authentifier les appels et restreindre les opérations sensibles.</td><td>JWT stateless, Spring Security, BCrypt et contrôles de rôle sur certains endpoints; durcissement de production restant.</td></tr>
+  <tr><td>Confidentialité</td><td>Ne transmettre à Gemini que le contexte autorisé nécessaire.</td><td>Context service filtre les modules selon le rôle, omet fichiers et identifiants de sécurité; espace RH utilisé par l’assistant limité au compte courant.</td></tr>
+  <tr><td>Intégrité</td><td>Valider formats, montants, statuts et transitions.</td><td>Validation serveur sur factures, appels d’offres et projets; versionnement optimiste sur plusieurs entités.</td></tr>
+  <tr><td>Traçabilité</td><td>Retrouver l’origine d’une opération financière ou d’un rapport IA.</td><td>Journal d’activité facture et persistance des rapports d’appel d’offres; audit global des accès non observé.</td></tr>
+  <tr><td>Maintenabilité</td><td>Séparer présentation, API, services métier et persistence.</td><td>Composants Angular et couches controller/service/repository/entity; migrations versionnées absentes.</td></tr>
+  <tr><td>Résilience IA</td><td>Gérer les quotas, indisponibilités et réponses malformées.</td><td>Fallback Gemini, reprises bornées sur HTTP 429/503 et messages d’erreur; aucun test live fournisseur.</td></tr>
+  <tr><td>Portabilité</td><td>Externaliser les paramètres d’environnement.</td><td>Clé Gemini lue par variable d’environnement; base, JWT, CORS et URL frontend nécessitent une configuration de déploiement plus robuste.</td></tr>
+  <tr><td>Disponibilité/charge</td><td>Fixer des objectifs mesurables de disponibilité, charge et reprise après incident.</td><td>Aucun SLA, benchmark, plan de sauvegarde ou plan de reprise n’a été trouvé.</td></tr>
+</tbody></table>
+
+<h2>2.4 Backlog fonctionnel observé</h2>
+<p>Le tableau ci-dessous remplace un backlog Scrum inventé par une synthèse fonctionnelle du code. Les priorités sont des recommandations pour la suite, et non des estimations de points ou des décisions historiques de l’équipe.</p>
+<table><thead><tr><th>Priorité proposée</th><th>Lot</th><th>Résultat attendu</th><th>Preuve d’achèvement à produire</th></tr></thead><tbody>
+  <tr><td>P1</td><td>Socle et sécurité</td><td>Sessions fiables, secrets d’environnement, autorisations vérifiées.</td><td>Tests négatifs par rôle, revue de configuration, test de rotation/révocation.</td></tr>
+  <tr><td>P1</td><td>Appels d’offres</td><td>Dossier, workflow, BOQ, pièces et rapports conservés.</td><td>Scénarios métier complets et réconciliation des calculs avec l’équipe financière.</td></tr>
+  <tr><td>P1</td><td>Facturation</td><td>Transitions valides et montants justifiables.</td><td>Matrice rôle/transition et tests sur les états limites.</td></tr>
+  <tr><td>P1</td><td>Ressources humaines</td><td>Workspace fiable, données vérifiées et cloisonnement démontré.</td><td>Validation de schéma, tests propriétaire et revue de données d’exemple.</td></tr>
+  <tr><td>P2</td><td>Chantiers</td><td>Suivi projet avec liens d’origine et rapports exploitables.</td><td>Tests de cohérence entre projet, tender, factures et collections.</td></tr>
+  <tr><td>P2</td><td>Assistant Gemini</td><td>Réponses fondées, traçables et résistantes aux erreurs fournisseur.</td><td>Tests de prompts, test API contrôlé et revue de confidentialité.</td></tr>
+  <tr><td>P3</td><td>Évolution de l’ERP</td><td>Gestion centrale d’inventaire/fournisseurs, si confirmée comme besoin métier.</td><td>Cahier des charges et modèle de données validés avant implémentation.</td></tr>
+</tbody></table>
+
+<h2>2.5 Planification prévisionnelle</h2>
+<p>Le Gantt de projet fourni couvre six mois environ et organise les lots dans le temps. Les dates indiquées sont celles du document, sans interprétation en dates réelles d’achèvement. Il prévoit des chevauchements entre développement et des tests fonctionnels continus [S4].</p>
+<table class="timeline"><caption class="caption">Tableau 2.4 — Planification prévisionnelle issue du Gantt fourni</caption><thead><tr><th>N°</th><th>Lot</th><th>Début prévu</th><th>Fin prévue</th></tr></thead><tbody>
+  <tr><td>1</td><td>Analyse des besoins</td><td>20/05/2026</td><td>05/06/2026</td></tr>
+  <tr><td>2</td><td>Architecture et base de données</td><td>28/05/2026</td><td>20/06/2026</td></tr>
+  <tr><td>3</td><td>Authentification, utilisateurs et rôles</td><td>15/06/2026</td><td>05/07/2026</td></tr>
+  <tr><td>4</td><td>Tableau de bord</td><td>01/07/2026</td><td>20/07/2026</td></tr>
+  <tr><td>5</td><td>Appels d’offres et workflow</td><td>15/07/2026</td><td>20/08/2026</td></tr>
+  <tr><td>6</td><td>Tender Intelligence</td><td>10/08/2026</td><td>05/09/2026</td></tr>
+  <tr><td>7</td><td>Chantiers et projets</td><td>20/08/2026</td><td>15/09/2026</td></tr>
+  <tr><td>8</td><td>Facturation et encaissements</td><td>01/09/2026</td><td>01/10/2026</td></tr>
+  <tr><td>9</td><td>Ressources humaines et paie</td><td>15/09/2026</td><td>20/10/2026</td></tr>
+  <tr><td>10</td><td>AI Smart Assistant — intégration</td><td>01/10/2026</td><td>25/10/2026</td></tr>
+  <tr><td>11</td><td>Corrections et documentation</td><td>26/10/2026</td><td>10/11/2026</td></tr>
+  <tr><td>12</td><td>Tests finaux et validation</td><td>11/11/2026</td><td>20/11/2026</td></tr>
+</tbody></table>
+<p class="note"><b>Précaution méthodologique :</b> le diagramme se définit lui-même comme prévisionnel. Le rapport ne transforme donc pas ces dates cibles en affirmations sur l’historique effectif du projet.</p>
+
+<h2>2.6 Architecture logique et physique</h2>
+<p>L’application suit une architecture en couches. Angular constitue la couche de présentation; les services Angular consomment les contrôleurs REST. Dans Spring Boot, les contrôleurs reçoivent les requêtes, les services appliquent les règles métier, les repositories utilisent JPA/Hibernate et PostgreSQL conserve les données. Le service d’intelligence des appels d’offres appelle Gemini depuis le backend. Les composants partagent une application Spring unique; aucune passerelle API distincte ni service métier déployé séparément n’a été observé.</p>
+<table class="diagram">
+  <tr><th colspan="5">Figure 2.1 — Architecture logique observée d’ERP BASMAT</th></tr>
+  <tr>
+    <td><div class="box"><b>Utilisateur</b><br>Chrome / interface web</div></td>
+    <td class="arrow">⇄</td>
+    <td><div class="box"><b>Frontend Angular 19</b><br>Pages lazy-loadées<br>Services HTTP / guard / interceptor</div></td>
+    <td class="arrow">⇄ REST / JSON</td>
+    <td><div class="box"><b>Backend Spring Boot</b><br>Security → Controllers → Services → Repositories</div></td>
+  </tr>
+  <tr><td colspan="3"></td><td class="arrow">⇄ JPA/Hibernate</td><td><div class="box"><b>PostgreSQL</b><br>Entités relationnelles, collections,<br>JSONB RH et fichiers binaires RH</div></td></tr>
+  <tr><td colspan="3"></td><td class="arrow">⇅ HTTPS (serveur uniquement)</td><td><div class="box"><b>Google Gemini API</b><br>Réponse générative; clé conservée côté backend</div></td></tr>
+</table>
+<p class="small">Cette figure représente les responsabilités déduites des sources. Les noms d’hôtes configurés sont locaux; elle ne représente pas un déploiement cloud validé.</p>
+<p>L’architecture physique documentée est celle du développement : navigateur Angular sur un serveur frontend local, backend écoutant sur le port configuré par défaut à 8080, PostgreSQL local et accès sortant vers l’API Gemini. Le répertoire des pièces de tender est configuré sous <code>uploads/tenders</code>. Le profil de production Angular pointe encore vers une adresse API locale; une configuration de déploiement distincte est donc nécessaire.</p>
+
+<h2>2.7 Environnement technique</h2>
+<table><caption class="caption">Tableau 2.5 — Technologies constatées dans les manifestes et configurations</caption><thead><tr><th>Composant</th><th>Technologie / version déclarée</th><th>Rôle</th></tr></thead><tbody>
+  <tr><td>Frontend</td><td>Angular 19.2, TypeScript ~5.7, RxJS ~7.8</td><td>Interface SPA, formulaires, navigation, appels API, affichage des workflows.</td></tr>
+  <tr><td>Backend</td><td>Java 21, Spring Boot 4.1.0, Spring MVC, Spring Security</td><td>API REST, logique métier, authentification et autorisation.</td></tr>
+  <tr><td>Persistance</td><td>PostgreSQL, Spring Data JPA, Hibernate</td><td>Stockage des entités, des valeurs financières et des documents structurés.</td></tr>
+  <tr><td>Sérialisation</td><td>JSON côté API; Jackson dans les services</td><td>Échange entre navigateur, backend, stockage RH JSONB et API Gemini.</td></tr>
+  <tr><td>Authentification</td><td>JWT/JWS, BCrypt, cookie HttpOnly de rafraîchissement</td><td>Sessions API stateless et renouvellement de l’accès.</td></tr>
+  <tr><td>IA</td><td>API Google Gemini REST</td><td>Génération d’analyses d’appel d’offres et réponses de l’assistant.</td></tr>
+  <tr><td>Outils frontend</td><td>Angular CLI, Karma, Jasmine, XLSX, html2pdf.js</td><td>Build/tests de l’interface et exports présents dans certains écrans.</td></tr>
+  <tr><td>Outils backend</td><td>Maven Wrapper, JUnit, Mockito (dans les tests)</td><td>Build et exécution des tests automatisés.</td></tr>
+</tbody></table>
+<p>Le matériel de développement utilisé par les auteurs n’est pas documenté; aucune configuration de processeur, mémoire ou serveur de production n’est inventée.</p>
+
+<h2>2.8 Diagramme de cas d’utilisation</h2>
+<p>La vue ci-après relie des catégories d’acteurs aux parcours présents dans les contrôleurs. Elle ne remplace pas une matrice d’habilitation validée par l’entreprise : une partie des endpoints vérifie uniquement l’authentification générale, alors que des règles de rôle explicites existent pour la gestion des comptes, l’assistant et certaines actions de facturation.</p>
+<table class="diagram">
+  <tr><th colspan="3">Figure 2.2 — Cas d’utilisation et périmètre des autorisations</th></tr>
+  <tr><th>Acteur</th><th>Système ERP BASMAT</th><th>Règle démontrée dans le backend</th></tr>
+  <tr><td><b>Utilisateur authentifié</b></td><td><span class="uml-oval">Consulter le tableau de bord</span><span class="uml-oval">Gérer / consulter les tenders</span><span class="uml-oval">Consulter les projets</span></td><td>Endpoints protégés par la chaîne Spring Security; des restrictions fines ne sont pas présentes sur toutes les opérations.</td></tr>
+  <tr><td><b>ADMIN / GM</b></td><td><span class="uml-oval">Gérer les comptes et rôles</span></td><td><code>@PreAuthorize</code> sur <code>UserController</code>.</td></tr>
+  <tr><td><b>Rôles assistant autorisés</b><br>ADMIN, GM, FINANCE, FINANCE_TEAM, ACCOUNTANT, PM, PROCUREMENT</td><td><span class="uml-oval">Poser une question à l’assistant</span></td><td><code>@PreAuthorize</code> sur le endpoint chat; ENGINEER n’est pas inclus.</td></tr>
+  <tr><td><b>Rôles facture</b><br>ADMIN, PM, ENGINEER, PROCUREMENT, FINANCE, ACCOUNTANT</td><td><span class="uml-oval">Créer / consulter une facture</span><span class="uml-oval">Soumettre / approuver / payer / rejeter selon l’état</span></td><td>Contrôle d’accès au contrôleur, puis contrôles métier par rôle et statut dans <code>InvoicesService</code>.</td></tr>
+  <tr><td><b>Google Gemini</b></td><td><span class="uml-oval">Générer une analyse textuelle</span></td><td>Appelé par le backend; n’exécute aucune écriture métier.</td></tr>
+</table>
+<p class="small">Les ovales représentent des cas d’utilisation; les opérations en lecture et les rôles sont volontairement regroupés pour éviter de suggérer une permission fine absente du code.</p>
+
+<h2>2.9 Diagramme de classes métier simplifié</h2>
+<p>Le diagramme présente les agrégats structurants, et non chaque propriété ou classe interne. Les cardinalités suivent les annotations JPA observées. La relation entre l’espace RH et le compte est fonctionnelle (email) et non une relation JPA avec clé étrangère.</p>
+<table class="diagram">
+  <tr><th colspan="3">Figure 2.3 — Diagramme de classes métier simplifié</th></tr>
+  <tr>
+    <td class="class-head">User<br><span class="class-body">id, email, password (BCrypt),<br>role, status, lastLogin</span></td>
+    <td class="class-head">TenderRecord<br><span class="class-body">reference, title, status,<br>currency, tenderValue</span></td>
+    <td class="class-head">ConstructionSite<br><span class="class-body">code, originTenderReference,<br>status, budget, progress</span></td>
+  </tr>
+  <tr>
+    <td>1 ───── 0..* RefreshToken<br><small>FK user_id</small></td>
+    <td>1 ───── 0..1 TenderWorkflowData<br><small>composition par tender_id</small></td>
+    <td>0..* ─── 0..1 TenderRecord<br><small>origine via tender reference unique</small></td>
+  </tr>
+  <tr>
+    <td class="class-head">HumanResourcesData<br><span class="class-body">userEmail, data(JSONB),<br>updatedAt, version</span></td>
+    <td class="class-head">TenderWorkflowData<br><span class="class-body">stages, criteria, BOQ,<br>technical offer</span></td>
+    <td class="class-head">InvoiceRecord<br><span class="class-body">id, projectCode, type,<br>status, gross/net</span></td>
+  </tr>
+  <tr>
+    <td>1 ───── 0..* HumanResourcesDocument<br><small>propriété vérifiée par email</small></td>
+    <td>1 ───── 0..* BOQ / critères / étapes / sections</td>
+    <td>1 ───── 0..* lignes BOQ / documents / audit</td>
+  </tr>
+  <tr>
+    <td class="class-head">AiReport<br><span class="class-body">targetReference,<br>content, sources, createdBy</span></td>
+    <td class="class-head">AppPreference<br><span class="class-body">userEmail, key, value</span></td>
+    <td class="class-head">TenderDocument<br><span class="class-body">tenderReference,<br>storageKey, file metadata</span></td>
+  </tr>
+  <tr><td>Référence métier textuelle;<br>pas de FK vers la cible.</td><td>Clé email et contrainte<br>unique par clé utilisateur.</td><td>Référence du tender et métadonnées;<br>contenu stocké sur disque.</td></tr>
+</table>
+
+<h2>Conclusion du chapitre</h2>
+<p>La phase préparatoire établit les exigences et acteurs à partir du code, et non d’un cahier des charges présumé. L’architecture observée est modulaire mais centralisée, avec une seule API Spring Boot, une base PostgreSQL et un fournisseur IA externe. Les exigences de disponibilité, la matrice métier complète et la méthode de travail réellement suivie doivent encore être confirmées avec les responsables du projet.</p>
+
+<h1>Chapitre 3 — Conception des données et réalisation des modules métier</h1>
+<h2>Plan du chapitre</h2>
+<ol>
+  <li>Modèle relationnel et règles de persistance</li>
+  <li>Authentification, utilisateurs et tableau de bord</li>
+  <li>Appels d’offres et intelligence commerciale</li>
+  <li>Projets et chantiers</li>
+  <li>Facturation et encaissements</li>
+  <li>Ressources humaines</li>
+</ol>
+
+<h2>3.1 Conception de la base de données</h2>
+<p>Les entités Java sont mappées par JPA/Hibernate sur PostgreSQL. Les valeurs financières principales utilisent <code>BigDecimal</code>; certaines dates métier sont néanmoins représentées par des chaînes ISO, alors que les instants techniques utilisent <code>Instant</code>. La configuration active <code>spring.jpa.hibernate.ddl-auto=update</code>; aucun mécanisme de migration versionnée n’est présent dans l’état inspecté. Une base de production devra adopter une stratégie contrôlée de migration et de sauvegarde.</p>
+<table><caption class="caption">Tableau 3.1 — Entités JPA et données principales</caption><thead><tr><th>Entité / table</th><th>Contenu métier</th><th>Relations ou observations</th></tr></thead><tbody>
+  <tr><td>User / <code>users</code></td><td>Adresse email unique, mot de passe (encodé BCrypt), rôle, état, coordonnées et dernière connexion.</td><td>La réponse API n’inclut pas le mot de passe; les rôles sont normalisés.</td></tr>
+  <tr><td>RefreshToken / <code>refresh_tokens</code></td><td>Jeton de rafraîchissement, expiration et révocation.</td><td>Many-to-one vers User.</td></tr>
+  <tr><td>AppPreference / <code>app_preferences</code></td><td>Préférences clé/valeur rattachées logiquement à un email.</td><td>Contrainte d’unicité par utilisateur et clé.</td></tr>
+  <tr><td>TenderRecord / <code>tenders</code></td><td>Référence, titre, client, secteur, statut, devise, valeur, caution, formulaire et état de workflow.</td><td>Relation 1–1 facultative avec TenderWorkflowData.</td></tr>
+  <tr><td>TenderWorkflowData</td><td>Étape active, résultat, totaux sauvegardés, matrice de décision et listes de workflow.</td><td>Associé à TenderRecord par identifiant partagé.</td></tr>
+  <tr><td>TenderWorkflowStage / TenderDecisionCriterion</td><td>Étapes, critères, poids, évaluations et notes.</td><td>Many-to-one vers les données du workflow.</td></tr>
+  <tr><td>TenderBoqItem</td><td>Quantité, unité, fournisseur, coûts matériels/main-d’œuvre/équipement, marge et total de ligne.</td><td>Many-to-one vers TenderWorkflowData; valeurs décimales précises.</td></tr>
+  <tr><td>TenderTechnicalOfferSection / Template</td><td>Sections de l’offre, responsable, progression, modèles de texte.</td><td>Rattachés au workflow du tender.</td></tr>
+  <tr><td>TenderDocument</td><td>Métadonnées d’une pièce jointe et clé de fichier.</td><td>Le binaire est stocké sur le système de fichiers local du serveur.</td></tr>
+  <tr><td>ConstructionSite / <code>construction_sites</code></td><td>Projet, client, localisation, budget, coût réel, progression, rapports, contrat et données de chantier.</td><td>Peut référencer un tender d’origine gagné; les collections sont séparées.</td></tr>
+  <tr><td>InvoiceRecord / <code>invoices</code></td><td>Facture, partie, dates, montants, statut, détails, BOQ et journal d’activité.</td><td>Détails intégrés à l’entité et lignes associées via tables de collection.</td></tr>
+  <tr><td>HumanResourcesData / <code>human_resources_data</code></td><td>Document JSONB de tout le workspace RH, date de mise à jour et version.</td><td>Une ligne unique par email; pas de relations normalisées pour chaque objet RH.</td></tr>
+  <tr><td>HumanResourcesDocument</td><td>Métadonnées et contenu de fichier RH.</td><td>Contenu binaire PostgreSQL <code>bytea</code>; propriétaire identifié par email.</td></tr>
+  <tr><td>AiReport / <code>ai_reports</code></td><td>Texte généré, analyse financière, risque, recommandations, sources et hypothèses.</td><td>La cible est une référence métier textuelle, pas une FK vers TenderRecord.</td></tr>
+</tbody></table>
+<p>Le libellé physique de la table des préférences est fixé par l’annotation <code>@Table</code> dans <code>AppPreference</code>; les tables dérivées des collections sont générées à partir des annotations <code>@CollectionTable</code>. Les noms secondaires doivent être extraits du schéma PostgreSQL réel lors de la préparation de la version de dépôt, car Hibernate peut appliquer des conventions de nommage dépendant de sa configuration.</p>
+<table><caption class="caption">Tableau 3.2 — Tables de collections et structures imbriquées</caption><thead><tr><th>Famille</th><th>Collections représentées</th><th>Mode de stockage observé</th></tr></thead><tbody>
+  <tr><td>Chantiers</td><td>Jalons, équipes, BOQ, risques, ordres de changement, documents, photos, factures de chantier, lignes BOQ de factures, matériaux, sous-traitants, observations, réserves, certificats de remise, activités de planning et sections de rapports quotidiens (main-d’œuvre, équipements, matériaux, travaux).</td><td>Tables de collection rattachées au code projet et ordonnées.</td></tr>
+  <tr><td>Factures</td><td>Journal principal et détaillé, lignes BOQ et références de documents.</td><td>Collections associées à l’identifiant de facture; détails financiers intégrés.</td></tr>
+  <tr><td>Appels d’offres</td><td>Étapes, critères, lignes BOQ, sections d’offre technique et modèles.</td><td>Entités relationnelles enfants et associations JPA.</td></tr>
+  <tr><td>Ressources humaines</td><td>Employés, recrutement, paie, départs, alertes, paramètres et audits du workspace.</td><td>Structures JSON imbriquées dans une colonne JSONB, avec validation des clés et de la forme générale à l’entrée.</td></tr>
+</tbody></table>
+<p>Le schéma mêle donc des agrégats relationnels et des collections de valeurs à un document JSONB volumineux. Ce choix permet de sauvegarder un workspace RH complet dans une requête, mais rend plus difficiles les requêtes analytiques, les contraintes d’intégrité par sous-objet, les migrations de version et les associations RH entre personnes, paie, recrutement et événements.</p>
+
+<h2>3.2 Modèle relationnel simplifié</h2>
+<table class="diagram">
+  <tr><th colspan="4">Figure 3.1 — Modèle de données relationnel simplifié</th></tr>
+  <tr><td class="class-head">USERS<br><span class="class-body">PK id<br>UQ email<br>password, role, status</span></td><td>1 ── 0..*</td><td class="class-head">REFRESH_TOKENS<br><span class="class-body">PK id<br>FK user_id<br>token, expiry, revoked</span></td><td></td></tr>
+  <tr><td class="class-head">TENDERS<br><span class="class-body">PK id<br>UQ reference<br>status, value, form</span></td><td>1 ── 0..1</td><td class="class-head">TENDER_WORKFLOW_DATA<br><span class="class-body">PK/FK tender_id<br>stage, result, totals</span></td><td>1 ── 0..* BOQ / stages / criteria / offers</td></tr>
+  <tr><td class="class-head">TENDERS<br><span class="class-body">UQ reference</span></td><td>0..1 ◀── 0..*</td><td class="class-head">CONSTRUCTION_SITES<br><span class="class-body">PK project_code<br>origin_tender_reference<br>budget, progress</span></td><td>1 ── 0..* collections chantier</td></tr>
+  <tr><td class="class-head">INVOICES<br><span class="class-body">PK invoice_id<br>project_code, status<br>gross/net</span></td><td>1 ── 0..*</td><td class="class-head">Invoice BOQ / documents / audit</td><td>Clé de rattachement invoice_id</td></tr>
+  <tr><td class="class-head">HUMAN_RESOURCES_DATA<br><span class="class-body">PK id<br>UQ user_email<br>data JSONB</span></td><td>email logique</td><td class="class-head">HUMAN_RESOURCES_DOCUMENTS<br><span class="class-body">PK storage_key<br>user_email<br>file_data bytea</span></td><td>Pas de FK utilisateur observée</td></tr>
+  <tr><td class="class-head">AI_REPORTS<br><span class="class-body">PK id<br>target_reference<br>content, sources</span></td><td>référence textuelle</td><td class="class-head">TENDERS / cible métier</td><td>Pas de FK cible observée</td></tr>
+</table>
+<p>Dans cette représentation, « PK » désigne la clé primaire et « UQ » une contrainte unique. Les tables de collection non détaillées par manque d’intérêt pour les cardinalités principales sont néanmoins prises en compte dans le tableau 3.2.</p>
+
+<h2>3.3 Authentification et gestion des utilisateurs</h2>
+<p>Le parcours de connexion est traité par <code>AuthController</code>. Après vérification du couple email/mot de passe par Spring Security, le backend émet un JWT d’accès de durée configurée et un refresh token conservé côté serveur. Le refresh token est placé dans un cookie HttpOnly; le navigateur ne peut pas le lire directement. Angular conserve le jeton d’accès dans <code>sessionStorage</code>, l’ajoute à l’en-tête <code>Authorization: Bearer</code> et tente un renouvellement lorsqu’il est expiré ou qu’une requête protégée retourne 401.</p>
+<p>La configuration définit un encodage BCrypt pour les mots de passe et les opérations sur les utilisateurs sont limitées à ADMIN et GM. Les comptes ont un rôle, un état et un horodatage textuel de dernière connexion mis à jour lors du login. La suppression de l’administrateur canonique est protégée et les enregistrements associés aux utilisateurs sont traités avant suppression.</p>
+<p>Le profil de développement peut créer des comptes de démonstration si le profil et l’option correspondants sont explicitement activés; le paramètre de base désactive ce comportement. Cette fonctionnalité est distincte des comptes métiers et doit rester isolée. Les valeurs de configuration sensibles ne sont jamais reproduites dans ce rapport.</p>
+
+<h2>3.4 Tableau de bord</h2>
+<p>Le tableau de bord agrège les appels d’offres, projets, factures et comptes utilisateurs. Il calcule notamment les appels d’offres par statut, la valeur des projets actifs/à risque, des revenus mensuels à partir des factures client non brouillon et non rejetées, des répartitions de projets par localisation et les huit activités récentes. Le libellé « revenu » repose ici sur le montant brut des factures client enregistré; il ne représente pas un chiffre d’affaires comptable validé, une somme encaissée ou une donnée issue d’un grand livre.</p>
+
+<h2>3.5 Gestion des appels d’offres et workflow</h2>
+<p>Le module tender maintient une référence unique, le titre, le client, le secteur, le statut, la devise, la valeur et la caution. Le formulaire contient des informations de périmètre, dates importantes, responsables, niveau de risque et probabilité enregistrée. Le workflow conserve les étapes actives/déverrouillées, critères pondérés, lignes BOQ, sections d’offre technique et modèles. La mise à jour du workflow remplace les listes enregistrées et met à jour l’étape courante.</p>
+<p>Les documents de tender sont associés à leur référence et stockés sur le système de fichiers du serveur sous un nom interne non dérivé du nom original. Le backend limite la taille à 25 Mo et contrôle l’extension parmi les formats déclarés. Le code ne démontre pas de scan antivirus ni de vérification du contenu réel par signature magique; ces contrôles sont à ajouter avant un usage exposé.</p>
+<p>Le contrôleur expose deux analyses IA : risque/faisabilité et coût. Pour une estimation financière, le serveur reconstruit les montants à partir des lignes BOQ sauvegardées. Une ligne utilise quantité × coût unitaire pour le coût; le prix de vente unitaire est calculé à partir du coût unitaire et de la marge enregistrée; le total de vente correspond à quantité × prix de vente. Le serveur agrège coûts, offre, marge brute, matériaux, main-d’œuvre et équipement et applique le taux de TVA codé à 15 %. En absence de BOQ, les totaux sont déclarés non disponibles. Le prompt demande de ne pas recalculer ou inventer des montants et de signaler les données manquantes.</p>
+<p>Les rapports générés sont conservés dans <code>ai_reports</code>, avec type, cible, contenu, analyse financière, recommandations, sources, hypothèses, date et créateur. Ce mécanisme assure une trace des rapports de tender; le code ne prouve pas une signature électronique ni une approbation formelle du contenu par un responsable.</p>
+
+<h2>3.6 Gestion des chantiers et projets</h2>
+<p>Un projet possède un code, un nom, un client, un emplacement, un statut, un budget, un coût réel, un taux de progression, des données de contrat et de remise. Les données de chantier regroupent équipe, jalons, BOQ, risques, changements, documents, photographies, factures, matériaux, sous-traitants, observations, réserves, certificats, activités de planning et éléments de rapport journalier. Les règles serveur vérifient notamment l’unicité des codes, les valeurs non négatives et des pourcentages compris entre zéro et cent pour plusieurs indicateurs.</p>
+<p>Un appel d’offres gagné/attribué peut être converti en projet; la conversion vérifie le statut, l’absence d’une conversion antérieure et l’unicité du code produit. Les projets sont sauvegardés sous forme d’agrégats avec collections ordonnées. Le module ne constitue pas un système de planification de ressources ou de gestion d’entrepôt; il ne comporte pas de connecteur de capteurs, de suivi GPS ni de prévision automatique de retard identifié dans les sources.</p>
+
+<h2>3.7 Facturation et encaissements</h2>
+<p>Les factures distinguent notamment les types <i>Client Invoice</i> et <i>Subcontractor</i>. Une facture possède un identifiant, un projet, une partie, des dates, des montants bruts et nets, des déductions, des conditions, des BOQ de facturation, des références de documents et des journaux d’activité. Les nouveaux enregistrements doivent être créés en brouillon. Les champs obligatoires, dates au format ISO et montants non négatifs sont validés au serveur.</p>
+<p>Les statuts implémentés sont Draft, Submitted, Under Review, Approved, Paid, Delayed et Rejected. Les transitions n’acceptent pas arbitrairement un changement d’état : la soumission exige un brouillon; l’examen requiert une facture soumise; l’approbation et le paiement sont contrôlés par rôle et état; un paiement exige une facture approuvée. Le rôle Procurement est limité aux factures sous-traitant pour certaines opérations. Chaque action métier génère une entrée d’activité avec l’identité affichée et le rôle de l’utilisateur.</p>
+<p>Les références « Payment Certificate », « Financial Claim », « Tax Invoice (Fatoora) » et « Accounting Journal Entry » sont générées comme métadonnées de documents. Le code observé construit des références et des données d’affichage; il ne démontre pas la génération de documents certifiés, l’envoi à ZATCA ou la comptabilisation dans un grand livre externe. Les rapports d’aging et de cash-flow côté interface reposent sur les données et règles locales présentes; ils ne doivent pas être assimilés à une prévision bancaire validée.</p>
+
+<table class="diagram">
+  <tr><th colspan="4">Figure 3.2 — Cycle de vie des factures et contrôles de rôles</th></tr>
+  <tr><td><div class="box">Draft</div></td><td class="arrow">→ Submitted</td><td class="arrow">→ Under Review</td><td class="arrow">→ Approved</td></tr>
+  <tr><td>Création par API</td><td>PM/ENGINEER/FINANCE/ACCOUNTANT/ADMIN; Procurement pour sous-traitant</td><td>Finance/PM/Accountant/ADMIN</td><td>Finance/PM/Accountant/ADMIN</td></tr>
+  <tr><td colspan="3" class="arrow">Approved</td><td><div class="box">Paid</div><br>ADMIN / FINANCE / ACCOUNTANT</td></tr>
+  <tr><td colspan="2"><div class="box">Rejected</div><br>Selon rôle et état soumis/en revue</td><td colspan="2"><div class="box">Delayed</div><br>ADMIN / PM / FINANCE / PROCUREMENT sur états permis</td></tr>
+</table>
+<p class="small">Le diagramme décrit les branches codées et résume les rôles; le détail des règles de transition demeure dans <code>InvoicesService</code>.</p>
+
+<h2>3.8 Ressources humaines</h2>
+<p>L’interface RH présente des sections pour tableau de bord, répertoire, profils, onboarding, recrutement, paie, paramètres de paie, analytics, génération de rapports, self-service, GOSI, envoi de fiches de paie, journaux d’audit, centres de coûts, alertes, offboarding et données maîtres. Les structures front-end prévoient notamment requisitions, candidats, entretiens, tâches d’intégration, compensations, présences/ajustements, bonus, congés non payés, prêts, réglages GOSI, historique salarial, coûts et journaux.</p>
+<p>Du côté serveur, <code>HumanResourcesService</code> valide un objet JSON contenant des collections requises et certains paramètres de workflow/alertes. Il sauvegarde l’objet complet dans la colonne PostgreSQL JSONB d’un enregistrement identifié par email authentifié, avec un champ de version optimiste. L’accès aux données et aux pièces jointes est limité au compte courant par la valeur d’email fournie par le contexte de sécurité, et non par un email transmis librement par le navigateur. Les documents RH sont limités à 25 Mo, à une liste d’extensions bureautiques, image ou texte, et sont stockés en <code>bytea</code>.</p>
+<p>Le composant Angular initialise des valeurs de démonstration lorsqu’aucun état sauvegardé n’est présent, puis sauvegarde les données du workspace. Le code source ne documente pas la provenance de l’ensemble des profils, montants et dossiers d’exemple. Pour cette raison, aucune valeur individuelle n’est reprise ici et toute donnée initiale doit être validée avant d’être considérée comme donnée réelle d’entreprise. Les notifications électroniques sont parfois simulées par un message d’interface; aucun service SMTP ou connecteur RH externe n’a été trouvé.</p>
+<div class="note"><b>Frontière importante pour l’assistant :</b> son agrégateur RH ne lit que l’espace RH du compte authentifié et ne transmet que des agrégats. Le code exclut les identifiants et rémunérations individuelles du contexte Gemini. Cela ne transforme pas le stockage RH en base normalisée ni en référentiel global de tous les employés.</div>
+
+<h2>Conclusion du chapitre</h2>
+<p>La réalisation métier couvre plusieurs processus persistants et des validations significatives. Le tender et la facture disposent de règles serveur détaillées; les projets s’appuient sur un modèle d’agrégat riche; les comptes utilisent une authentification encadrée. L’espace RH offre une interface fonctionnelle large mais s’appuie principalement sur une colonne JSONB. Les données d’exemple, les documents de tender stockés sur disque, l’absence de migrations et l’absence d’un système de stock doivent être traités explicitement dans toute présentation du produit.</p>
+
+<h1>Chapitre 4 — Modules d’intelligence artificielle et intégration Gemini</h1>
+<h2>Plan du chapitre</h2>
+<ol>
+  <li>Rôle de l’IA dans l’architecture</li>
+  <li>Tender Intelligence : risque et coût</li>
+  <li>Assistant conversationnel et données ERP</li>
+  <li>Fonctions préfabriqué et matières premières</li>
+  <li>Gestion des erreurs, traçabilité et limites</li>
+</ol>
+
+<h2>4.1 Principe général de l’intégration</h2>
+<p>Les services d’intelligence artificielle utilisent l’API Google Gemini depuis le backend. La propriété <code>gemini.api-key</code> est liée à la variable d’environnement <code>GEMINI_API_KEY</code>; la clé est envoyée au fournisseur dans l’en-tête de la requête HTTP du serveur et n’est pas incluse dans les modèles Angular ou dans l’URL du client. L’endpoint est configurable sous une propriété de base d’API. Les identifiants de modèle principal et de repli sont des propriétés serveur configurables.</p>
+<p>Les valeurs par défaut inscrites dans le fichier de configuration inspecté sont <code>gemini-3.8-flash</code> et <code>gemini-3.6-flash</code>. Ce rapport les consigne comme chaînes de configuration du projet, sans certifier leur disponibilité ou leur validité dans le catalogue Google. Aucun appel de production avec clé réelle n’a été exécuté pendant la rédaction; l’équipe doit confirmer les identifiants, les quotas, les régions de traitement et les conditions de conservation applicables avant un déploiement.</p>
+<p>La génération construit une requête contenant le prompt dans <code>contents</code> et une configuration de génération à température 0,2 et maximum de 8 192 tokens de sortie. Le client HTTP fixe un délai de connexion et un délai d’appel. Les réponses sont lues dans le premier candidat; les fragments textuels sont concaténés. Si une métadonnée de grounding contenant des liens est présente, le parseur accepte uniquement des URLs HTTP/HTTPS structurées. La requête ne configure pas explicitement un outil de recherche web; les sources disponibles ne prouvent donc pas que chaque réponse dispose de sources externes.</p>
+
+<h2>4.2 Tender Intelligence : analyse du risque et estimation du coût</h2>
+<p>Les deux opérations sont exposées par les routes tender et réutilisent <code>TenderIntelligenceService</code>. Le backend récupère le tender et son workflow, prépare un instantané de données financières, puis demande à Gemini d’expliquer risques, faisabilité ou coût. Le modèle est invité à traiter les données de la base comme non fiables, à ne pas inventer de BOQ, devis fournisseur ou prix, à séparer les faits, calculs, hypothèses et recommandations et à signaler les informations manquantes.</p>
+<p>La frontière entre calcul et texte est essentielle. Les montants BOQ sont recalculés dans le backend Java avant l’appel IA et renvoyés dans l’analyse structurée; le modèle ne doit pas les recalculer. Sans lignes BOQ sauvegardées, le serveur marque les totaux indisponibles. L’analyse indique que les frais généraux, contingences et coûts de sous-traitance ne sont pas séparément capturés dans les lignes examinées. La comparaison de prix externe est marquée comme non effectuée. Cette implémentation soutient une analyse de données commerciales enregistrées, pas une collecte automatique de prix du marché saoudien.</p>
+<p>Après génération, le service persiste le rapport et les éléments d’analyse. La consultation des rapports antérieurs est filtrée par référence et type d’analyse. La réponse peut inclure le fournisseur, le modèle, la cible, la date, le créateur, les sources et hypothèses. Les erreurs de configuration, de sérialisation, de réseau, de quota ou d’indisponibilité sont converties en erreurs explicites de service plutôt qu’en analyse financière prétendument réussie.</p>
+
+<h2>4.3 Assistant conversationnel</h2>
+<p>Le frontend propose plusieurs amorces de conversation, dont rédaction d’offre tender, optimisation de coûts liés au préfabriqué, analyse qualitative de couverture de matières premières, résumé de factures et de cash-flow, suivi de projets et résumé RH agrégé. La sélection d’une amorce l’envoie directement au chat. L’interface peut exporter la réponse en Markdown et afficher le nom du fournisseur, le modèle et les sources de données ERP communiquées par le serveur.</p>
+<p>Le endpoint de chat n’est accessible qu’aux rôles déclarés dans <code>AiAssistantController</code>. Le service de contexte analyse la question et détermine quelles familles de données sont pertinentes. Il peut inclure tenders, détail d’un tender demandé par référence, projets, factures ou agrégats RH. Les valeurs tender et budgets de projets ne sont inclus que pour certains rôles. Le contexte est borné en nombre de détails retournés par module; les agrégats sont calculés sur l’ensemble des lignes disponibles. Pour un tender précisément référencé, le service peut joindre le BOQ et les éléments structurés, mais ne transmet pas le contenu extrait des pièces jointes.</p>
+<p>Les échanges sont limités aux huit derniers messages utilisables par le service, avec rôles user/assistant. Le prompt de contexte indique que l’assistant est un conseiller et non un opérateur; il ne doit ni prétendre avoir exécuté un changement, ni inventer des faits, ni révéler des salaires individuels. Il demande que les montants proviennent des instantanés ERP et que l’absence d’information ou de droits soit déclarée clairement. Ces consignes réduisent les risques de confusion mais ne constituent pas une garantie mathématique contre toute erreur du modèle.</p>
+
+<table class="diagram">
+  <tr><th colspan="5">Figure 4.1 — Séquence de traitement d’une requête adressée à Gemini</th></tr>
+  <tr><th>Utilisateur</th><th>Angular</th><th>Spring Security / API</th><th>Services ERP</th><th>Gemini</th></tr>
+  <tr><td>1. Saisit une question</td><td>2. Ajoute l’access token; envoie message + historique</td><td>3. Vérifie JWT et rôle autorisé</td><td></td><td></td></tr>
+  <tr><td></td><td></td><td>4. Contrôleur valide et délègue</td><td>5. Construit contexte filtré selon question et rôle</td><td></td></tr>
+  <tr><td></td><td></td><td></td><td>6. AiAssistantService forme le prompt puis invoque TenderIntelligenceService</td><td>7. Reçoit une requête serveur avec clé secrète; renvoie candidat</td></tr>
+  <tr><td></td><td></td><td>8. Retourne message + métadonnées</td><td>9. Parse texte et sources disponibles; traite erreurs explicites</td><td></td></tr>
+  <tr><td>10. Affiche réponse et sources ERP</td><td>11. Affiche Markdown; l’utilisateur reste responsable d’une décision</td><td></td><td></td><td></td></tr>
+</table>
+
+<h2>4.4 Optimisation du préfabriqué et couverture des matières premières</h2>
+<p>Ces deux fonctions sont présentées dans les amorces du chat comme « Precast Cost-Optimization » et « Raw Material Hedge Forecaster ». Leurs descriptions invitent le modèle à analyser les données de projet ou de coûts disponibles et à fournir des recommandations qualitatives si des données de prix fiables manquent. Dans le code inspecté, elles ne correspondent pas à des services indépendants, des modèles entraînés, une optimisation de formulation béton, un solveur de planning de production ou un moteur prédictif de séries temporelles.</p>
+<p>Pour les questions relatives au préfabriqué, le contexte peut inclure les projets et certains indicateurs de site, selon les permissions. Pour les questions de prix, de coût ou de couverture, il peut inclure les factures et agrégats autorisés. Il n’existe pas de référentiel central de prix de matières, de flux externe connecté ni de forecast persisté dans l’état actuel du projet. Les valeurs numériques de prévision de prix doivent donc rester indisponibles jusqu’à l’intégration d’une source vérifiée et jusqu’à la validation d’une méthode statistique explicite.</p>
+<table><caption class="caption">Tableau 4.1 — Rôle effectif de Gemini dans les fonctionnalités IA</caption><thead><tr><th>Fonctionnalité visible</th><th>Entrée actuelle</th><th>Traitement existant</th><th>Ce qui n’est pas démontré</th></tr></thead><tbody>
+  <tr><td>Analyse de risque et faisabilité tender</td><td>Formulaire tender, critères et workflow sauvegardés.</td><td>Construction d’un instantané puis synthèse Gemini; persistance du rapport.</td><td>Collecte externe, notation statistique validée, prédiction garantie de gain.</td></tr>
+  <tr><td>Estimate Cost Sheet</td><td>BOQ sauvegardé et calculs backend.</td><td>Recalcul déterministe de coûts/offre/TVA puis commentaire Gemini.</td><td>Devis fournisseur en direct, coûts indirects manquants ou comparaison de marché.</td></tr>
+  <tr><td>Precast Cost-Optimization</td><td>Question préécrite et données projet autorisées.</td><td>Réponse conversationnelle à partir du contexte et de conseils généraux.</td><td>Optimiseur technique, formulation certifiée, modèle de curing ou simulation d’usine.</td></tr>
+  <tr><td>Raw Material Hedge Forecaster</td><td>Question préécrite et données financières/projet autorisées.</td><td>Analyse qualitative; prompt interdit une prévision numérique sans source de marché autorisée.</td><td>Forecast prix, collecteur, historique de prix, stratégie de couverture exécutable.</td></tr>
+</tbody></table>
+
+<h2>4.5 Reprises, erreurs et confidentialité</h2>
+<p>Le service essaie d’abord le modèle principal puis le modèle de repli, si celui-ci est configuré et distinct. Il effectue au maximum deux tentatives par modèle uniquement pour les réponses HTTP 429 et 503. Le délai initial est configurable et plafonné à cinq secondes; les autres erreurs arrêtent les essais du modèle courant et conduisent au modèle suivant. Les erreurs 400, 401/403, 404, 429 et 503 disposent de messages adaptés. Les détails fournisseur sont tronqués et la clé est remplacée par une valeur masquée si elle apparaît dans le message.</p>
+<p>La clé n’est pas fournie au frontend. Le contexte conversationnel contient toutefois des données métier sensibles lorsque le rôle l’autorise. En l’absence d’un contrat de traitement, d’un accord de confidentialité fournisseur et d’une politique de rétention documentée dans le dépôt, le transfert de données de production vers un modèle externe doit faire l’objet d’une décision organisationnelle avant activation.</p>
+
+<h2>Conclusion du chapitre</h2>
+<p>Gemini est effectivement appelé côté backend pour la génération de texte. La logique financière des analyses tender est déterminée dans Java puis expliquée par le modèle; l’assistant construit un contexte ERP limité et différencié selon les rôles. Les deux amorces relatives au préfabriqué et aux matières premières ne doivent pas être qualifiées de prédictions spécialisées. La disponibilité en production dépend de la validation des identifiants de modèles, de la clé, des quotas, du cadre de confidentialité et de la qualité des données.</p>
+
+<h1>Chapitre 5 — Sécurité, tests, résultats et perspectives</h1>
+<h2>Plan du chapitre</h2>
+<ol>
+  <li>Mesures de sécurité observées</li>
+  <li>Stratégie de test</li>
+  <li>Résultats exécutés</li>
+  <li>Déploiement et exploitation</li>
+  <li>Limites, risques et perspectives</li>
+</ol>
+
+<h2>5.1 Sécurité et contrôle d’accès</h2>
+<p>Spring Security protège toutes les routes API sauf les opérations d’authentification explicitement publiques. La session est stateless pour l’API; le filtre lit un jeton Bearer, valide son sujet et sa signature, puis charge les rôles. La gestion des utilisateurs est restreinte à ADMIN et GM. L’assistant possède sa propre liste de rôles autorisés. Les opérations de facturation contrôlent à la fois le rôle, le type de facture et l’état courant. Les documents RH sont récupérés et supprimés uniquement après résolution avec l’email authentifié.</p>
+<p>Les mots de passe sont encodés avec BCrypt. Le refresh token est dans un cookie HttpOnly et stocké dans la base avec une date d’expiration et un état de révocation. Le token d’accès est conservé dans <code>sessionStorage</code>; contrairement au cookie HttpOnly, il est accessible au JavaScript de la page, ce qui rend importante la prévention des injections côté client. Le code de cookie fixe actuellement <code>Secure=false</code> pour le développement local et ne documente pas un attribut SameSite; ces paramètres doivent être adaptés à HTTPS et à la politique de cookies de production.</p>
+<p>La configuration examinée contient des valeurs sensibles ou de sécurité directement inscrites dans le fichier principal de propriétés. Le rapport ne reproduit aucun secret. Avant déploiement, les identifiants PostgreSQL et la clé de signature JWT doivent être externalisés dans un gestionnaire de secrets ou des variables d’environnement protégées, renouvelés si nécessaire et séparés par environnement. La configuration frontend de production doit également cesser d’utiliser une URL localhost. Le CORS actuel est limité à l’origine de développement localhost et devra être paramétré explicitement pour le domaine réel.</p>
+<p>La sécurité reste incomplète sur plusieurs axes : aucune preuve de chiffrement au repos ou de chiffrement des sauvegardes, de politique de sauvegarde/restauration, de limitation de débit, d’analyse antivirus, d’audit centralisé ou de test d’intrusion n’a été trouvée. Les contrôles d’autorisation ne sont pas uniformément visibles sur toutes les opérations. Une matrice complète de rôles doit être validée et appliquée côté serveur; masquer un bouton dans Angular ne constitue pas une protection.</p>
+
+<table><caption class="caption">Tableau 5.2 — Risques et recommandations de sécurisation</caption><thead><tr><th>Risque</th><th>État constaté</th><th>Recommandation prioritaire</th></tr></thead><tbody>
+  <tr><td>Secret de base/JWT dans la configuration</td><td>Valeurs codées dans le fichier de propriétés principal.</td><td>Externaliser, renouveler, contrôler l’accès et vérifier les dépôts/backups sans publier les valeurs.</td></tr>
+  <tr><td>Cookie de refresh en environnement HTTPS</td><td>Le code configure Secure à false pour la boucle locale.</td><td>Activer Secure, définir SameSite et vérifier le comportement CORS/CSRF avec l’architecture réelle.</td></tr>
+  <tr><td>Access token accessible au JavaScript</td><td>Stockage dans sessionStorage.</td><td>Évaluer une stratégie BFF/cookie HttpOnly; renforcer CSP et protection XSS si ce choix est conservé.</td></tr>
+  <tr><td>Habilitations hétérogènes</td><td>Autorisations explicites sur comptes, chat et factures; plusieurs modules protégés seulement par authentification.</td><td>Documenter la matrice rôle/ressource/action et ajouter des tests d’accès refusé.</td></tr>
+  <tr><td>Fichiers téléversés</td><td>Contrôle de taille et extension; stockage local tender ou bytea RH.</td><td>Contrôler le contenu, antivirus, quotas, sauvegardes, droits système et rétention.</td></tr>
+  <tr><td>Données RH d’exemple</td><td>Le client contient des valeurs par défaut qui peuvent être persistées si l’espace est initialement vide.</td><td>Remplacer les exemples ou désactiver l’auto-initialisation en production; procéder à une validation et une purge contrôlée des données de test.</td></tr>
+  <tr><td>Schéma de production</td><td>Hibernate ddl-auto update; pas de migration versionnée observée.</td><td>Introduire des migrations revues, testées et sauvegardées avant toute évolution de schéma.</td></tr>
+  <tr><td>Confidentialité Gemini</td><td>Données ERP autorisées incluses dans un prompt envoyé au fournisseur.</td><td>Formaliser les données permises, la base légale, la rétention, les conditions fournisseur et la minimisation.</td></tr>
+</tbody></table>
+
+<h2>5.2 Stratégie et périmètre de tests</h2>
+<p>La stratégie présente combine les tests unitaires et de services du backend, les tests Angular avec Jasmine/Karma et la compilation de production. Les cas existants couvrent notamment l’authentification et le filtre JWT, le service utilisateur, la validation de requête de chat, le filtrage du contexte assistant, le fournisseur Gemini simulé, l’intelligence tender, la persistance tender, la gestion des projets et les services RH.</p>
+<p>Les suites automatisées ne certifient pas les règles métier avec les utilisateurs finaux. Elles ne prouvent pas qu’un vrai compte Google, une API Gemini publique, une base PostgreSQL de production, une configuration CORS d’hébergement ou le système de fichiers d’un serveur cible soient correctement opérationnels. Les tests de performance, de charge, de sécurité offensive, de restauration et d’acceptation ne sont pas documentés dans la version examinée.</p>
+
+<h2>5.3 Résultats de validation exécutés pour ce rapport</h2>
+<table class="diagram">
+  <tr><th colspan="4">Figure 5.1 — Chaîne de validation exécutée</th></tr>
+  <tr><td><div class="box">Code backend<br>Maven Wrapper</div></td><td class="arrow">→</td><td><div class="box">55 tests<br>55 réussis, 0 échec/erreur</div></td><td></td></tr>
+  <tr><td><div class="box">Code Angular<br>Angular CLI</div></td><td class="arrow">→</td><td><div class="box">161 tests unitaires<br>161 réussis</div></td><td></td></tr>
+  <tr><td><div class="box">Build frontend production</div></td><td class="arrow">→</td><td><div class="box">Compilation réussie<br>Avertissement CommonJS html2canvas</div></td><td></td></tr>
+</table>
+<table><caption class="caption">Tableau 5.1 — Synthèse des tests exécutés</caption><thead><tr><th>Commande / suite</th><th>Résultat observé</th><th>Interprétation</th></tr></thead><tbody>
+  <tr><td><code>backend/erp/mvnw.cmd test</code></td><td>55 tests; 0 échec; 0 erreur; 0 test ignoré.</td><td>La suite backend présente dans le projet passe dans l’environnement de rédaction.</td></tr>
+  <tr><td><code>frontend/node_modules/.bin/ng.cmd test --watch=false --browsers=ChromeHeadless</code></td><td>161 tests réussis.</td><td>La suite Angular passe en mode headless.</td></tr>
+  <tr><td><code>frontend/npm run build</code></td><td>Build Angular de production terminé avec succès.</td><td>Avertissement de dépendance CommonJS pour html2canvas; pas d’erreur de compilation.</td></tr>
+  <tr><td>Appel réel Google Gemini</td><td>Non exécuté.</td><td>La configuration et les tests simulés ne prouvent pas la disponibilité de la clé ou des modèles en direct.</td></tr>
+  <tr><td>Déploiement PostgreSQL de production</td><td>Non exécuté.</td><td>Aucun environnement d’exploitation ou base de recette n’a été fourni.</td></tr>
+</tbody></table>
+<p>La validation du frontend génère un avertissement indiquant qu’<code>html2canvas</code>, utilisé par <code>html2pdf.js</code>, est un module CommonJS et peut réduire les optimisations de bundle. Cet avertissement n’a pas bloqué le build. Les tests sont des résultats techniques mesurés; aucun chiffre de précision IA, d’accélération opérationnelle, de réduction de coûts ou de satisfaction utilisateur n’est avancé.</p>
+
+<h2>5.4 Architecture d’exécution et déploiement</h2>
+<p>Dans la configuration présente, l’application est conçue pour un environnement local : frontend servi par l’outillage Angular, API sur le port 8080, PostgreSQL local et appels sortants HTTPS à Google. Les documents tender sont stockés sur le disque du backend. Le fichier frontend de configuration de production conserve une URL d’API localhost, ce qui est un blocage à corriger pour un accès depuis un autre poste. Aucun manifeste Docker, pipeline CI/CD ou définition d’infrastructure de production n’a été constaté dans les éléments inspectés.</p>
+<p>Une mise en exploitation devrait séparer les configurations de développement, test et production; externaliser secrets et URL; imposer HTTPS; fournir des sauvegardes PostgreSQL et du répertoire d’uploads; définir des rôles de base et une politique de moindre privilège; versionner les migrations; surveiller les erreurs et quotas Gemini; et tester la restauration ainsi que les transitions de factures et les autorisations avec des comptes dédiés. Elle devrait aussi définir les règles de conservation des données RH et des prompts.</p>
+
+<h2>5.5 Résultats, difficultés et limites</h2>
+<p>Le résultat principal de l’étude est une cartographie vérifiable de la plateforme : huit pages Angular, un backend Spring Boot unique, des entités PostgreSQL et des workflows de tender, facture, projet et RH. Les tests exécutés montrent que le code compile et que les scénarios automatisés inclus sont verts dans l’environnement analysé. Le calcul de tender sépare les totaux financiers de la rédaction Gemini; le contexte assistant applique des limites de rôle et de volume.</p>
+<p>Les limites de la présente évaluation sont : absence d’un cahier des charges ou d’entretiens utilisateurs; absence de preuve sur la livraison réelle des lots du Gantt; absence de base PostgreSQL de production et de données métier validées; absence de test live Gemini; absence d’essai de charge ou de déploiement; et complexité de vérification du workspace RH stocké sous forme JSONB. Les données par défaut de certains composants doivent être identifiées avant de tirer des conclusions sur les registres de l’entreprise.</p>
+<p>Une difficulté importante dans la rédaction a été de distinguer la richesse de l’interface de la profondeur d’intégration serveur. Une section affichée dans Angular ne prouve pas nécessairement qu’un service externe, un moteur de calcul ou une entité relationnelle dédiés existent. Cette distinction est appliquée en particulier aux emails simulés, aux références de documents de facturation, à la prévision de prix des matières premières et à l’optimisation de préfabrication.</p>
+
+<h2>5.6 Perspectives</h2>
+<table><caption class="caption">Tableau 5.3 — Limites et travaux futurs</caption><thead><tr><th>Horizon</th><th>Évolution recommandée</th><th>Justification</th></tr></thead><tbody>
+  <tr><td>Court terme</td><td>Externaliser les secrets, corriger la configuration frontend de production, sécuriser les cookies et supprimer les données par défaut non validées.</td><td>Conditions préalables à l’exposition du système sur un réseau réel.</td></tr>
+  <tr><td>Court terme</td><td>Valider les modèles Gemini avec le fournisseur, effectuer un appel de test contrôlé et documenter quotas, région, rétention et données transmissibles.</td><td>Établir le fonctionnement réel et la conformité de l’IA.</td></tr>
+  <tr><td>Court terme</td><td>Compléter la matrice d’autorisations et créer des tests négatifs par rôle sur chaque endpoint.</td><td>Les permissions ne sont pas homogènes à l’échelle de tous les modules.</td></tr>
+  <tr><td>Moyen terme</td><td>Introduire des migrations PostgreSQL versionnées et un schéma de sauvegarde/restauration.</td><td>Fiabiliser les changements de schéma au-delà de ddl-auto update.</td></tr>
+  <tr><td>Moyen terme</td><td>Évaluer une normalisation progressive du workspace RH et des dates métier.</td><td>Améliorer les rapports, l’intégrité, l’audit et l’évolution du schéma.</td></tr>
+  <tr><td>Moyen terme</td><td>Mettre en place des tests d’intégration sur une base PostgreSQL de recette et des tests d’acceptation métier.</td><td>Compléter les tests unitaires et de compilation actuels.</td></tr>
+  <tr><td>Conditionnel</td><td>Créer un module central fournisseurs/stock/achats seulement après validation du besoin.</td><td>Ces capacités ne sont pas présentes dans le périmètre actuel; il faut concevoir leur modèle avant de les annoncer.</td></tr>
+  <tr><td>Conditionnel</td><td>Construire un forecast matières premières uniquement avec données externes autorisées, historique versionné, unités et provenance.</td><td>Éviter une prévision numérique sans fondement vérifiable.</td></tr>
+  <tr><td>Conditionnel</td><td>Développer une optimisation technique de préfabrication avec paramètres de production, contraintes, modèle validé et audit d’ingénieur.</td><td>Une réponse LLM générale ne remplace pas une analyse d’ingénierie.</td></tr>
+</tbody></table>
+
+<h2>Conclusion du chapitre</h2>
+<p>Les suites backend et Angular et le build de production ont réussi. Cette validation confirme la qualité de compilation et les tests déjà écrits, mais n’équivaut pas à une autorisation de production. Les priorités suivantes sont le durcissement de la configuration, la validation des données, l’achèvement des tests d’intégration et l’alignement des autorisations avec une politique approuvée.</p>
+
+<h1>Conclusion générale</h1>
+<p>Ce travail a documenté ERP BASMAT à partir des sources qui décrivent effectivement son fonctionnement. Le système est une application Angular 19, adossée à une API Spring Boot/Java 21 et à PostgreSQL. Il réunit gestion des utilisateurs, tableau de bord, appels d’offres, projets de construction, facturation, ressources humaines et assistant Gemini. Sa conception associe des entités relationnelles, des collections de valeurs, un workspace RH JSONB et des fichiers stockés soit dans la base, soit sur le système de fichiers selon le domaine.</p>
+<p>L’étude a mis en évidence une séparation utile entre calcul financier backend et génération de texte dans les analyses d’appels d’offres. Le modèle Gemini partage un chemin d’appel côté serveur, avec sélection de modèles, repli et reprises bornées sur certaines erreurs. Le contexte de l’assistant est assemblé à partir de données sauvegardées et soumis à des règles de rôle. Les prompts consacrés au préfabriqué et aux matières premières restent toutefois des parcours conversationnels et ne constituent pas des optimiseurs ou des prévisions numériques alimentées par des marchés externes.</p>
+<p>La comparaison avec le rapport TerraSens a guidé l’ordre académique — contexte, étude de l’existant, besoins, architecture, réalisation, IA, tests et conclusion — sans transférer ses fonctionnalités agricoles ou ses choix d’architecture. Le profil de Digital Choice a servi uniquement à présenter les services qui y sont publiés. Le planning fourni a été conservé comme prévisionnel et n’a pas été transformé en preuve d’exécution.</p>
+<p>Les validations disponibles sont positives : 55 tests backend, 161 tests Angular et un build Angular de production ont abouti sans échec, avec un avertissement de dépendance CommonJS. La suite logique consiste à sécuriser les configurations, valider les données d’exemple, confirmer les modèles Gemini et réaliser des tests de recette sur une infrastructure PostgreSQL représentative. Des évolutions comme l’inventaire centralisé, l’intelligence de marché et l’optimisation de production devront être conçues et testées avant d’être présentées comme des fonctionnalités acquises.</p>
+<p>En conclusion, ERP BASMAT constitue un socle logiciel modulaire déjà étendu, dont l’apport doit être évalué à partir des parcours effectivement persistés et des règles réellement codées. Une mise en production responsable dépendra autant de la sécurité, de la qualité des données et de la gouvernance que de l’ajout de nouvelles fonctions d’intelligence artificielle.</p>
+
+<h1>Références et sources d’information</h1>
+<ol class="refs">
+  <li><b>[S1] Rapport PFE TerraSens.</b> Document PDF transmis dans la conversation (rapport de cycle ingénieur, 120 pages). Utilisé uniquement pour analyser la structure académique, l’organisation des chapitres, les tableaux, les figures et la progression méthodologique. Aucun contenu agricole n’est attribué à ERP BASMAT.</li>
+  <li><b>[S2] Digital Choice.</b> <i>الملف التعريفي</i> (« Profil de l’entreprise »), brochure institutionnelle en arabe, PDF fournie par l’utilisateur. Source de la présentation des services et produits cités au chapitre 1.</li>
+  <li><b>[S3] ERP BASMAT — backend.</b> Code source présent dans <code>backend/erp/src/main/java/com/basmat/erp</code> et configuration dans <code>backend/erp/src/main/resources</code>. Contrôleurs, services, entités, repositories, DTO, sécurité et paramètres analysés pour les affirmations techniques.</li>
+  <li><b>[S4] ERP BASMAT.</b> <i>Planning_Gantt_ERP_BASMAT_corrige.svg</i>, planification prévisionnelle du 20 mai au 20 novembre 2026, incluant le calendrier indicatif des lots.</li>
+  <li><b>[S5] ERP BASMAT — frontend.</b> Code Angular et configuration présents dans <code>frontend/src/app</code>, <code>frontend/src/environments</code>, <code>frontend/package.json</code> et <code>frontend/angular.json</code>.</li>
+  <li><b>[S6] Manifeste backend.</b> <code>backend/erp/pom.xml</code>, notamment versions Java/Spring et dépendances déclarées.</li>
+  <li><b>[S7] Tests du projet.</b> Tests backend sous <code>backend/erp/src/test/java</code> et tests frontend <code>*.spec.ts</code>; commandes d’exécution décrites au tableau 5.1.</li>
+</ol>
+<p class="small">Les références S3 à S7 désignent l’état du code présent dans l’espace de travail au moment de la rédaction. Aucun identifiant de commit n’est cité car le dossier racine examiné ne possède pas de dépôt Git détecté.</p>
+
+<h1>Annexe A — Principaux endpoints REST</h1>
+<table><thead><tr><th>Domaine</th><th>Préfixe / opérations principales</th><th>Remarque</th></tr></thead><tbody>
+  <tr><td>Authentification</td><td><code>/api/auth/login</code>, <code>/refresh</code>, <code>/logout</code></td><td>Endpoints d’authentification; refresh token par cookie HttpOnly.</td></tr>
+  <tr><td>Utilisateurs</td><td><code>/api/users</code>, <code>/stats</code>, <code>/{id}/status</code></td><td>ADMIN/GM.</td></tr>
+  <tr><td>Dashboard</td><td><code>/api/dashboard/summary</code></td><td>Synthèse des tables du domaine.</td></tr>
+  <tr><td>Tenders</td><td><code>/api/tenders</code>, <code>/{reference}/workflow-data</code>, <code>/documents</code>, <code>/ai/risk-feasibility</code>, <code>/ai/cost-estimate</code></td><td>Référence tender utilisée comme clé métier.</td></tr>
+  <tr><td>Chantiers</td><td><code>/api/construction-sites/projects</code>, <code>/from-tender/{reference}</code></td><td>Conversion d’un tender gagné vers un projet.</td></tr>
+  <tr><td>Factures</td><td><code>/api/invoices</code>, <code>/{id}/status</code>, <code>/{id}/activity</code></td><td>Règles de rôle et de statut dans le backend.</td></tr>
+  <tr><td>Ressources humaines</td><td><code>/api/human-resources</code>, <code>/documents</code></td><td>Workspace identifié par l’email authentifié.</td></tr>
+  <tr><td>Assistant IA</td><td><code>/api/ai-assistant/chat</code></td><td>Rôles explicites au niveau du endpoint.</td></tr>
+  <tr><td>Préférences</td><td><code>/api/preferences</code>, <code>/{key}</code></td><td>Clé/valeur par utilisateur.</td></tr>
+  <tr><td>Rapports IA</td><td><code>/api/ai-reports</code></td><td>Historique des rapports tender.</td></tr>
+</tbody></table>
+
+<h1>Annexe B — Fichiers de référence technique</h1>
+<table><thead><tr><th>Composant analysé</th><th>Fichiers représentatifs</th></tr></thead><tbody>
+  <tr><td>Navigation</td><td><code>frontend/src/app/app.routes.ts</code>; composants des pages métier.</td></tr>
+  <tr><td>Sécurité</td><td><code>SecurityConfig.java</code>, <code>JwtAuthenticationFilter.java</code>, <code>JwtService.java</code>, <code>AuthController.java</code>, <code>UserRole.java</code>.</td></tr>
+  <tr><td>Appels d’offres</td><td><code>TenderController.java</code>, <code>TenderService.java</code>, <code>TenderIntelligenceService.java</code>, entités Tender et DTO associés.</td></tr>
+  <tr><td>Facturation</td><td><code>InvoicesController.java</code>, <code>InvoicesService.java</code>, <code>InvoiceRecord.java</code>, <code>invoices.component.ts</code>.</td></tr>
+  <tr><td>Ressources humaines</td><td><code>HumanResourcesController.java</code>, <code>HumanResourcesService.java</code>, <code>HumanResourcesData.java</code>, <code>HumanResourcesDocument.java</code>, <code>human-resources.component.ts</code>.</td></tr>
+  <tr><td>Assistant</td><td><code>AiAssistantController.java</code>, <code>AiAssistantService.java</code>, <code>AssistantContextService.java</code>, <code>ai-assistant.component.ts</code>.</td></tr>
+  <tr><td>Configuration et validation</td><td><code>application.properties</code>, <code>application-development.properties</code>, <code>pom.xml</code>, <code>package.json</code>, tests backend et Angular.</td></tr>
+</tbody></table>
+
+<h1>Annexe C — Vérifications à effectuer avant dépôt académique</h1>
+<ul>
+  <li>Remplacer tous les champs de couverture entre crochets par les identités, établissement, année et intitulés officiels.</li>
+  <li>Faire valider par l’encadrement le périmètre fonctionnel et les responsabilités de Digital Choice.</li>
+  <li>Confirmer auprès du responsable métier que les données initiales RH et factures sont des exemples et non des enregistrements opérationnels à citer.</li>
+  <li>Vérifier sur un environnement autorisé la disponibilité réelle des modèles Gemini configurés; ne pas insérer de clé API dans le rapport.</li>
+  <li>Confirmer l’état de déploiement, la base de recette, les sauvegardes, les URL de production et le statut réel du Gantt.</li>
+  <li>Appliquer les consignes de mise en forme de l’établissement et compléter les remerciements personnels.</li>
+</ul>
+
+</body>
+</html>

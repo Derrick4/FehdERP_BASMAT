@@ -1,0 +1,543 @@
+% =========================================================
+% CHAPITRE 3 -- ANALYSE ET CONCEPTION
+% Source : Rapport_PFE_BASMAT_v2.tex
+% Diagrammes : dossier diagrams/*.puml -> exporter en PNG
+% =========================================================
+
+\chapteropening{Analyse et Conception}
+
+\section*{Introduction}
+
+Ce chapitre présente la conception détaillée de l'ERP
+BASMAT. Il décrit d'abord les acteurs et leurs interactions
+avec le système à travers les diagrammes de cas
+d'utilisation UML, puis expose l'architecture logicielle
+retenue ainsi que la modélisation conceptuelle et logique
+de la base de données. Les modèles présentés ont été
+établis à partir de la lecture du code réellement
+implémenté : entités JPA, contrôleurs REST, services
+métier et configuration de sécurité. Ils décrivent donc
+l'application telle qu'elle existe, et non une cible
+théorique.
+
+% =========================================================
+\section{Analyse des cas d'utilisation}
+
+\subsection{Acteurs du système}
+
+Les acteurs du système correspondent aux rôles de
+l'énumération \texttt{UserRole}. L'énumération normalise
+également les libellés saisis dans l'interface, afin
+qu'une valeur comme \textit{General Manager} soit
+convertie en \texttt{GM}. Le tableau~\ref{tab:acteurs_ch3}
+précise, pour chaque acteur, les opérations réellement
+exposées par l'API.
+
+\begin{table}[H]
+    \centering
+    \caption{Acteurs et opérations exposées par l'API}
+    \label{tab:acteurs_ch3}
+    \small
+    \begin{tabularx}{\textwidth}{|L{2.4cm}|Y|L{2.6cm}|}
+        \hline
+        \textbf{Acteur} & \textbf{Opérations vérifiées dans le code} & \textbf{Contrôle} \\
+        \hline
+        Utilisateur authentifié
+        & Accès au tableau de bord, consultation des
+        appels d'offres, des chantiers et des factures,
+        gestion de ses préférences.
+        & Authentification JWT \\
+        \hline
+        ADMIN
+        & Gestion des comptes et des rôles, suppression
+        de facture, accès à l'assistant IA et à
+        l'historique des rapports.
+        & \texttt{@PreAuthorize} \\
+        \hline
+        GM
+        & Même périmètre que l'administrateur sur les
+        comptes ; accès à l'assistant IA.
+        & \texttt{@PreAuthorize} \\
+        \hline
+        FINANCE / FINANCE\_TEAM / ACCOUNTANT
+        & Transitions de facture selon le statut ;
+        accès à l'assistant IA.
+        & Service + \texttt{@PreAuthorize} \\
+        \hline
+        PM
+        & Appels d'offres, chantiers, transitions de
+        facture autorisées ; accès à l'assistant IA.
+        & Authentification + service \\
+        \hline
+        ENGINEER
+        & Consultation et mise à jour de chantier,
+        brouillon de facture ; \textbf{exclu} de
+        l'assistant IA.
+        & Authentification + service \\
+        \hline
+        PROCUREMENT
+        & Appels d'offres, factures de sous-traitants,
+        assistant IA.
+        & Authentification + service \\
+        \hline
+        Google Gemini
+        & Service externe : génère un texte à partir
+        du prompt construit par le backend.
+        & Clé côté serveur \\
+        \hline
+    \end{tabularx}
+\end{table}
+
+Le contrôle par \texttt{@PreAuthorize} n'est déclaré
+que sur les contrôleurs des utilisateurs, des factures
+et de l'assistant conversationnel, soit huit points
+d'entrée sur les quarante et un que compte l'API. Les
+autres modules sont protégés par l'authentification
+générale, et certaines contraintes complémentaires sont
+appliquées dans la couche service, comme les
+transitions de facture. Ce constat est repris comme
+limite au chapitre~4.
+
+\subsection{Diagramme général de cas d'utilisation}
+
+La figure~\ref{fig:uc_global} présente les cas
+d'utilisation du système et leur rattachement aux
+acteurs. Les trois cas d'utilisation liés à
+l'intelligence artificielle incluent explicitement le
+recours au service Gemini, qui n'est ni un acteur humain
+ni un rôle applicatif.
+
+\begin{figure}[H]
+    \centering
+    \IfFileExists{diagrams/01_cas_utilisation_global.png}{
+        \includegraphics[width=\textwidth]{diagrams/01_cas_utilisation_global.png}
+    }{
+        \fbox{\parbox{0.9\textwidth}{\centering\itshape
+        Figure à générer : \texttt{diagrams/01\_cas\_utilisation\_global.png}}}
+    }
+    \caption{Diagramme général de cas d'utilisation de l'ERP BASMAT}
+    \label{fig:uc_global}
+\end{figure}
+
+Deux relations structurent ce diagramme. Les cas
+« Faire évoluer le workflow », « Gérer les lignes BOQ »,
+« Gérer les documents », « Analyser risques et
+faisabilité » et « Estimer le coût » étendent le cas
+« Gérer les appels d'offres » : ils ne s'appliquent
+qu'à un dossier existant. Les trois cas d'intelligence
+artificielle incluent en revanche l'appel Gemini, qui
+constitue une dépendance obligatoire de leur exécution.
+
+\subsection{Cas d'utilisation détaillés}
+
+Le cas le plus important du système, et le plus
+contraint, est l'authentification. La
+figure~\ref{fig:seq_auth} en présente la séquence,
+établie à partir de \texttt{AuthController},
+\texttt{JwtService}, \texttt{RefreshTokenService} et
+de l'intercepteur Angular.
+
+\begin{figure}[H]
+    \centering
+    \IfFileExists{diagrams/04_sequence_authentification.png}{
+        \includegraphics[width=\textwidth]{diagrams/04_sequence_authentification.png}
+    }{
+        \fbox{\parbox{0.9\textwidth}{\centering\itshape
+        Figure à générer : \texttt{diagrams/04\_sequence\_authentification.png}}}
+    }
+    \caption{Séquence d'authentification, de rafraîchissement et de déconnexion}
+    \label{fig:seq_auth}
+\end{figure}
+
+La séquence met en évidence une décision de conception :
+le jeton d'accès est conservé dans le stockage de
+session du navigateur, tandis que le jeton de
+rafraîchissement reste inaccessible au JavaScript de la
+page. En cas d'expiration, l'intercepteur tente un
+rafraîchissement puis rejoue la requête initiale une
+seule fois, ce qui évite de propager l'erreur à
+l'utilisateur sans masquer une défaillance réelle.
+
+Le second cas d'utilisation structurant est l'analyse
+assistée par intelligence artificielle. La
+figure~\ref{fig:seq_ia} en détaille le déroulement.
+
+\begin{figure}[H]
+    \centering
+    \IfFileExists{diagrams/05_sequence_ia.png}{
+        \includegraphics[width=\textwidth]{diagrams/05_sequence_ia.png}
+    }{
+        \fbox{\parbox{0.9\textwidth}{\centering\itshape
+        Figure à générer : \texttt{diagrams/05\_sequence\_ia.png}}}
+    }
+    \caption{Séquence de traitement d'une requête adressée à l'assistant IA}
+    \label{fig:seq_ia}
+\end{figure}
+
+Trois garanties ressortent de cette séquence. Le
+contexte est construit côté serveur à partir du rôle
+authentifié, et non à partir d'une identité fournie par
+le client. Les données transmises au modèle sont bornées
+à cinquante enregistrements détaillés par module, les
+agrégats étant calculés sur l'ensemble des lignes. Enfin,
+l'absence de clé d'API produit une erreur explicite
+plutôt qu'une réponse vide présentée comme un résultat.
+
+% =========================================================
+\section{Conception de l'architecture}
+
+\subsection{Architecture logique}
+
+L'ERP BASMAT est un \textbf{monolithe modulaire} : une
+seule application backend, organisée en couches et
+découpée en domaines fonctionnels. Le code ne comporte
+ni microservices, ni file de messages, ni stockage
+d'objet externe. Le tableau~\ref{tab:couches} décrit les
+couches et leur responsabilité.
+
+\begin{table}[H]
+    \centering
+    \caption{Couches de l'architecture backend}
+    \label{tab:couches}
+    \begin{tabularx}{\textwidth}{|L{2.9cm}|L{4.6cm}|Y|}
+        \hline
+        \textbf{Couche} & \textbf{Responsabilité} & \textbf{Exemples} \\
+        \hline
+        Présentation
+        & Interface utilisateur, navigation, gardes de
+        route et intercepteur HTTP.
+        & \texttt{frontend/src/app/pages},
+        \texttt{auth.guard.ts},
+        \texttt{auth.interceptor.ts} \\
+        \hline
+        Contrôleurs REST
+        & Exposition des points d'entrée, validation
+        du format, déclaration des autorisations.
+        & 10 contrôleurs, 41 points d'entrée \\
+        \hline
+        Services métier
+        & Règles de gestion, calculs, construction du
+        contexte IA, transitions d'état.
+        & \texttt{TenderService},
+        \texttt{InvoicesService},
+        \texttt{AssistantContextService} \\
+        \hline
+        Persistance
+        & Accès aux données et mapping objet-relationnel.
+        & 12 entités JPA, dépôts Spring Data \\
+        \hline
+        Base de données
+        & Stockage relationnel, JSONB et binaire.
+        & PostgreSQL, base \texttt{erp\_basmat} \\
+        \hline
+    \end{tabularx}
+\end{table}
+
+Le découpage par domaine est visible dans
+l'arborescence : \texttt{Entity}, \texttt{Repository},
+\texttt{Service} et \texttt{Controller} regroupent les
+classes de tous les modules. Le tableau~\ref{tab:api_carto}
+recense les points d'entrée par module.
+
+\begin{table}[H]
+    \centering
+    \caption{Cartographie des modules et de leur API}
+    \label{tab:api_carto}
+    \small
+    \begin{tabularx}{\textwidth}{|L{3.3cm}|L{1.5cm}|Y|}
+        \hline
+        \textbf{Module} & \textbf{Points d'entrée} & \textbf{Ressources exposées} \\
+        \hline
+        Authentification & 3 & connexion, rafraîchissement, déconnexion \\
+        \hline
+        Utilisateurs & 7 & comptes, statistiques, changement de statut \\
+        \hline
+        Tableau de bord & 1 & synthèse des indicateurs \\
+        \hline
+        Appels d'offres & 12 & dossiers, workflow, lignes BOQ,
+        documents, analyses IA \\
+        \hline
+        Rapports IA & 2 & historique et détail des rapports persistés \\
+        \hline
+        Chantiers et projets & 4 & liste, enregistrement, conversion, suppression \\
+        \hline
+        Factures & 7 & création, modification, statut, activité \\
+        \hline
+        Ressources humaines & 5 & espace RH, documents binaires \\
+        \hline
+        Assistant IA & 1 & dialogue conversationnel \\
+        \hline
+        Préférences & 2 & lecture et enregistrement par clé \\
+        \hline
+    \end{tabularx}
+\end{table}
+
+\subsection{Communication entre les composants}
+
+Trois flux de communication coexistent. Le flux
+nominal est synchrone et suit la chaîne
+\emph{Angular} \ensuremath{\rightarrow} \emph{contrôleur}
+\ensuremath{\rightarrow} \emph{service}
+\ensuremath{\rightarrow} \emph{dépôt}
+\ensuremath{\rightarrow} \emph{PostgreSQL}. Le flux
+d'authentification suit la même chaîne, avec en plus
+le filtre de sécurité interposé avant le contrôleur.
+Le flux d'intelligence artificielle suit cette chaîne
+puis sort du système par un appel HTTPS sortant vers
+Gemini.
+
+La configuration observée décrit un environnement de
+développement : client sur \texttt{localhost:4200},
+API sur le port \texttt{8080}, base PostgreSQL locale
+nommée \texttt{erp\_basmat}. Les pièces jointes des
+appels d'offres sont stockées dans le répertoire
+\texttt{uploads/tenders} du serveur, dans la limite de
+25 Mo par fichier. Les documents RH sont, à l'inverse,
+stockés en base dans une colonne binaire.
+
+% =========================================================
+\section{Conception de la base de données}
+
+\subsection{Modèle conceptuel des données}
+
+Le modèle comporte douze entités JPA, réparties en quatre
+domaines. La figure~\ref{fig:classes} en présente la vue
+d'ensemble, en distinguant les relations JPA réelles des
+références métier simples.
+
+\begin{figure}[H]
+    \centering
+    \IfFileExists{diagrams/03_classes_metier.png}{
+        \includegraphics[width=\textwidth]{diagrams/03_classes_metier.png}
+    }{
+        \fbox{\parbox{0.9\textwidth}{\centering\itshape
+        Figure à générer : \texttt{diagrams/03\_classes\_metier.png}}}
+    }
+    \caption{Diagramme de classes des domaines chantiers, facturation et RH}
+    \label{fig:classes}
+\end{figure}
+
+Cette distinction est essentielle à la lecture du
+modèle. Une référence métier est une chaîne de
+caractères qui rapproche deux enregistrements sans
+garantir leur existence mutuelle : \texttt{projectCode}
+dans une facture, \texttt{targetReference} dans un
+rapport IA ou \texttt{user\_email} dans l'espace RH.
+Une relation JPA, à l'inverse, est contrainte par la
+base et maintient l'intégrité référentielle. Les deux
+ne doivent pas être représentées de la même manière
+dans un diagramme de classes.
+
+Le domaine des appels d'offres illustre le cas d'un
+agrégat complexe. La figure~\ref{fig:classes_tender}
+en présente la structure.
+
+\begin{figure}[H]
+    \centering
+    \IfFileExists{diagrams/02_classes_tender.png}{
+        \includegraphics[width=\textwidth]{diagrams/02_classes_tender.png}
+    }{
+        \fbox{\parbox{0.9\textwidth}{\centering\itshape
+        Figure à générer : \texttt{diagrams/02\_classes\_tender.png}}}
+    }
+    \caption{Diagramme de classes du domaine des appels d'offres}
+    \label{fig:classes_tender}
+\end{figure}
+
+\texttt{TenderWorkflowData} est relié à
+\texttt{TenderRecord} par un identifiant partagé, la
+clé primaire étant aussi clé étrangère. Les collections
+d'étapes, de critères, de lignes BOQ et de sections
+d'offre technique sont supprimées en cascade avec leur
+parent, ce qui garantit qu'un workflow ne survit pas à
+son appel d'offres. Cette conception explique la
+stratégie d'enregistrement : la mise à jour du workflow
+remplace les listes existantes plutôt que de les
+modifier élément par élément.
+
+\subsection{Modèle logique et relations}
+
+Le tableau~\ref{tab:entites} recense les entités et
+leurs clés.
+
+\begin{table}[H]
+    \centering
+    \caption{Entités JPA, tables et clés primaires}
+    \label{tab:entites}
+    \small
+    \begin{tabularx}{\textwidth}{|L{4.3cm}|L{3.5cm}|Y|}
+        \hline
+        \textbf{Entité} & \textbf{Table} & \textbf{Clé primaire} \\
+        \hline
+        \texttt{User} & \texttt{users} & \texttt{id} (généré) \\
+        \hline
+        \texttt{RefreshToken} & \texttt{refresh\_tokens} & \texttt{id}, FK \texttt{user\_id} \\
+        \hline
+        \texttt{AppPreference} & \texttt{app\_preferences} & \texttt{id},
+        unique (\texttt{user\_email}, \texttt{preference\_key}) \\
+        \hline
+        \texttt{TenderRecord} & \texttt{tenders} & \texttt{id},
+        unique \texttt{reference} \\
+        \hline
+        \texttt{TenderWorkflowData} & \texttt{tender\_workflow\_data}
+        & \texttt{tender\_id} (partagé avec \texttt{tenders}) \\
+        \hline
+        \texttt{TenderWorkflowStage} & \texttt{tender\_workflow\_stages}
+        & \texttt{id}, FK vers le workflow \\
+        \hline
+        \texttt{TenderDecisionCriterion} & \texttt{tender\_decision\_criteria}
+        & \texttt{id}, FK vers le workflow \\
+        \hline
+        \texttt{TenderBoqItem} & \texttt{tender\_boq\_items}
+        & \texttt{rowId} \\
+        \hline
+        \texttt{TenderDocument} & \texttt{tender\_documents}
+        & \texttt{id} (chaîne), unique \texttt{storage\_key} \\
+        \hline
+        \texttt{ConstructionSite} & \texttt{construction\_sites}
+        & \texttt{project\_code}, unique \texttt{origin\_tender\_reference} \\
+        \hline
+        \texttt{InvoiceRecord} & \texttt{invoices} & \texttt{invoice\_id} (chaîne) \\
+        \hline
+        \texttt{HumanResourcesData} & \texttt{human\_resources\_data}
+        & \texttt{id}, unique \texttt{user\_email} \\
+        \hline
+        \texttt{HumanResourcesDocument} & \texttt{human\_resources\_documents}
+        & \texttt{storage\_key} (chaîne) \\
+        \hline
+        \texttt{AiReport} & \texttt{ai\_reports} & \texttt{id} (chaîne) \\
+        \hline
+    \end{tabularx}
+\end{table}
+
+Deux choix de modélisation méritent d'être signalés. Le
+premier concerne la cardinalité entre un appel d'offres
+gagné et son projet : la colonne
+\texttt{origin\_tender\_reference} est unique, ce qui
+limite à un seul projet par appel d'offres converti, alors
+que le champ Java est déclaré en plusieurs-vers-un. La
+contrainte de base est ici plus restrictive que
+l'annotation. Le second concerne l'espace RH : les
+données métier sont conservées dans une colonne
+\texttt{jsonb} validée par le service, et non dans un
+ensemble d'entités normalisées. Ce choix permet
+d'enregistrer un espace complet en une requête, mais
+reporte l'essentiel des contrôles d'intégrité dans la
+couche applicative.
+
+Les collections de valeurs, comme les jalons, risques,
+ordres de changement ou activités de planning d'un
+chantier, sont modélisées par des tables de collection
+rattachées au code projet. Elles ne disposent pas de
+points d'entrée REST dédiés : elles sont lues et
+enregistrées avec l'agrégat auquel elles appartiennent.
+
+% =========================================================
+\section{Diagrammes UML complémentaires}
+
+Deux diagrammes d'état complètent la conception, car le
+système comporte deux machines à états distinctes qu'il
+ne faut pas confondre.
+
+La première régit la facture. La
+figure~\ref{fig:etat_facture} présente ses sept états
+et les rôles autorisés sur chaque transition.
+
+\begin{figure}[H]
+    \centering
+    \IfFileExists{diagrams/06_etat_facture.png}{
+        \includegraphics[width=\textwidth]{diagrams/06_etat_facture.png}
+    }{
+        \fbox{\parbox{0.9\textwidth}{\centering\itshape
+        Figure à générer : \texttt{diagrams/06\_etat\_facture.png}}}
+    }
+    \caption{Diagramme d'états d'une facture et contrôles de rôle}
+    \label{fig:etat_facture}
+\end{figure}
+
+Le service rejette toute transition absente du
+diagramme, y compris une transition vers le même état.
+Le statut ne peut pas être modifié par l'opération de
+mise à jour générale : il exige l'opération dédiée de
+changement de statut. Cette séparation empêche qu'une
+simple édition de montant ne fasse progresser une
+facture dans son cycle de validation.
+
+La seconde machine à états régit le traitement d'un
+appel d'offres. La figure~\ref{fig:etat_tender}
+présente ses vingt et une étapes.
+
+\begin{figure}[H]
+    \centering
+    \IfFileExists{diagrams/07_etat_tender.png}{
+        \includegraphics[width=\textwidth]{diagrams/07_etat_tender.png}
+    }{
+        \fbox{\parbox{0.9\textwidth}{\centering\itshape
+        Figure à générer : \texttt{diagrams/07\_etat\_tender.png}}}
+    }
+    \caption{Workflow d'appel d'offres en 21 étapes}
+    \label{fig:etat_tender}
+\end{figure}
+
+L'étape « Await Result » constitue un point de
+divergence exclusif : la sélection de l'attribution
+verrouille définitivement l'étape de perte, et
+inversement. Le backend conserve le résultat uniquement
+s'il vaut exactement l'une des deux valeurs attendues,
+mais il ne vérifie pas lui-même toutes les gardes de
+l'interface, notamment le respect de la condition de
+passage des étapes intermédiaires. Ce point est
+important : le champ \texttt{status} de l'appel
+d'offres est une chaîne indépendante du workflow, et
+les deux ne doivent pas être fusionnés dans un même
+diagramme.
+
+La figure~\ref{fig:deploiement} présente enfin
+l'architecture de déploiement observée.
+
+\begin{figure}[H]
+    \centering
+    \IfFileExists{diagrams/08_deploiement.png}{
+        \includegraphics[width=\textwidth]{diagrams/08_deploiement.png}
+    }{
+        \fbox{\parbox{0.9\textwidth}{\centering\itshape
+        Figure à générer : \texttt{diagrams/08\_deploiement.png}}}
+    }
+    \caption{Diagramme de déploiement de l'environnement observé}
+    \label{fig:deploiement}
+\end{figure}
+
+Ce diagramme décrit l'environnement de développement. Il
+ne comporte ni répartiteur de charge, ni conteneur, ni
+proxy inverse, ni système de sauvegarde : ces éléments
+ne sont pas établis par le code inspecté et ne doivent
+donc pas être représentés comme existants.
+
+\section*{Conclusion}
+
+Ce chapitre a présenté la conception de l'ERP BASMAT
+à partir du code réellement implémenté. Les acteurs
+correspondent aux rôles de l'application, les cas
+d'utilisation aux points d'entrée effectivement exposés,
+et le modèle de données aux entités JPA persistées. Les
+deux diagrammes d'états distinguent la machine à états
+de la facture et celle du workflow d'appel d'offres, que
+le modèle de données sépare également.
+
+La conception fait apparaître trois partis pris
+structurants : un monolithe modulaire organisé en
+couches, une authentification fondée sur un jeton
+d'accès court et un jeton de rafraîchissement protégé
+par cookie, et un usage de l'intelligence artificielle
+strictement encadré côté serveur, tant pour la
+construction du contexte que pour la séparation entre
+calculs déterministes et texte généré.
+
+Le chapitre suivant décrit la réalisation de cette
+conception : environnement de travail, technologies
+effectivement mobilisées, modules métier, intégration
+du service Gemini et résultats des tests exécutés.
+
+% =========================================================
+% FIN CHAPITRE 3
+% =========================================================

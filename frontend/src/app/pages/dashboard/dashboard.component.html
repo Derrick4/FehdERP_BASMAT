@@ -1,0 +1,199 @@
+<div class="dashboard">
+  <p *ngIf="dashboardLoading" class="dashboard-notice" role="status">Loading dashboard data...</p>
+  <p *ngIf="dashboardError" class="dashboard-error" role="alert">{{ dashboardError }}</p>
+  <div class="dashboard-live-status" role="status">
+    <span class="live-indicator" [class.stale]="!!dashboardError" aria-hidden="true"></span>
+    <strong>{{ dashboardError ? 'Showing last successful update' : 'Live dashboard' }}</strong>
+    <span>{{ lastUpdatedTime ? 'Updated ' + lastUpdatedTime : 'Waiting for first successful update' }}</span>
+    <span>Refreshes every 30 seconds</span>
+  </div>
+
+  <section class="summary-grid" aria-label="Executive business summary">
+    <article class="summary-card" tabindex="0" aria-describedby="tenders-summary-details">
+      <header>
+        <h2>Total Tenders</h2>
+        <span class="summary-icon blue-icon material-symbols-outlined" aria-hidden="true">description</span>
+      </header>
+      <strong class="summary-value">{{ totalTenders | number }}</strong>
+      <div class="summary-divider"></div>
+      <div class="tender-breakdown">
+        <span class="won-text"><i></i>Won: {{ wonTenders | number }}</span>
+        <span class="lost-text"><i></i>Lost: {{ lostTenders | number }}</span>
+        <span class="other-text">Other: {{ (draftTenders + underReviewTenders + otherTenders) | number }}</span>
+      </div>
+      <div class="summary-tooltip" id="tenders-summary-details" role="tooltip">
+        Won {{ wonTenders | number }}, under review {{ underReviewTenders | number }},
+        draft {{ draftTenders | number }}, lost {{ lostTenders | number }},
+        other {{ otherTenders | number }}.
+      </div>
+    </article>
+
+    <article class="summary-card" tabindex="0" aria-describedby="projects-summary-details">
+      <header>
+        <h2>Active Projects Value</h2>
+        <span class="summary-icon green-icon material-symbols-outlined" aria-hidden="true">trending_up</span>
+      </header>
+      <strong class="summary-value">{{ formatSarCompact(activeProjectValue) }}</strong>
+      <div class="summary-divider"></div>
+      <div class="summary-footer">
+        <span>{{ activeProjects | number }} active or at-risk projects</span>
+      </div>
+      <div class="summary-tooltip" id="projects-summary-details" role="tooltip">
+        Combined saved budgets for {{ activeProjects | number }} active or at-risk projects:
+        {{ formatSarCompact(activeProjectValue) }}.
+      </div>
+    </article>
+
+    <article class="summary-card" tabindex="0" aria-describedby="employees-summary-details">
+      <header>
+        <h2>Total Employees</h2>
+        <span class="summary-icon purple-icon material-symbols-outlined" aria-hidden="true">groups</span>
+      </header>
+      <strong class="summary-value">{{ totalEmployees | number }}</strong>
+      <div class="summary-divider"></div>
+      <div class="employee-summary">
+        <span class="growth-pill">{{ activeEmployees | number }} active</span>
+        <span>{{ totalEmployees | number }} total</span>
+      </div>
+      <div class="summary-tooltip" id="employees-summary-details" role="tooltip">
+        {{ activeEmployees | number }} active employees out of {{ totalEmployees | number }} total employees.
+      </div>
+    </article>
+
+    <article class="summary-card" tabindex="0" aria-describedby="revenue-summary-details">
+      <header>
+        <h2>Monthly Revenue</h2>
+        <span class="summary-icon amber-icon material-symbols-outlined" aria-hidden="true">attach_money</span>
+      </header>
+      <strong class="summary-value">{{ formatSarCompact(monthlyRevenue) }}</strong>
+      <div class="summary-divider"></div>
+      <div class="summary-footer target-achieved">
+        <span>{{ revenueMonth || 'Current month' }}</span>
+        <span class="muted">Client invoices</span>
+      </div>
+      <div class="summary-tooltip" id="revenue-summary-details" role="tooltip">
+        {{ revenueMonth }}: {{ formatSarCompact(monthlyRevenue) }} in client invoice gross.
+        Draft and rejected invoices are excluded.
+      </div>
+    </article>
+  </section>
+
+  <section class="analytics-grid" aria-label="Business analytics">
+    <article class="dashboard-panel revenue-panel">
+      <header class="panel-heading">
+        <div>
+          <h2>Revenue by Month ({{ revenueYear }})</h2>
+          <p>Client invoice gross, excluding drafts and rejections (SAR millions)</p>
+        </div>
+        <span class="target-badge">{{ revenueYear }} Revenue</span>
+      </header>
+
+      <div class="revenue-chart" role="group" [attr.aria-label]="'Monthly client invoice totals for ' + revenueYear + ', in millions of SAR'">
+        <div class="bar-chart">
+          <div
+            class="revenue-row"
+            *ngFor="let month of revenueByMonth"
+            tabindex="0"
+            [attr.aria-label]="month.label + ' ' + revenueYear + ': ' + formatSarCompact(month.amount * 1000000)">
+            <span class="month-label">{{ month.label }}</span>
+            <div class="bar-track">
+              <span class="revenue-bar" [style.width.%]="month.amount / revenueChartMaximum * 100"></span>
+            </div>
+            <span class="revenue-tooltip" aria-hidden="true">
+              {{ month.label }} {{ revenueYear }}: {{ formatSarCompact(month.amount * 1000000) }}
+            </span>
+          </div>
+        </div>
+        <div class="chart-axis" aria-hidden="true">
+          <span *ngFor="let label of revenueAxisLabels">{{ label | number:'1.0-0' }}M</span>
+        </div>
+      </div>
+    </article>
+
+    <article class="dashboard-panel status-panel">
+      <header class="panel-heading">
+        <div>
+          <h2>Tender Status Distribution</h2>
+          <p>Current status of recorded tenders</p>
+        </div>
+      </header>
+
+      <div class="status-chart" role="img" [attr.aria-label]="tenderStatusDetails" [attr.title]="tenderStatusDetails">
+        <div class="donut-chart" [style.background]="tenderDonutGradient">
+          <div class="donut-hole">
+            <span>Total</span>
+            <strong>{{ totalTenders | number }}</strong>
+            <small>Tenders</small>
+          </div>
+        </div>
+      </div>
+
+      <ul class="status-legend" aria-label="Tender status counts">
+        <li tabindex="0" [attr.title]="'Won: ' + wonTenders"><span class="legend-label"><i class="legend-dot won-dot"></i>Won</span><strong>{{ wonTenders | number }}</strong></li>
+        <li tabindex="0" [attr.title]="'Under review: ' + underReviewTenders"><span class="legend-label"><i class="legend-dot review-dot"></i>Under Review</span><strong>{{ underReviewTenders | number }}</strong></li>
+        <li tabindex="0" [attr.title]="'Draft: ' + draftTenders"><span class="legend-label"><i class="legend-dot draft-dot"></i>Draft</span><strong>{{ draftTenders | number }}</strong></li>
+        <li tabindex="0" [attr.title]="'Lost: ' + lostTenders"><span class="legend-label"><i class="legend-dot lost-dot"></i>Lost</span><strong>{{ lostTenders | number }}</strong></li>
+        <li tabindex="0" [attr.title]="'Other: ' + otherTenders"><span class="legend-label"><i class="legend-dot other-dot"></i>Other</span><strong>{{ otherTenders | number }}</strong></li>
+      </ul>
+    </article>
+  </section>
+
+  <section class="operations-grid" aria-label="Operations overview">
+    <article class="dashboard-panel map-panel">
+      <header class="panel-heading">
+        <div>
+          <h2>Project Locations</h2>
+          <p>Saved project locations grouped by place; marker positions are schematic.</p>
+        </div>
+      </header>
+
+      <div class="site-map" role="group" aria-label="Project location groups">
+        <svg class="map-outline" viewBox="0 0 800 320" aria-hidden="true">
+          <path d="M288 54 494 48 552 102 530 151 566 184 529 248 445 287 391 250 348 221 327 178 273 151Z"></path>
+        </svg>
+        <button
+          *ngFor="let hub of projectHubs"
+          type="button"
+          class="map-hub"
+          [class.selected]="selectedProjectHub?.location === hub.location"
+          [attr.aria-pressed]="selectedProjectHub?.location === hub.location"
+          [style.left.%]="hub.left"
+          [style.top.%]="hub.top"
+          [attr.aria-label]="hub.location + ': ' + hub.projectCount + ' projects'"
+          [attr.title]="hub.location + ': ' + hub.projectCount + ' projects'"
+          (click)="selectProjectHub(hub)"
+          (mouseenter)="hoverProjectHub(hub)"
+          (mouseleave)="clearHoveredProjectHub(hub)"
+          (focus)="hoverProjectHub(hub)"
+          (blur)="clearHoveredProjectHub(hub)">
+          <span>{{ hub.projectCount }}</span>
+        </button>
+        <div *ngIf="activeProjectHub as hub" class="hub-details" role="status">
+          <strong>{{ hub.location }}</strong>
+          <span>{{ hub.projectCount }} {{ hub.projectCount === 1 ? 'project' : 'projects' }}</span>
+        </div>
+        <p *ngIf="!projectHubs.length" class="map-empty">No project locations are available.</p>
+      </div>
+    </article>
+
+    <article class="dashboard-panel activity-panel">
+      <header class="panel-heading activity-heading">
+        <div><h2>Recent Operations Logs</h2></div>
+        <span class="material-symbols-outlined activity-pulse" aria-hidden="true">monitoring</span>
+      </header>
+
+      <ul class="activity-list">
+        <li *ngFor="let item of operationsLog" [attr.title]="item.reference + ': ' + item.message">
+          <span class="activity-icon" [ngClass]="item.tone">
+            <span class="material-symbols-outlined" aria-hidden="true">{{ item.icon }}</span>
+          </span>
+          <div class="activity-copy">
+            <p>{{ item.message }}</p>
+            <time [attr.datetime]="item.occurredAt">{{ item.time }}</time>
+          </div>
+        </li>
+        <li *ngIf="!operationsLog.length" class="activity-empty">No recent activity is available.</li>
+      </ul>
+    </article>
+  </section>
+</div>

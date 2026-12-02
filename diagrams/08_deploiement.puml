@@ -1,0 +1,69 @@
+@startuml 08_deploiement
+!theme plain
+skinparam backgroundColor white
+skinparam defaultFontName "Segoe UI"
+skinparam shadowing false
+skinparam node {
+  BackgroundColor #F2F7FB
+  BorderColor #3D6285
+}
+skinparam database {
+  BackgroundColor #EAF3EC
+  BorderColor #4B8C6B
+}
+skinparam cloud {
+  BackgroundColor #FBF3EA
+  BorderColor #C08A3E
+}
+
+node "Poste client" as CLIENT {
+  node "Navigateur\n(Chrome / Edge)" as BROWSER {
+    artifact "Angular 19 SPA\n(TypeScript 5.7)" as SPA
+    artifact "sessionStorage\n(jeton d'accès)" as SS
+    artifact "Cookie HttpOnly\n(jeton de rafraîchissement)" as CK
+  }
+}
+
+node "Serveur applicatif" as SRV {
+  node "JVM 21\nSpring Boot 4.1" as JVM {
+    artifact "API REST\n/  :8080" as API
+    artifact "Spring Security\nJWT Filter + @PreAuthorize" as SEC
+    component "Services métier\nTender · Invoice · HR · Context IA" as SVC
+    artifact "JPA / Hibernate\nddl-auto = update" as ORM
+    artifact "uploads/tenders\n(stockage local des pièces)" as FS
+  }
+}
+
+database "PostgreSQL\nbase erp_basmat : 5432" as PG {
+  artifact "Tables relationnelles\nusers, tenders, invoices,\nconstruction_sites ..." as REL
+  artifact "JSONB\nhuman_resources_data.data" as JSONB
+  artifact "bytea\nhuman_resources_documents\n.file_data" as BYTEA
+  artifact "refresh_tokens" as RT
+}
+
+cloud "Google Gemini API\nHTTPS (v1beta)" as GEM
+
+SPA --> API : HTTP / JSON\nhttp://localhost:4200 → :8080
+SPA ..> SEC : Authorization:\nBearer <jwt>
+CK ..> API : refresh
+API --> ORM : requêtes
+ORM --> PG : SQL / JDBC
+SVC --> FS : lecture / écriture
+SVC --> GEM : generateContent\n(clé côté serveur)
+
+note right of GEM
+  Élément externe.
+  Aucun accès direct depuis Angular.
+  Production : topologie, TLS, proxy,
+  conteneurs et sauvegardes NON établis
+  par le code inspecté.
+end note
+
+note bottom of CLIENT
+  Configuration observée :
+  origine Angular http://localhost:4200,
+  API sur le port 8080, PostgreSQL local.
+  Ces valeurs décrivent un environnement
+  de développement, pas une production.
+end note
+@enduml

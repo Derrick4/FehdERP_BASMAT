@@ -1,0 +1,2100 @@
+<div class="tenders-page">
+
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="sidebar">
+
+    <div class="brand">
+      <div class="brand-logo">B</div>
+
+      <div class="brand-text">
+        <strong>Basmat OS</strong>
+        <span>Enterprise Resource<br />Planning</span>
+      </div>
+
+      <p class="tender-api-notice" *ngIf="tenderApiMessage" role="status">
+        {{ tenderApiMessage }}
+        <button *ngIf="canRetryWorkflowSave" type="button" class="tender-api-retry" (click)="retryWorkflowSave()">Retry</button>
+      </p>
+    </div>
+
+    <nav class="side-nav">
+
+      <a class="nav-item">
+        <span class="nav-icon">▦</span>
+        <span>Dashboard</span>
+      </a>
+
+      <a class="nav-item active">
+        <span class="nav-icon">▤</span>
+        <span>Tenders &amp; Bidding</span>
+      </a>
+
+      <a class="nav-item">
+        <span class="nav-icon">▥</span>
+        <span>Construction Sites</span>
+      </a>
+
+      <a class="nav-item">
+        <span class="nav-icon">▣</span>
+        <span>Invoices &amp; Collections</span>
+      </a>
+
+      <a class="nav-item">
+        <span class="nav-icon">⇆</span>
+        <span>E-Invoicing (ZATCA)</span>
+      </a>
+
+      <a class="nav-item">
+        <span class="nav-icon">%</span>
+        <span>VAT Returns &amp; Reports</span>
+      </a>
+
+      <a class="nav-item">
+        <span class="nav-icon">▢</span>
+        <span>Compliance &amp; Audit</span>
+      </a>
+
+      <a class="nav-item">
+        <span class="nav-icon">♢</span>
+        <span>Bank Guarantees</span>
+      </a>
+
+      <a class="nav-item">
+        <span class="nav-icon">♧</span>
+        <span>Users &amp; Roles</span>
+      </a>
+
+      <a class="nav-item">
+        <span class="nav-icon">♙</span>
+        <span>Human Resources</span>
+      </a>
+
+      <a class="nav-item">
+        <span class="nav-icon">▤</span>
+        <span>Requests &amp; ESS Portal</span>
+      </a>
+
+      <a class="nav-item">
+        <span class="nav-icon">▣</span>
+        <span>Procurement &amp; Requisitions</span>
+      </a>
+
+      <a class="nav-item">
+        <span class="nav-icon">▥</span>
+        <span>Inventory &amp; Warehouses</span>
+      </a>
+
+      <a class="nav-item">
+        <span class="nav-icon">◈</span>
+        <span>Fixed Assets &amp; Fleet</span>
+      </a>
+
+    </nav>
+
+    <button class="collapse-btn">‹</button>
+
+  </aside>
+
+
+  <!-- ================= MAIN ================= -->
+  <main class="main-content">
+
+    <!-- TOP HEADER -->
+    <header class="topbar">
+
+      <div class="topbar-brand">
+        <div class="mini-logo">B</div>
+
+        <div>
+          <strong>Basmat OS</strong>
+          <span>Enterprise Resource Planning</span>
+        </div>
+      </div>
+
+      <div class="search-global">
+        <span>⌕</span>
+        <input
+          type="text"
+          placeholder="Search tenders, projects, inventory..."
+        />
+      </div>
+
+      <div class="topbar-actions">
+
+        <button class="language-btn">
+          ◎ &nbsp; العربية (RTL)
+        </button>
+
+        <button class="notification-btn">
+          ♧
+          <span class="notification-count">7</span>
+        </button>
+
+        <button class="profile-btn">
+
+          <div class="avatar">A</div>
+
+          <div class="profile-info">
+            <strong>Ahmed Al-Otaibi</strong>
+            <span>Admin</span>
+          </div>
+
+          <span class="arrow">⌄</span>
+
+        </button>
+
+      </div>
+
+    </header>
+
+
+    <!-- PAGE CONTENT -->
+    <section class="content">
+
+
+      <!-- PAGE HEADER -->
+      <div class="page-header">
+
+        <div class="page-title">
+
+          <div class="title-icon">▤</div>
+
+          <div>
+            <div class="title-row">
+
+              <h1>Government &amp; Enterprise Tenders System</h1>
+
+              <span class="company-tags">
+                Etimad • Aramco • RCRC
+              </span>
+
+            </div>
+
+            <p>
+              5-step integrated tender engine:
+              Workflow, 13-criteria decision matrix,
+              BOQ costing, &amp; Technical PDF.
+            </p>
+
+          </div>
+
+        </div>
+
+        <button
+          type="button"
+          class="new-tender-btn"
+          (click)="openRegisterTenderModal()">
+          <span>+</span>
+          New Tender Notice
+        </button>
+
+      </div>
+
+
+      <!-- ================= WORKFLOW ================= -->
+      <div class="workflow">
+
+        <button
+          type="button"
+          class="workflow-step"
+          [class.active]="selectedWorkflowTab === 'pipeline'"
+          (click)="setWorkflowTab('pipeline')">
+
+          <span class="step-number">1</span>
+
+          <span class="workflow-icon">▦</span>
+
+          <span class="workflow-title">
+            Tender Pipeline
+          </span>
+
+          <span class="workflow-badge">
+            {{ totalBids }} bids
+          </span>
+
+        </button>
+
+
+        <button
+          type="button"
+          class="workflow-step analytics"
+          [class.active]="selectedWorkflowTab === 'analytics'"
+          (click)="setWorkflowTab('analytics')">
+
+          <span class="workflow-icon">▥</span>
+
+          <span class="workflow-title">
+            Tender Analytics
+          </span>
+
+          <span class="workflow-badge green">
+            KPIs
+          </span>
+
+        </button>
+
+
+        <button
+          type="button"
+          class="workflow-step"
+          [class.active]="selectedWorkflowTab === 'workflow-stages'"
+          (click)="setWorkflowTab('workflow-stages')">
+
+          <span class="step-number">2</span>
+
+          <span class="workflow-icon">▱</span>
+
+          <span class="workflow-title">
+            Workflow Stages
+          </span>
+
+          <span class="workflow-badge">
+            21 Stages
+          </span>
+
+        </button>
+
+
+        <button
+          type="button"
+          class="workflow-step"
+          [class.active]="selectedWorkflowTab === 'decision-matrix'"
+          (click)="setWorkflowTab('decision-matrix')">
+
+          <span class="step-number">3</span>
+
+          <span class="workflow-icon">☷</span>
+
+          <span class="workflow-title">
+            Decision Matrix
+          </span>
+
+          <span class="workflow-badge">
+            13 Criteria
+          </span>
+
+        </button>
+
+
+        <button
+          type="button"
+          class="workflow-step"
+          [class.active]="selectedWorkflowTab === 'boq-pricing'"
+          (click)="setWorkflowTab('boq-pricing')">
+
+          <span class="step-number">4</span>
+
+          <span class="workflow-icon">▣</span>
+
+          <span class="workflow-title">
+            BOQ Pricing Engine
+          </span>
+
+          <span class="workflow-badge">
+            BOQ
+          </span>
+
+        </button>
+
+
+        <button
+          type="button"
+          class="workflow-step"
+          [class.active]="selectedWorkflowTab === 'technical-offer'"
+          (click)="setWorkflowTab('technical-offer')">
+
+          <span class="step-number">5</span>
+
+          <span class="workflow-icon">▤</span>
+
+          <span class="workflow-title">
+            Technical Offer Prep
+          </span>
+
+          <span class="workflow-badge">
+            PDF
+          </span>
+
+        </button>
+
+      </div>
+
+
+      <!-- ================= FILTERS ================= -->
+
+
+      <ng-container *ngIf="selectedWorkflowTab === 'pipeline'; else workflowDetailView">
+
+        <!-- ================= FILTERS ================= -->
+        <div class="filters">
+
+          <div class="tender-search">
+
+            <span>⌕</span>
+
+            <input
+              type="text"
+              placeholder="Search tender name, client, or ref ID..."
+              [(ngModel)]="pipelineSearchQuery"
+              (ngModelChange)="savePipelineFilters()"
+            />
+
+          </div>
+
+
+          <div class="filter-right">
+
+            <div class="sector-label">
+              ⚱ Sector:
+            </div>
+
+            <select [(ngModel)]="selectedPipelineSector" (ngModelChange)="savePipelineFilters()">
+              <option *ngFor="let sector of pipelineSectorOptions" [value]="sector">{{ sector }}</option>
+            </select>
+
+            <button type="button" class="view-btn" [class.active]="pipelineViewMode === 'board'" aria-label="Board view" (click)="setPipelineViewMode('board')">▦</button>
+            <button type="button" class="view-btn" [class.active]="pipelineViewMode === 'list'" aria-label="List view" (click)="setPipelineViewMode('list')">☷</button>
+
+          </div>
+
+        </div>
+
+
+        <!-- ================= KANBAN ================= -->
+        <div class="kanban" [class.list-view]="pipelineViewMode === 'list'" cdkDropListGroup>
+          <section
+            class="kanban-column"
+            *ngFor="let stage of pipelineBoardStages"
+            [ngClass]="getPipelineStageClass(stage)"
+            cdkDropList
+            [cdkDropListData]="getTendersForPipelineStage(stage)"
+            [id]="stage"
+            (cdkDropListDropped)="onTenderDrop($event)">
+            <header class="column-header">
+              <div>
+                <h3><span class="status-dot"></span>{{ stage }}</h3>
+                <small>{{ getStageTotal(stage) }}</small>
+              </div>
+              <span class="column-count">{{ getStageCount(stage) }}</span>
+            </header>
+
+            <article
+              class="tender-card"
+              *ngFor="let tender of getTendersForPipelineStage(stage)"
+              (click)="selectTenderFromPipeline(tender)"
+              cdkDrag
+              [cdkDragData]="tender">
+              <div class="card-top">
+                <div class="card-top-left">
+                  <span class="drag-handle">⋮⋮</span>
+                  <span class="tender-id">{{ tender.reference }}</span>
+                </div>
+                <div class="card-top-right">
+                  <div class="card-actions">
+                    <button type="button" class="card-action-btn" (click)="viewTenderFromPipeline(tender, $event)" title="View Workflow">
+                      <span class="action-icon">👁</span>
+                    </button>
+                    <button type="button" class="card-action-btn" (click)="editTenderFromPipeline(tender, $event)" title="Edit Tender">
+                      <span class="action-icon">📝</span>
+                    </button>
+                    <button type="button" class="card-action-btn delete" (click)="deleteTenderFromPipeline(tender, $event)" title="Delete Tender">
+                      <span class="action-icon">🗑</span>
+                    </button>
+                  </div>
+                  <span class="sector">{{ tender.sector }}</span>
+                  <span class="risk-dot" *ngIf="tender.reference === 'TND-2025-012'"></span>
+                </div>
+              </div>
+              <h4>{{ tender.title }}</h4>
+              <div class="client">
+                <span class="client-icon">🏢</span>
+                {{ tender.clientAuthority }}
+              </div>
+              <div class="card-footer">
+                <div class="status-select-wrapper">
+                  <select [ngModel]="tender.status" (click)="$event.stopPropagation()" (ngModelChange)="updateTenderRecordStatus(tender, $event)" [attr.aria-label]="'Update status for ' + tender.reference">
+                    <option *ngFor="let status of pipelineStatuses" [value]="status">{{ status }}</option>
+                  </select>
+                </div>
+                <strong>{{ tender.tenderValue | number:'1.0-0' }} <small>{{ tender.currency }}</small></strong>
+              </div>
+
+              <!-- Drag Preview -->
+              <div *cdkDragPlaceholder class="tender-card-placeholder"></div>
+            </article>
+
+            <div class="pipeline-empty-column" *ngIf="getTendersForPipelineStage(stage).length === 0">No tenders in this stage</div>
+          </section>
+        </div>
+
+      </ng-container>
+
+      <ng-template #workflowDetailView>
+        <ng-container *ngIf="selectedWorkflowTab === 'decision-matrix'; else workflowStagesView">
+          <section class="decision-matrix-page">
+            <header class="active-tender-bar">
+              <div class="active-tender-identity">
+                <span class="active-tender-reference">{{ selectedWorkflowTender }}</span>
+                <div>
+                  <small>Active Tender Under Study:</small>
+                  <strong>{{ selectedWorkflowTenderDetails?.title }}</strong>
+                </div>
+              </div>
+
+              <label class="tender-switcher">
+                <span>Switch Tender:</span>
+                <select [ngModel]="selectedWorkflowTender" (ngModelChange)="selectWorkflowTender($event)">
+                  <option *ngFor="let tender of workflowTenders" [value]="tender.reference">
+                    {{ tender.reference }} - {{ tender.title }} ({{ tender.value }})
+                  </option>
+                </select>
+              </label>
+            </header>
+
+            <section class="decision-matrix-panel">
+              <header class="decision-matrix-header">
+                <div>
+                  <h2><span>☷</span> 13-Criteria Participation Decision Matrix</h2>
+                  <p>Automated evaluation engine weighing financial, technical, and operational feasibility.</p>
+                  <p class="matrix-saved-message" *ngIf="decisionMatrixSaved" role="status">Matrix results saved for {{ selectedWorkflowTender }}.</p>
+                </div>
+                <button type="button" class="save-matrix-button" (click)="saveDecisionMatrix()">
+                  <span>▣</span> {{ decisionMatrixSaved ? 'Results Saved' : 'Save Matrix Results' }}
+                </button>
+              </header>
+
+              <div class="matrix-overview">
+                <section class="feasibility-score-card" aria-label="Weighted feasibility score">
+                  <strong class="score-eyebrow">WEIGHTED FEASIBILITY SCORE</strong>
+                  <div class="score-gauge" [style.--score-angle]="decisionMatrixScore * 3.6 + 'deg'">
+                    <div class="score-gauge-center">
+                      <strong>{{ decisionMatrixScore }}%</strong>
+                      <span>SCORE</span>
+                    </div>
+                  </div>
+                  <strong class="approval-threshold">Approval Threshold: 60%</strong>
+                </section>
+
+                <section class="matrix-recommendation" [class.not-recommended]="decisionMatrixScore < 60">
+                  <div class="recommendation-topline">
+                    <strong>SYSTEM GENERATED RECOMMENDATION</strong>
+                    <span class="recommendation-status">{{ decisionMatrixScore >= 60 ? '☑ PARTICIPATE' : '⚠ DO NOT PARTICIPATE' }}</span>
+                  </div>
+                  <h3><span>{{ decisionMatrixScore >= 60 ? '✓' : '!' }}</span> {{ decisionMatrixScore >= 60 ? 'مشاركة (موصى بها بشدة)' : 'مراجعة مطلوبة قبل المشاركة' }}</h3>
+                  <p>{{ decisionMatrixScore >= 60 ? 'High feasibility score with excellent alignment to company plants & track record.' : 'The score is below the approval threshold. Review the matrix before proceeding.' }}</p>
+                  <footer>
+                    <strong>♙ Calibrated for Aramco &amp; RCRC bidding benchmarks</strong>
+                    <strong>Evaluation Date: Today</strong>
+                  </footer>
+                </section>
+              </div>
+
+              <nav class="decision-category-tabs" aria-label="Filter decision criteria">
+                <button
+                  type="button"
+                  *ngFor="let category of decisionCategories"
+                  [class.active]="selectedDecisionCategory === category"
+                  (click)="selectedDecisionCategory = category">
+                  {{ category }}
+                </button>
+              </nav>
+
+              <div class="decision-table-scroll">
+                <table class="decision-criteria-table">
+                  <thead>
+                    <tr>
+                      <th>Criterion</th>
+                      <th>Category</th>
+                      <th>Weight</th>
+                      <th>Rating (1-5)</th>
+                      <th>Justification Notes</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let criterion of filteredDecisionCriteria">
+                      <td class="criterion-name-cell">
+                        <strong>{{ criterion.name }}</strong>
+                        <span>{{ criterion.name }}</span>
+                      </td>
+                      <td><span class="criterion-category-tag">{{ criterion.category }}</span></td>
+                      <td class="criterion-weight">{{ criterion.weight }}%</td>
+                      <td>
+                        <div class="criterion-rating" role="group" [attr.aria-label]="'Rate ' + criterion.name">
+                          <button
+                            type="button"
+                            *ngFor="let rating of [1, 2, 3, 4, 5]"
+                            [class.selected]="criterion.rating === rating"
+                            [attr.aria-pressed]="criterion.rating === rating"
+                            [attr.aria-label]="'Rating ' + rating"
+                            (click)="setDecisionRating(criterion, rating)">{{ rating }}</button>
+                        </div>
+                      </td>
+                      <td class="criterion-notes-cell">
+                        <input
+                          type="text"
+                          [(ngModel)]="criterion.notes"
+                          (ngModelChange)="updateDecisionNotes(criterion, $event)"
+                          [attr.aria-label]="'Justification for ' + criterion.name" />
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <section class="benchmark-section">
+                <h3><span>◴</span> Historical Comparison with Benchmark Tenders</h3>
+                <div class="benchmark-grid">
+                  <article class="benchmark-card" *ngFor="let tender of benchmarkTenders">
+                    <div>
+                      <small>{{ tender.reference }} · {{ tender.client }}</small>
+                      <strong>{{ tender.title }}</strong>
+                    </div>
+                    <footer>
+                      <strong [class.high-score]="tender.score >= 80" [class.mid-score]="tender.score >= 70 && tender.score < 80">Score: {{ tender.score }}%{{ tender.outcome ? ' (' + tender.outcome + ')' : '' }}</strong>
+                      <span>{{ tender.value }}</span>
+                    </footer>
+                  </article>
+                </div>
+              </section>
+            </section>
+          </section>
+        </ng-container>
+
+        <ng-template #workflowStagesView>
+        <ng-container *ngIf="selectedWorkflowTab === 'workflow-stages'; else workflowSummaryView">
+          <section class="workflow-stage-page" aria-label="Tender workflow stages">
+            <header class="active-tender-bar">
+              <div class="active-tender-identity">
+                <span class="active-tender-reference">{{ selectedWorkflowTender }}</span>
+                <div>
+                  <small>Active Tender Under Study:</small>
+                  <strong>{{ selectedWorkflowTenderDetails?.title }}</strong>
+                </div>
+              </div>
+
+              <label class="tender-switcher">
+                <span>Switch Tender:</span>
+                <select [ngModel]="selectedWorkflowTender" (ngModelChange)="selectWorkflowTender($event)">
+                  <option *ngFor="let tender of workflowTenders" [value]="tender.reference">
+                    {{ tender.reference }} - {{ tender.title }} ({{ tender.value }})
+                  </option>
+                </select>
+              </label>
+            </header>
+
+            <div class="stage-workflow-toolbar">
+              <div class="stage-workflow-heading">
+                <h2><span>✣</span> Mandatory Workflow Sequential Stages (21 Stages)</h2>
+                <span class="stage-current-badge">Stage {{ activeWorkflowStageIndex + 1 }} of {{ workflowStages.length }}</span>
+                <p>Strict sequential workflow execution - complete stage criteria to unlock and auto-advance.</p>
+                <p *ngIf="stageNavigationNotice" class="stage-access-notice" role="alert">{{ stageNavigationNotice }}</p>
+              </div>
+              <div class="stage-workflow-actions">
+                <button type="button" class="cancel-tender-action" (click)="openTenderCancellationStage()">⊘ &nbsp; Cancel Tender (Stage 21)</button>
+                <button type="button" class="check-all-action" [disabled]="activeWorkflowStage.completed || canCompleteActiveWorkflowStage" (click)="checkAllActiveWorkflowCriteria()">✓ &nbsp; Check All Criteria</button>
+                <button type="button" class="advance-stage-action" [disabled]="activeWorkflowStage.completed || !canCompleteActiveWorkflowStage || (activeWorkflowStageIndex === awaitResultStageIndex && selectedWorkflowOutcome === null)" (click)="advanceWorkflowStage()">▶ &nbsp; {{ activeWorkflowStageIndex === awaitResultStageIndex ? 'Choose Award or Loss Below' : activeWorkflowStageIndex < workflowStages.length - 1 ? 'Advance to Stage ' + (activeWorkflowStageIndex + 2) : 'Finish Workflow' }}</button>
+                <button type="button" class="reset-stage-action" aria-label="Reset current stage criteria" title="Reset current stage criteria" [disabled]="activeWorkflowStage.completed || checkedActiveWorkflowCriteriaCount === 0" (click)="resetActiveWorkflowCriteria()">↻</button>
+              </div>
+            </div>
+
+            <section class="workflow-stage-rail" aria-label="Tender stages">
+              <div class="stage-rail-heading">
+                <strong>21 Stages <span>(click a step to preview criteria)</span></strong>
+                <span>{{ activeWorkflowStageIndex + 1 }} / {{ workflowStages.length }} Active</span>
+              </div>
+
+              <div class="stage-rail-scroll">
+                <div class="stage-rail-items">
+                  <button
+                    type="button"
+                    class="stage-rail-item"
+                    *ngFor="let stage of workflowStages; let stageIndex = index"
+                    [class.current]="stageIndex === activeWorkflowStageIndex"
+                    [class.completed]="stage.completed"
+                    [class.locked]="isWorkflowStageLocked(stageIndex)"
+                    [attr.aria-disabled]="isWorkflowStageLocked(stageIndex) ? 'true' : null"
+                    [attr.aria-current]="stageIndex === activeWorkflowStageIndex ? 'step' : null"
+                    [attr.aria-label]="'Stage ' + (stageIndex + 1) + ': ' + stage.name + (stage.completed ? ', completed' : isWorkflowStageLocked(stageIndex) ? ', locked' : '')"
+                    (click)="selectWorkflowStage(stageIndex)">
+                    <span class="stage-rail-number">{{ stageIndex + 1 }}</span>
+                    <span class="stage-rail-name">{{ stage.name }}</span>
+                    <span class="stage-rail-state" *ngIf="stage.completed">Done</span>
+                    <span class="stage-rail-lock" *ngIf="isWorkflowStageLocked(stageIndex)" aria-hidden="true">🔒</span>
+                  </button>
+                </div>
+              </div>
+              <div class="stage-progress-track" role="progressbar" [attr.aria-valuenow]="completedWorkflowStageCount" [attr.aria-valuemin]="0" [attr.aria-valuemax]="workflowStages.length">
+                <span [style.width.%]="workflowStageProgress"></span>
+              </div>
+            </section>
+
+            <label class="stage-jump-bar">
+              <strong>↪ &nbsp; QA Stage Jump Simulator:</strong>
+              <span>Direct Jump:</span>
+              <select [ngModel]="activeWorkflowStageIndex" (ngModelChange)="directJumpToWorkflowStage($event)">
+                <option *ngFor="let stage of workflowStages; let stageIndex = index" [ngValue]="stageIndex">
+                  {{ stageIndex + 1 }}. {{ isWorkflowStageLocked(stageIndex) ? '🔒 ' : '' }}{{ stage.name }}{{ stage.completed ? ' - Completed' : '' }}
+                </option>
+              </select>
+            </label>
+
+            <section class="stage-criteria-panel" aria-live="polite">
+              <header class="stage-criteria-heading">
+                <div class="stage-criteria-title">
+                  <span class="viewing-stage-label">VIEWING STAGE: {{ activeWorkflowStageIndex + 1 }}</span>
+                  <h2>{{ activeWorkflowStage.name }}</h2>
+                </div>
+                <div class="stage-owner"><span>♙</span><strong>Responsible:</strong> {{ activeWorkflowStage.owner }}</div>
+              </header>
+
+              <p class="stage-description">{{ activeWorkflowStage.description }}</p>
+
+              <div class="criteria-title">
+                <span>☑</span>
+                <strong>Mandatory Criteria Checklist:</strong>
+                <small>{{ checkedActiveWorkflowCriteriaCount }} / {{ activeWorkflowStage.criteria.length }}</small>
+                <span class="stage-pending-status" *ngIf="!activeWorkflowStage.completed && !canCompleteActiveWorkflowStage">⚠ Pending requirements</span>
+                <span class="stage-pending-status complete" *ngIf="activeWorkflowStage.completed">✓ Stage complete</span>
+              </div>
+
+              <div class="criteria-list">
+                <label class="criterion-item" *ngFor="let criterion of activeWorkflowStage.criteria; let criterionIndex = index" [class.checked]="activeWorkflowStage.checkedCriteria[criterionIndex]">
+                  <input
+                    type="checkbox"
+                    [ngModel]="activeWorkflowStage.checkedCriteria[criterionIndex]"
+                    [disabled]="activeWorkflowStage.completed"
+                    (ngModelChange)="setWorkflowCriterion(criterionIndex, $event)" />
+                  <span>{{ criterion }}</span>
+                </label>
+              </div>
+
+              <section class="await-result-branch" *ngIf="activeWorkflowStageIndex === awaitResultStageIndex">
+                <div class="await-result-branch-heading">
+                  <strong>♧ &nbsp; Mandatory Branching Outcome After Stage 18 (Await Result):</strong>
+                  <span>Select a final outcome. Award (Stage 19) and Loss (Stage 20) are mutually exclusive.</span>
+                </div>
+                <div class="await-result-branch-actions">
+                  <button
+                    type="button"
+                    class="award-outcome-action"
+                    [class.selected]="selectedWorkflowOutcome === 'award'"
+                    [disabled]="selectedWorkflowOutcome !== null"
+                    [attr.aria-pressed]="selectedWorkflowOutcome === 'award'"
+                    (click)="selectAwaitResultOutcome('award')">
+                    ✓ &nbsp; Stage 19: Award (Won)
+                  </button>
+                  <button
+                    type="button"
+                    class="loss-outcome-action"
+                    [class.selected]="selectedWorkflowOutcome === 'loss'"
+                    [disabled]="selectedWorkflowOutcome !== null"
+                    [attr.aria-pressed]="selectedWorkflowOutcome === 'loss'"
+                    (click)="selectAwaitResultOutcome('loss')">
+                    ⛨ &nbsp; Stage 20: Loss (Lost)
+                  </button>
+                </div>
+              </section>
+
+            </section>
+          </section>
+        </ng-container>
+        </ng-template>
+
+        <ng-template #workflowSummaryView>
+          <ng-container *ngIf="selectedWorkflowTab === 'boq-pricing'; else genericWorkflowSummary">
+            <section class="boq-pricing-page">
+              <header class="active-tender-bar">
+                <div class="active-tender-identity">
+                  <span class="active-tender-reference">{{ selectedWorkflowTender }}</span>
+                  <div>
+                    <small>Active Tender Under Study:</small>
+                    <strong>{{ selectedWorkflowTenderDetails?.title }}</strong>
+                  </div>
+                </div>
+                <label class="tender-switcher">
+                  <span>Switch Tender:</span>
+                  <select [ngModel]="selectedWorkflowTender" (ngModelChange)="selectWorkflowTender($event)">
+                    <option *ngFor="let tender of workflowTenders" [value]="tender.reference">{{ tender.reference }} - {{ tender.title }} ({{ tender.value }})</option>
+                  </select>
+                </label>
+              </header>
+
+              <section class="boq-pricing-panel">
+                <header class="boq-pricing-header">
+                  <div>
+                    <h2><span>▦</span> Financial Pricing Engine &amp; BOQ Schedule</h2>
+                    <p>Edit BOQ items, import Excel schedules, and generate formal proposal exports.</p>
+                    <p class="boq-import-notice" *ngIf="boqImportNotice" role="status">{{ boqImportNotice }}</p>
+                  </div>
+                  <div class="boq-toolbar-actions">
+                    <label class="boq-action import-boq-action">⇧ Import Excel BOQ<input type="file" accept=".xlsx,.xls,.csv" hidden (change)="onBoqFileSelected($event)" /></label>
+                    <button type="button" class="boq-action sample-boq-action" (click)="downloadSampleBoq()">▤ Sample Excel</button>
+                    <button type="button" class="boq-action preview-proposal-action" (click)="showBoqProposalPreview = true">◎ Preview Proposal</button>
+                    <button type="button" class="boq-action export-proposal-action" (click)="exportBoqProposal()">⇩ Export Proposal</button>
+                    <button type="button" class="boq-action add-boq-item-action" (click)="addBoqItem()">+ Add Item</button>
+                  </div>
+                </header>
+
+                <div class="boq-summary-grid">
+                  <article class="boq-summary-card"><small>TOTAL COST</small><strong>{{ boqTotalCost | number:'1.0-0' }} <span>SAR</span></strong></article>
+                  <article class="boq-summary-card bid-value-card"><small>TOTAL BID VALUE</small><strong>{{ boqTotalBidValue | number:'1.0-0' }} <span>SAR</span></strong></article>
+                  <article class="boq-summary-card gross-profit-card"><small>GROSS PROFIT</small><strong>{{ boqGrossProfit | number:'1.0-0' }} SAR <span>({{ boqGrossProfitPercent | number:'1.1-1' }}%)</span></strong></article>
+                  <article class="boq-summary-card vat-card"><small>VAT (15%)</small><strong>{{ boqVat | number:'1.0-0' }} <span>SAR</span></strong></article>
+                  <article class="boq-summary-card risk-summary-card">
+                    <small>RISK &amp; LOSS INDICATORS</small>
+                    <div><span [class.loss-indicator]="boqNegativeMarginCount > 0">{{ boqNegativeMarginCount ? boqNegativeMarginCount + ' Loss' : 'Zero Loss' }}</span><span class="high-risk-indicator">{{ boqHighRiskCount }} High Risk</span></div>
+                  </article>
+                </div>
+
+                <nav class="boq-specialty-tabs" aria-label="Filter BOQ specialties">
+                  <strong>Specialty:</strong>
+                  <button type="button" *ngFor="let specialty of boqSpecialties" [class.active]="selectedBoqSpecialty === specialty" (click)="selectedBoqSpecialty = specialty">{{ specialty }}</button>
+                </nav>
+
+                <div class="boq-table-scroll">
+                  <table class="boq-items-table">
+                    <thead><tr><th>Item</th><th>Description &amp; Specialty</th><th>Linked Vendor</th><th>Qty / Unit</th><th>Unit Cost</th><th>Margin %</th><th>Selling Unit</th><th>Total Bid (SAR)</th><th>Risk</th><th>Actions</th></tr></thead>
+                    <tbody>
+                      <tr *ngFor="let item of filteredBoqItems">
+                        <td class="boq-item-id">{{ item.id }}</td>
+                        <td class="boq-description-cell">
+                          <strong>{{ item.description }}</strong>
+                          <span class="boq-specialty-label">{{ item.specialty }}</span>
+                        </td>
+                        <td class="boq-vendor-cell"><span>♧ {{ item.vendor }}</span></td>
+                        <td class="boq-quantity-cell">
+                          <strong>{{ item.quantity | number:'1.0-0' }}</strong>
+                          <small>{{ item.unit }}</small>
+                        </td>
+                        <td class="boq-unit-cost-cell"><strong>{{ item.unitCost | number:'1.0-0' }}</strong><small *ngIf="getBoqCostBreakdownLabel(item)">{{ getBoqCostBreakdownLabel(item) }}</small></td>
+                        <td>{{ item.margin | number:'1.0-0' }}%</td>
+                        <td class="boq-selling-unit">{{ getBoqSellingUnit(item) | number:'1.0-0' }}</td>
+                        <td class="boq-line-total">{{ getBoqLineTotal(item) | number:'1.0-0' }} SAR</td>
+                        <td><span class="boq-risk-badge" [class]="'boq-risk-badge ' + item.risk.toLowerCase()">{{ item.risk }}</span></td>
+                        <td class="boq-row-actions">
+                          <button type="button" class="boq-edit-action" (click)="editBoqItem(item)" [attr.aria-label]="'Edit item ' + item.id" title="Edit item">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"></path></svg>
+                          </button>
+                          <button type="button" class="boq-delete-action" (click)="removeBoqItem(item)" [attr.aria-label]="'Delete item ' + item.id" title="Delete item">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="m19 6-1 14H6L5 6"></path><path d="M10 11v5M14 11v5"></path></svg>
+                          </button>
+                        </td>
+                      </tr>
+                      <tr *ngIf="filteredBoqItems.length === 0"><td class="boq-empty-state" colspan="10">No BOQ items in this specialty.</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+
+              </section>
+            </section>
+          </ng-container>
+
+          <ng-template #genericWorkflowSummary>
+          <ng-container *ngIf="selectedWorkflowTab === 'analytics'; else technicalOfferOrSummary">
+            <section class="analytics-dashboard">
+              <header class="analytics-dashboard-header">
+                <div class="analytics-dashboard-title">
+                  <span>▥</span>
+                  <div>
+                    <h2>Tender Analytics &amp; Performance Dashboard</h2>
+                    <p>Real-time bid win rates, portfolio value distribution by status, and lifecycle stage velocity</p>
+                  </div>
+                </div>
+                <div class="analytics-filter-controls">
+                  <label><span>▽ Sector:</span><select [(ngModel)]="selectedAnalyticsSector"><option *ngFor="let sector of analyticsSectors" [value]="sector">{{ sector }}</option></select></label>
+                  <label><span>▦</span><select [(ngModel)]="selectedAnalyticsPeriod"><option *ngFor="let period of analyticsPeriods" [value]="period">{{ period }}</option></select></label>
+                  <button type="button" (click)="exportAnalyticsData()">⇩ &nbsp; Export Data</button>
+                </div>
+              </header>
+
+              <section class="analytics-kpi-grid" aria-label="Tender performance indicators">
+                <article class="analytics-kpi-card" title="{{ analyticsClosedTenders.length }} closed tenders. {{ analyticsWonCount }} won and {{ analyticsLostCount }} lost.">
+                  <header><small>BID WIN RATE</small><span class="kpi-icon green">♙</span></header>
+                  <strong class="kpi-primary">{{ analyticsWinRate }}%</strong>
+                  <span class="kpi-trend">↗ +12%</span>
+                  <footer><span>Closed Bids:</span><strong>{{ analyticsWonCount }} Won / {{ analyticsLostCount }} Lost</strong></footer>
+                  <div class="kpi-meter"><span [style.width.%]="analyticsWinRate"></span></div>
+                </article>
+                <article class="analytics-kpi-card" title="Active tenders total {{ analyticsActivePipelineValue | number:'1.0-0' }} SAR across {{ analyticsActiveTenders.length }} bids.">
+                  <header><small>ACTIVE PIPELINE VALUE</small><span class="kpi-icon blue">$</span></header>
+                  <strong class="kpi-primary">{{ analyticsActivePipelineValue / 1000000 | number:'1.1-1' }} M SAR</strong>
+                  <footer><span>Active Bids:</span><strong class="blue-text">{{ analyticsActiveTenders.length }} Bids</strong></footer>
+                  <div class="kpi-meter blue-meter"><span [style.width.%]="analyticsActiveTenders.length / 12 * 100"></span></div>
+                </article>
+                <article class="analytics-kpi-card" title="Won tender value {{ analyticsWonValue | number:'1.0-0' }} SAR. Average tender size {{ analyticsAverageTenderSize | number:'1.0-0' }} SAR.">
+                  <header><small>TOTAL WON VALUE</small><span class="kpi-icon green">✓</span></header>
+                  <strong class="kpi-primary green-text">{{ analyticsWonValue / 1000000 | number:'1.1-1' }} M SAR</strong>
+                  <footer><span>Avg Tender Size:</span><strong>{{ analyticsAverageTenderSize / 1000000 | number:'1.1-1' }} M SAR</strong></footer>
+                  <div class="kpi-meter green-meter"><span [style.width.%]="analyticsWinRate"></span></div>
+                </article>
+                <article class="analytics-kpi-card" title="Active bank guarantees total {{ analyticsActiveBankBonds | number:'1.0-0' }} SAR. Average lifecycle {{ analyticsAverageLifecycle }} days.">
+                  <header><small>ACTIVE BANK BONDS</small><span class="kpi-icon orange">◷</span></header>
+                  <strong class="kpi-primary orange-text">{{ analyticsActiveBankBonds / 1000000 | number:'1.1-1' }} M SAR</strong>
+                  <footer><span>Avg Lifecycle:</span><strong>{{ analyticsAverageLifecycle }} Days</strong></footer>
+                  <div class="kpi-meter orange-meter"><span [style.width.%]="analyticsAverageLifecycle / 30 * 100"></span></div>
+                </article>
+              </section>
+
+              <nav class="analytics-section-tabs" aria-label="Analytics views">
+                <button type="button" [class.active]="selectedAnalyticsView === analyticsViews[0]" (click)="scrollToAnalyticsSection('analytics-status', analyticsViews[0])">◷ &nbsp; Win Rates &amp; Status Breakdown</button>
+                <button type="button" [class.active]="selectedAnalyticsView === analyticsViews[1]" (click)="scrollToAnalyticsSection('analytics-financial', analyticsViews[1])">ⓢ &nbsp; Financial Portfolio &amp; Value</button>
+                <button type="button" [class.active]="selectedAnalyticsView === analyticsViews[2]" (click)="scrollToAnalyticsSection('analytics-lifecycle', analyticsViews[2])">◷ &nbsp; Lifecycle Velocity &amp; Timeline</button>
+                <button type="button" [class.active]="selectedAnalyticsView === analyticsViews[3]" (click)="scrollToAnalyticsSection('analytics-sector', analyticsViews[3])">▦ &nbsp; Sector Performance</button>
+              </nav>
+
+              <section class="analytics-chart-grid" id="analytics-status">
+                <article class="analytics-chart-panel">
+                  <header><div><h3>◷ &nbsp; Tender Status Share</h3><p>Proportional breakdown of tender statuses</p></div><span>{{ analyticsStatusTotalBids }} Bids</span></header>
+                  <div class="status-donut-layout">
+                    <div class="status-donut">
+                      <svg viewBox="0 0 200 200" role="img" aria-label="Tender status share donut chart" (mouseleave)="hoveredAnalyticsDonutStatus = null">
+                        <path
+                          *ngFor="let item of analyticsStatusCounts; let statusIndex = index"
+                          [attr.d]="getAnalyticsDonutPath(statusIndex)"
+                          [attr.fill]="analyticsStatusColors[item.status]"
+                          [attr.tabindex]="item.count ? 0 : -1"
+                          [attr.aria-label]="item.status + ': ' + item.count + ' bids, ' + (item.value | number:'1.0-0') + ' SAR total value'"
+                            (mouseenter)="hoveredAnalyticsDonutStatus = item.status"
+                            (focus)="hoveredAnalyticsDonutStatus = item.status"
+                            (blur)="hoveredAnalyticsDonutStatus = null"></path>
+                      </svg>
+                      <div class="status-donut-center"><strong>{{ analyticsStatusTotalBids }}</strong><small>Bids</small></div>
+                          <div class="status-donut-tooltip" *ngIf="hoveredAnalyticsDonutDetails as hoveredStatus">
+                        <strong>{{ hoveredStatus.status }}</strong>
+                        <span>Count: {{ hoveredStatus.count }}</span>
+                        <span>Total Value: {{ hoveredStatus.value / 1000000 | number:'1.0-1' }}M SAR</span>
+                      </div>
+                    </div>
+                    <div class="status-legend">
+                      <span *ngFor="let item of analyticsStatusCounts"><i [style.background]="analyticsStatusColors[item.status]"></i>{{ item.status }} ({{ item.count }})</span>
+                    </div>
+                  </div>
+                </article>
+
+                <article class="analytics-chart-panel" id="analytics-financial">
+                  <header><div><h3>▥ &nbsp; Total Financial Value by Status (Million SAR)</h3><p>Cumulative value in SAR Millions per tender status</p></div></header>
+                  <div class="status-value-chart">
+                    <div class="status-value-axis"><span>160M</span><span>120M</span><span>80M</span><span>40M</span><span>0M</span></div>
+                    <div class="status-value-bars">
+                      <div class="status-value-column" *ngFor="let item of analyticsValueStatusCounts" tabindex="0" [attr.aria-label]="item.status + ': ' + item.count + ' bids, ' + (item.value / 1000000 | number:'1.0-1') + ' million SAR'" (mouseenter)="hoveredAnalyticsValueStatus = item.status" (mouseleave)="hoveredAnalyticsValueStatus = null" (focus)="hoveredAnalyticsValueStatus = item.status" (blur)="hoveredAnalyticsValueStatus = null">
+                        <div class="status-value-bar" [style.height.%]="item.value / analyticsMaxStatusValue * 100" [style.background]="analyticsStatusColors[item.status]"></div>
+                        <div class="status-value-tooltip" *ngIf="hoveredAnalyticsValueStatus === item.status">
+                          <strong>{{ item.status }}</strong>
+                          <span>Count: {{ item.count }}</span>
+                          <span>Total Value: {{ item.value / 1000000 | number:'1.1-1' }}M SAR</span>
+                        </div>
+                        <span>{{ item.status }}</span>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              </section>
+
+              <section class="analytics-chart-panel sector-performance-panel" id="analytics-sector">
+                <header><div><h3>◎ &nbsp; Bid Win Rate &amp; Volume by Sector</h3><p>Sector-wise comparison of submitted vs won bids</p></div></header>
+                <div class="sector-performance-layout">
+                  <div class="sector-comparison-chart">
+                    <div class="sector-vertical-axis"><span>8</span><span>6</span><span>4</span><span>2</span><span>0</span></div>
+                    <div class="sector-column-chart">
+                      <div class="sector-column-group" *ngFor="let sector of analyticsSectorStats" [class.active]="selectedAnalyticsChartSector === sector.sector" tabindex="0" role="button" [attr.aria-pressed]="selectedAnalyticsChartSector === sector.sector" [attr.aria-label]="sector.sector + ': ' + sector.won + ' won, ' + sector.lost + ' lost, ' + sector.winRate + '% win rate'" (click)="selectAnalyticsChartSector(sector.sector)" (mouseenter)="hoveredAnalyticsSector = sector.sector" (mouseleave)="hoveredAnalyticsSector = null" (focus)="hoveredAnalyticsSector = sector.sector" (blur)="hoveredAnalyticsSector = null">
+                        <div class="sector-chart-tooltip" *ngIf="hoveredAnalyticsSector === sector.sector || selectedAnalyticsChartSector === sector.sector">
+                          <strong>{{ sector.sector }}</strong>
+                          <span class="tooltip-won">Won: {{ sector.won }}</span>
+                          <span class="tooltip-lost">Lost: {{ sector.lost }}</span>
+                          <span class="tooltip-win-rate">Win Rate: {{ sector.winRate }}%</span>
+                        </div>
+                        <div class="sector-column-bars">
+                          <span class="sector-won-bar" [style.height.%]="sector.won / 8 * 100"></span>
+                          <span class="sector-lost-bar" [style.height.%]="sector.lost / 8 * 100"></span>
+                          <span class="sector-total-bar" [style.height.%]="sector.bids / 8 * 100"></span>
+                        </div>
+                        <strong>{{ sector.sector }}</strong>
+                      </div>
+                      <div class="sector-column-legend"><span><i class="sector-won-bar"></i>Won Bids</span><span><i class="sector-lost-bar"></i>Lost Bids</span><span><i class="sector-total-bar"></i>Total Bids</span></div>
+                    </div>
+                  </div>
+                  <div class="sector-summary-list">
+                    <article *ngFor="let sector of analyticsSectorStats">
+                      <header><strong>{{ sector.sector }}</strong><span>{{ sector.winRate }}% Win</span></header>
+                      <div><span>Total Value:</span><strong>{{ sector.total / 1000000 | number:'1.1-1' }} M SAR</strong></div>
+                      <div class="sector-summary-meter"><span [style.width.%]="sector.winRate"></span></div>
+                    </article>
+                  </div>
+                </div>
+              </section>
+
+              <section class="analytics-chart-grid analytics-timeline-grid" id="analytics-lifecycle">
+                <article class="analytics-chart-panel">
+                  <header><div><h3>◷ &nbsp; Avg Workflow Stage Velocity (Days)</h3><p>Actual days vs target SLAs across 21 workflow stages</p></div></header>
+                  <div class="velocity-chart">
+                    <div class="velocity-row" *ngFor="let stage of analyticsStageVelocity" tabindex="0" [attr.aria-label]="stage.label + ': ' + stage.actual + ' actual days, target ' + stage.target + ' days'" (mouseenter)="hoveredAnalyticsVelocity = stage.label" (mouseleave)="hoveredAnalyticsVelocity = null" (focus)="hoveredAnalyticsVelocity = stage.label" (blur)="hoveredAnalyticsVelocity = null">
+                      <strong>{{ stage.label }}</strong>
+                      <div class="velocity-bars"><span class="velocity-actual" [style.width.%]="stage.actual / 20 * 100"></span><span class="velocity-target" [style.width.%]="stage.target / 20 * 100"></span></div>
+                      <div class="velocity-tooltip" *ngIf="hoveredAnalyticsVelocity === stage.label">
+                        <strong>{{ stage.label }}: {{ stage.name }}</strong>
+                        <span>Avg Actual Days: {{ stage.actual }} d</span>
+                        <span>Target: {{ stage.target }} d</span>
+                        <span>Efficiency: {{ getVelocityEfficiency(stage.actual, stage.target) }}%</span>
+                      </div>
+                    </div>
+                    <div class="velocity-axis"><span>0d</span><span>5d</span><span>10d</span><span>15d</span><span>20d</span></div>
+                    <div class="velocity-legend"><span><i class="velocity-actual"></i>Actual</span><span><i class="velocity-target"></i>Target SLA</span></div>
+                  </div>
+                </article>
+
+                <article class="analytics-chart-panel quarterly-growth-panel">
+                  <header><div><h3>↗ &nbsp; Quarterly Tender Portfolio Growth</h3><p>Submitted vs won contract values per quarter in Millions SAR</p></div></header>
+                  <div class="quarterly-chart-wrap">
+                  <svg class="quarterly-growth-chart" viewBox="0 0 600 230" role="img" aria-label="Quarterly submitted and won tender values">
+                    <defs>
+                      <linearGradient id="submittedGrowthFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#078fd4" stop-opacity=".48" /><stop offset="100%" stop-color="#078fd4" stop-opacity=".04" /></linearGradient>
+                      <linearGradient id="wonGrowthFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#10b981" stop-opacity=".48" /><stop offset="100%" stop-color="#10b981" stop-opacity=".04" /></linearGradient>
+                    </defs>
+                    <line x1="40" y1="25" x2="40" y2="190" />
+                    <line x1="40" y1="190" x2="580" y2="190" />
+                    <line class="chart-grid-line" x1="40" y1="150" x2="580" y2="150" />
+                    <line class="chart-grid-line" x1="40" y1="110" x2="580" y2="110" />
+                    <line class="chart-grid-line" x1="40" y1="70" x2="580" y2="70" />
+                    <line class="chart-grid-line" x1="40" y1="30" x2="580" y2="30" />
+                    <text class="quarter-axis-label" x="34" y="193">0M</text>
+                    <text class="quarter-axis-label" x="34" y="153">{{ analyticsQuarterlyMaxScale * 0.25 | number:'1.0-0' }}M</text>
+                    <text class="quarter-axis-label" x="34" y="113">{{ analyticsQuarterlyMaxScale * 0.5 | number:'1.0-0' }}M</text>
+                    <text class="quarter-axis-label" x="34" y="73">{{ analyticsQuarterlyMaxScale * 0.75 | number:'1.0-0' }}M</text>
+                    <text class="quarter-axis-label" x="34" y="33">{{ analyticsQuarterlyMaxScale | number:'1.0-0' }}M</text>
+                    <path class="submitted-growth-area" [attr.d]="getQuarterlyGrowthArea('submitted')" />
+                    <path class="won-growth-area" [attr.d]="getQuarterlyGrowthArea('won')" />
+                    <path class="submitted-growth-line" [attr.d]="getQuarterlyGrowthLine('submitted')" />
+                    <path class="won-growth-line" [attr.d]="getQuarterlyGrowthLine('won')" />
+                    <g *ngFor="let quarter of analyticsQuarterlyGrowth; let quarterIndex = index" tabindex="0" [attr.aria-label]="quarter.quarter + ': submitted ' + quarter.submitted + ' million SAR from ' + quarter.submittedBids + ' bids; won ' + quarter.won + ' million SAR from ' + quarter.wonBids + ' tenders'" (mouseenter)="hoveredAnalyticsQuarterIndex = quarterIndex" (mouseleave)="hoveredAnalyticsQuarterIndex = null" (focus)="hoveredAnalyticsQuarterIndex = quarterIndex" (blur)="hoveredAnalyticsQuarterIndex = null">
+                      <circle [attr.cx]="50 + quarterIndex * 100" [attr.cy]="190 - quarter.submitted / analyticsQuarterlyMaxScale * 160" r="4" class="submitted-growth-point" />
+                      <circle [attr.cx]="50 + quarterIndex * 100" [attr.cy]="190 - quarter.submitted / analyticsQuarterlyMaxScale * 160" r="11" class="quarter-hover-point" />
+                    </g>
+                    <g *ngFor="let quarter of analyticsQuarterlyGrowth; let quarterIndex = index" tabindex="0" [attr.aria-label]="quarter.quarter + ': won ' + quarter.won + ' million SAR from ' + quarter.wonBids + ' tenders'" (mouseenter)="hoveredAnalyticsQuarterIndex = quarterIndex" (mouseleave)="hoveredAnalyticsQuarterIndex = null" (focus)="hoveredAnalyticsQuarterIndex = quarterIndex" (blur)="hoveredAnalyticsQuarterIndex = null">
+                      <circle [attr.cx]="50 + quarterIndex * 100" [attr.cy]="190 - quarter.won / analyticsQuarterlyMaxScale * 160" r="4" class="won-growth-point" />
+                      <circle [attr.cx]="50 + quarterIndex * 100" [attr.cy]="190 - quarter.won / analyticsQuarterlyMaxScale * 160" r="11" class="quarter-hover-point" />
+                    </g>
+                    <text class="quarter-label" *ngFor="let quarter of analyticsQuarterlyGrowth; let quarterIndex = index" [attr.x]="50 + quarterIndex * 100" y="210">{{ quarter.quarter }}</text>
+                  </svg>
+                  <div class="quarterly-growth-tooltip" *ngIf="hoveredAnalyticsQuarterIndex !== null" [style.left.%]="hoveredAnalyticsQuarterTooltipLeft" [style.top.%]="hoveredAnalyticsQuarterTooltipTop">
+                    <strong>{{ hoveredAnalyticsQuarterDetails.quarter }}</strong>
+                    <span>Submitted: {{ hoveredAnalyticsQuarterDetails.submitted }}M SAR ({{ hoveredAnalyticsQuarterDetails.submittedBids }} bids)</span>
+                    <span>Won Value: {{ hoveredAnalyticsQuarterDetails.won }}M SAR ({{ hoveredAnalyticsQuarterDetails.wonBids }} won)</span>
+                  </div>
+                  </div>
+                  <div class="quarterly-legend"><span class="submitted-legend">● Total Submitted Value</span><span class="won-legend">● Won Contract Value</span></div>
+                </article>
+              </section>
+
+              <section class="analytics-leaderboard-panel">
+                <header><div><h3>▤ &nbsp; Highest Value Tenders Portfolio Leaderboard</h3><p>Sorted view of top tender opportunities by SAR value</p></div><span>{{ filteredAnalyticsTenders.length }} Registered Bids</span></header>
+                <div class="analytics-leaderboard-scroll">
+                  <table class="analytics-leaderboard-table">
+                    <thead><tr><th>Ref ID</th><th>Tender Title</th><th>Client Authority</th><th>Sector</th><th>Status</th><th>Bid Bond</th><th>Tender Value</th></tr></thead>
+                    <tbody>
+                      <tr *ngFor="let tender of analyticsLeaderboard">
+                        <td class="analytics-reference">{{ tender.reference }}</td>
+                        <td><strong>{{ tender.title }}</strong></td>
+                        <td>{{ tender.client }}</td>
+                        <td><span class="analytics-sector-tag">{{ tender.sector }}</span></td>
+                        <td><span class="analytics-status-tag" [class]="'analytics-status-tag ' + tender.status.toLowerCase().replace(' ', '-')">{{ tender.status }}</span></td>
+                        <td class="analytics-bond-value">{{ tender.bond | number:'1.0-0' }} SAR</td>
+                        <td class="analytics-tender-value">{{ tender.value | number:'1.0-0' }} SAR</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            </section>
+          </ng-container>
+
+          <ng-template #technicalOfferOrSummary>
+          <ng-container *ngIf="selectedWorkflowTab === 'technical-offer'; else otherWorkflowSummary">
+            <section class="technical-offer-page">
+              <header class="active-tender-bar">
+                <div class="active-tender-identity">
+                  <span class="active-tender-reference">{{ selectedWorkflowTender }}</span>
+                  <div>
+                    <small>Active Tender Under Study:</small>
+                    <strong>{{ selectedWorkflowTenderDetails?.title }}</strong>
+                  </div>
+                </div>
+                <label class="tender-switcher">
+                  <span>Switch Tender:</span>
+                  <select [ngModel]="selectedWorkflowTender" (ngModelChange)="selectWorkflowTender($event)">
+                    <option *ngFor="let tender of workflowTenders" [value]="tender.reference">{{ tender.reference }} - {{ tender.title }} ({{ tender.value }})</option>
+                  </select>
+                </label>
+              </header>
+
+              <section class="technical-offer-panel">
+                <header class="technical-offer-header">
+                  <div>
+                    <h2><span>▤</span> Technical Offer Workspace &amp; Document Prep</h2>
+                    <p>Section assignments, completion tracking, pre-built template library, and PDF compilation.</p>
+                    <p class="technical-offer-notice" *ngIf="technicalOfferNotice" role="status">{{ technicalOfferNotice }}</p>
+                  </div>
+                  <div class="technical-offer-actions">
+                    <button type="button" class="generate-toc-button" (click)="downloadTechnicalOfferToc()">☷ &nbsp; Generate TOC</button>
+                    <button type="button" class="generate-pdf-button" (click)="generateTechnicalOfferPdf()">⇩ &nbsp; Generate Final PDF</button>
+                  </div>
+                </header>
+
+                <section class="technical-offer-progress">
+                  <div>
+                    <strong>Overall Technical Offer Progress: <span>{{ technicalOfferProgress }}%</span></strong>
+                    <div class="technical-progress-track" role="progressbar" [attr.aria-valuenow]="technicalOfferProgress" aria-valuemin="0" aria-valuemax="100">
+                      <span [style.width.%]="technicalOfferProgress"></span>
+                    </div>
+                  </div>
+                  <div class="technical-offer-status">
+                    <strong>✓ &nbsp; {{ completedTechnicalOfferSections }} Completed</strong>
+                    <strong>◴ &nbsp; Version: v2.4 (Archived)</strong>
+                  </div>
+                </section>
+
+                <div class="technical-offer-columns">
+                  <section class="technical-sections-list">
+                    <h3><span>☑</span> TECHNICAL OFFER SECTIONS &amp; TASK ASSIGNMENTS</h3>
+                    <article class="technical-section-card" *ngFor="let section of technicalOfferSections; let sectionIndex = index" [class.complete]="section.progress === 100" [class.selected]="selectedTechnicalOfferSectionIndex === sectionIndex" [attr.aria-current]="selectedTechnicalOfferSectionIndex === sectionIndex ? 'true' : null" (click)="selectTechnicalOfferSection(sectionIndex)">
+                      <header>
+                        <button type="button" class="technical-section-select" (click)="selectTechnicalOfferSection(sectionIndex)" [attr.aria-pressed]="selectedTechnicalOfferSectionIndex === sectionIndex">{{ section.title }}</button>
+                        <span class="technical-section-percent" [class.complete]="section.progress === 100">{{ section.progress }}%</span>
+                      </header>
+                      <div class="technical-section-meta">
+                        <button type="button" class="technical-section-owner" (click)="selectTechnicalOfferSection(sectionIndex)">♙ {{ section.owner }}</button>
+                        <label class="technical-attachment-control">
+                          <input type="file" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg" hidden (change)="onTechnicalOfferFilesSelected(section, $event)" />
+                          <span>♧ {{ section.documents.length }} Attached Docs</span>
+                        </label>
+                      </div>
+                      <div class="technical-section-slider">
+                        <input type="range" min="0" max="100" step="5" [(ngModel)]="section.progress" (ngModelChange)="scheduleWorkflowSave()" [attr.aria-label]="'Completion for ' + section.title" />
+                      </div>
+                      <details class="technical-document-list">
+                        <summary>View attached documents</summary>
+                        <ul><li *ngFor="let document of section.documents">{{ document }}</li></ul>
+                      </details>
+                    </article>
+                  </section>
+
+                  <aside class="technical-template-panel">
+                    <header class="technical-template-heading">
+                      <strong><span>▣</span> Template &amp; Certificate Preview</strong>
+                      <small>PREVIEW</small>
+                    </header>
+
+                    <div class="technical-template-content">
+                      <label class="template-field-label">TEMPLATE NAME:</label>
+                      <input *ngIf="technicalOfferTemplateEditing" class="template-name-input" type="text" [(ngModel)]="activeTechnicalOfferTemplate.name" aria-label="Template name" />
+                      <strong *ngIf="!technicalOfferTemplateEditing" class="template-name-preview">{{ activeTechnicalOfferTemplate.name }}</strong>
+
+                      <label class="template-field-label">Sample Approved Draft:</label>
+                      <textarea *ngIf="technicalOfferTemplateEditing" class="template-draft-editor" [(ngModel)]="activeTechnicalOfferTemplate.draft" aria-label="Approved draft"></textarea>
+                      <p *ngIf="!technicalOfferTemplateEditing" class="template-draft-preview">{{ activeTechnicalOfferTemplate.draft }}</p>
+
+                      <div class="linked-certificates-heading">LINKED CERTIFICATES:</div>
+                      <div class="linked-certificate" *ngFor="let certificate of activeTechnicalOfferTemplate.certificates" dir="rtl">
+                        <strong>{{ certificate.name }}</strong>
+                        <span>{{ certificate.status }}</span>
+                      </div>
+                    </div>
+
+                    <footer class="technical-template-footer">
+                      <span *ngIf="technicalOfferTemplateSaved" class="template-saved-message">Template saved</span>
+                      <button *ngIf="!technicalOfferTemplateEditing" type="button" (click)="technicalOfferTemplateEditing = true; activeTechnicalOfferTemplate.saved = false">Edit &amp; Save Template Draft</button>
+                      <div *ngIf="technicalOfferTemplateEditing" class="template-editor-actions">
+                        <button type="button" class="save-template-button" (click)="saveTechnicalOfferTemplate()">Save Draft</button>
+                        <button type="button" class="cancel-template-button" (click)="technicalOfferTemplateEditing = false">Cancel</button>
+                      </div>
+                    </footer>
+                  </aside>
+                </div>
+              </section>
+            </section>
+          </ng-container>
+
+          <ng-template #otherWorkflowSummary>
+          <div class="workflow-detail-panel">
+            <div class="detail-header">
+              <div>
+                <p class="detail-label">Current section</p>
+                <h2>{{ selectedWorkflowTitle }}</h2>
+              </div>
+              <span class="detail-badge">{{ selectedWorkflowBadge }}</span>
+            </div>
+
+            <div class="detail-grid">
+              <div class="detail-card accent" *ngFor="let item of selectedWorkflowSummary">
+                <span class="card-dot"></span>
+                <strong>{{ item }}</strong>
+              </div>
+            </div>
+          </div>
+          </ng-template>
+          </ng-template>
+          </ng-template>
+        </ng-template>
+      </ng-template>
+
+    </section>
+
+
+      <!-- =========================================================
+           REGISTER NEW TENDER NOTICE MODAL
+           ========================================================= -->
+      <div
+        class="register-tender-overlay"
+        [class.open]="showRegisterTenderModal">
+
+        <div class="register-tender-modal">
+
+          <!-- MODAL HEADER -->
+          <header class="register-modal-header">
+
+            <div class="register-header-left">
+
+              <div class="register-header-icon">▤</div>
+
+              <div>
+                <div class="register-title-row">
+                  <h2>{{ isEditingTender ? 'Edit Tender Notice' : 'Register New Tender Notice' }}</h2>
+                  <span class="register-reference">{{ isEditingTender ? editTenderReference : 'REF-2026-NEW' }}</span>
+                </div>
+
+                <p>
+                  Complete tender notice metadata, RFP criteria, 2% initial bond,
+                  and timeline dates.
+                </p>
+              </div>
+
+            </div>
+
+            <button
+              type="button"
+              class="register-close-btn"
+              (click)="closeRegisterTenderModal()">
+              ×
+            </button>
+
+          </header>
+
+
+          <!-- QUICK PREFILL -->
+          <section class="quick-prefill">
+
+            <div class="quick-prefill-title">
+              <span>⚡</span>
+              <strong>Quick Prefill Templates:</strong>
+            </div>
+
+            <div class="quick-prefill-buttons">
+
+              <button type="button" (click)="applyEtimadTemplate()">
+                🏛 Etimad Notice
+              </button>
+
+              <button type="button" (click)="applyAramcoTemplate()">
+                📘 Aramco Subcontract
+              </button>
+
+              <button type="button" (click)="applyRoyalCommissionTemplate()">
+                👑 Royal Commission Notice
+              </button>
+
+            </div>
+
+          </section>
+
+
+          <!-- RFP UPLOAD -->
+          <section class="rfp-upload-section">
+
+            <div class="rfp-upload-icon">
+              ⇧
+            </div>
+
+            <div class="rfp-upload-text">
+
+              <strong>
+                Extract Tender Notice Data Automatically from RFP Document:
+              </strong>
+
+              <span>
+                Drop RFP file or BOQ document for instant metadata parsing
+              </span>
+
+            </div>
+
+            <label class="rfp-upload-btn">
+
+              ⇧
+              Upload RFP File
+
+              <input
+                type="file"
+                accept=".pdf,.doc,.docx,.xls,.xlsx"
+                hidden
+                (change)="onRfpFileSelected($event)"
+              />
+
+            </label>
+
+          </section>
+
+
+          <!-- TABS -->
+          <nav class="register-tabs">
+
+            <button
+              type="button"
+              class="register-tab"
+              [class.active]="registerTenderTab === 1"
+              (click)="setRegisterTenderTab(1)">
+
+              <span>▤</span>
+              <strong>1.1. Tender Metadata</strong>
+
+            </button>
+
+
+            <button
+              type="button"
+              class="register-tab"
+              [class.active]="registerTenderTab === 2"
+              (click)="setRegisterTenderTab(2)">
+
+              <span>◴</span>
+              <strong>2.2. Budget &amp; 2% Bond</strong>
+
+            </button>
+
+
+            <button
+              type="button"
+              class="register-tab"
+              [class.active]="registerTenderTab === 3"
+              (click)="setRegisterTenderTab(3)">
+
+              <span>◷</span>
+              <strong>3.3. Timeline Dates</strong>
+
+            </button>
+
+
+            <button
+              type="button"
+              class="register-tab"
+              [class.active]="registerTenderTab === 4"
+              (click)="setRegisterTenderTab(4)">
+
+              <span>♢</span>
+              <strong>4.4. Risk &amp; Supervision</strong>
+
+            </button>
+
+          </nav>
+
+
+          <!-- MODAL BODY -->
+          <div class="register-modal-body">
+
+
+            <!-- TAB 1 : TENDER METADATA -->
+            <section
+              class="register-tab-content"
+              *ngIf="registerTenderTab === 1">
+
+              <div class="register-form-grid two-columns">
+
+                <div class="register-field">
+
+                  <label>
+                    Tender Reference Number
+                    <span>*</span>
+                  </label>
+
+                  <input
+                    type="text"
+                    [(ngModel)]="newTender.referenceNumber"
+                    [disabled]="isEditingTender"
+                    placeholder="ETMD-2026-8841"
+                  />
+
+                </div>
+
+
+                <div class="register-field">
+
+                  <label>
+                    Tender Title (Ar)
+                    <span>*</span>
+                  </label>
+
+                  <input
+                    type="text"
+                    dir="rtl"
+                    [(ngModel)]="newTender.titleAr"
+                    placeholder="مشروع إنشاء مركز الخدمات والمستودعات الصناعية - المرحلة الأولى"
+                  />
+
+                </div>
+
+              </div>
+
+
+              <div class="register-field">
+
+                <label>
+                  Tender Title (En)
+                  <span>*</span>
+                </label>
+
+                <input
+                  type="text"
+                  [(ngModel)]="newTender.titleEn"
+                  placeholder="Construction of Industrial Logistics Hub & Warehouse Facility"
+                />
+
+              </div>
+
+
+              <div class="register-field client-master-field">
+
+                <div class="register-label-row">
+
+                  <label>
+                    Select Owning Client from Master Settings
+                  </label>
+
+                  <button type="button" (click)="applyMasterClientSelection()">
+                    Auto-populates
+                  </button>
+
+                </div>
+
+                <select
+                  [(ngModel)]="newTender.masterClient"
+                  (ngModelChange)="onMasterClientChange($event)"
+                >
+
+                  <option value="" disabled>
+                    Select Owning Client --
+                  </option>
+
+                  <option *ngFor="let client of masterClientOptions" [value]="client.value">
+                    {{ client.en }}
+                  </option>
+
+                </select>
+
+              </div>
+
+
+              <div class="register-form-grid three-columns">
+
+                <div class="register-field">
+
+                  <label>
+                    Owning Client (Ar)
+                    <span>*</span>
+                  </label>
+
+                  <input
+                    type="text"
+                    dir="rtl"
+                    [(ngModel)]="newTender.clientAr"
+                    placeholder="الهيئة الملكية للجبيل وينبع"
+                  />
+
+                </div>
+
+
+                <div class="register-field">
+
+                  <label>
+                    Owning Client (En)
+                    <span>*</span>
+                  </label>
+
+                  <input
+                    type="text"
+                    [(ngModel)]="newTender.clientEn"
+                    placeholder="Royal Commission for Jubail & Yanbu"
+                  />
+
+                </div>
+
+
+                <div class="register-field">
+
+                  <label>Platform</label>
+
+                  <select [(ngModel)]="newTender.platform">
+
+                    <option value="Etimad Platform">
+                      Etimad Platform
+                    </option>
+
+                    <option value="Saudi Aramco Portal">
+                      Saudi Aramco Portal
+                    </option>
+
+                    <option value="Royal Commission Portal">
+                      Royal Commission Portal
+                    </option>
+
+                    <option value="NEOM Supplier Portal">
+                      NEOM Supplier Portal
+                    </option>
+
+                    <option value="Private Sector Portal">
+                      Private Sector Portal
+                    </option>
+
+                    <option value="SABIC E-Procurement">
+                      SABIC E-Procurement
+                    </option>
+
+                  </select>
+
+                </div>
+
+              </div>
+
+
+              <div class="register-form-grid three-columns">
+
+                <div class="register-field">
+
+                  <label>Tender Category</label>
+
+                  <select [(ngModel)]="newTender.category">
+
+                    <option value="Public Tender">
+                      Public Tender
+                    </option>
+
+                    <option value="Limited Tender">
+                      Limited Tender
+                    </option>
+
+                    <option value="Direct Purchase">
+                      Direct Purchase
+                    </option>
+
+                    <option value="Frame Agreement">
+                      Frame Agreement
+                    </option>
+
+                    <option value="Fast-Track RFP">
+                      Fast-Track RFP
+                    </option>
+
+                  </select>
+
+                </div>
+
+
+                <div class="register-field">
+
+                  <label>Project Location</label>
+
+                  <select [(ngModel)]="newTender.location">
+
+                    <option value="Riyadh - Central Region">
+                      Riyadh - Central Region
+                    </option>
+
+                    <option value="Jubail Industrial City">
+                      Jubail Industrial City
+                    </option>
+
+                    <option value="Yanbu Industrial City">
+                      Yanbu Industrial City
+                    </option>
+
+                    <option value="Ras Tanura - Eastern Province">
+                      Ras Tanura - Eastern Province
+                    </option>
+
+                    <option value="Dammam &amp; Khobar">
+                      Dammam &amp; Khobar
+                    </option>
+
+                    <option value="Jeddah - Western Region">
+                      Jeddah - Western Region
+                    </option>
+
+                    <option value="NEOM - Tabuk">
+                      NEOM - Tabuk
+                    </option>
+
+                    <option value="Maku &amp; Holy Sites">
+                      Maku &amp; Holy Sites
+                    </option>
+
+                    <option value="Madina">
+                      Madina
+                    </option>
+
+                  </select>
+
+                </div>
+
+
+                <div class="register-field">
+
+                  <label>Sector</label>
+
+                  <select [(ngModel)]="newTender.sector">
+
+                    <option value="Infrastructure">
+                      Infrastructure
+                    </option>
+
+                    <option value="Construction">
+                      Construction
+                    </option>
+
+                    <option value="Manufacturing">
+                      Manufacturing
+                    </option>
+
+                    <option value="Energy &amp; Utilities">
+                      Energy &amp; Utilities
+                    </option>
+
+                    <option value="Operation &amp; Maintenance">
+                      Operation &amp; Maintenance
+                    </option>
+
+                  </select>
+
+                </div>
+
+              </div>
+
+
+              <div class="register-field">
+
+                <label>Scope Description</label>
+
+                <textarea
+                  rows="3"
+                  [(ngModel)]="newTender.scopeDescription"
+                  placeholder="Enter tender scope description...">
+                </textarea>
+
+              </div>
+
+            </section>
+
+
+            <!-- TAB 2 : BUDGET -->
+            <section
+              class="register-tab-content budget-tab-content"
+              *ngIf="registerTenderTab === 2">
+
+              <div class="bond-calculation-banner">
+                <div class="bond-banner-icon">▦</div>
+                <div class="bond-banner-copy">
+                  <strong>Automatic 2% Initial Guarantee Bond Calculation:</strong>
+                  <span>Calculated at 2% of total estimated tender value automatically.</span>
+                </div>
+                <div class="bond-banner-total">
+                  <span>Required Bond:</span>
+                  <strong>{{ calculatedInitialBond | number:'1.0-0' }} SAR</strong>
+                </div>
+              </div>
+
+              <div class="register-form-grid two-columns budget-fields-grid">
+
+                <div class="register-field">
+
+                  <label>Estimated Project Value (SAR)</label>
+
+                  <input
+                    type="number"
+                    [(ngModel)]="newTender.estimatedValue"
+                    min="0"
+                    step="any"
+                    placeholder="0"
+                  />
+
+                </div>
+
+
+                <div class="register-field">
+
+                  <label>Initial Guarantee (SAR)</label>
+
+                  <input
+                    type="number"
+                    [ngModel]="calculatedInitialBond"
+                    readonly
+                    aria-label="Calculated initial guarantee bond in SAR"
+                  />
+
+                </div>
+
+                <div class="register-field">
+                  <label>RFP Document Cost (SAR)</label>
+                  <input
+                    type="number"
+                    [(ngModel)]="newTender.rfpDocumentCost"
+                    min="0"
+                    step="any"
+                    placeholder="0"
+                  />
+                </div>
+
+                <div class="register-field">
+                  <label>Execution Duration (Months)</label>
+                  <input
+                    type="number"
+                    [(ngModel)]="newTender.executionDurationMonths"
+                    min="1"
+                    step="1"
+                    placeholder="12"
+                  />
+                </div>
+
+              </div>
+
+            </section>
+
+
+            <!-- TAB 3 : TIMELINE -->
+            <section
+              class="register-tab-content timeline-tab-content"
+              *ngIf="registerTenderTab === 3">
+
+              <div class="timeline-alert-banner">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <rect x="3" y="5" width="18" height="16" rx="2" />
+                  <path d="M16 3v4M8 3v4M3 10h18" />
+                </svg>
+                <span>RFP Key Dates - Automatic alerts will trigger 48 hours before submission deadline.</span>
+              </div>
+
+              <div class="register-form-grid two-columns timeline-date-grid">
+
+                <div class="register-field">
+                  <label>RFP Purchase Date</label>
+                  <input
+                    type="date"
+                    [(ngModel)]="newTender.publicationDate"
+                  />
+                </div>
+
+                <div class="register-field">
+                  <label>Site Visit Date</label>
+                  <input
+                    type="date"
+                    [(ngModel)]="newTender.siteVisitDate"
+                  />
+                </div>
+
+                <div class="register-field">
+                  <label>Inquiries Deadline</label>
+                  <input
+                    type="date"
+                    [(ngModel)]="newTender.inquiriesDeadline"
+                  />
+                </div>
+
+                <div class="register-field">
+                  <label>Submission Deadline</label>
+                  <input
+                    type="date"
+                    [(ngModel)]="newTender.submissionDeadline"
+                  />
+                </div>
+
+                <div class="register-field timeline-full-width">
+                  <label>Envelope Opening Date</label>
+                  <input
+                    type="date"
+                    [(ngModel)]="newTender.envelopeOpeningDate"
+                  />
+                </div>
+              </div>
+
+            </section>
+
+
+            <!-- TAB 4 : RISK -->
+            <section
+              class="register-tab-content risk-tab-content"
+              *ngIf="registerTenderTab === 4">
+
+              <div class="register-form-grid three-columns risk-fields-grid">
+                <div class="register-field">
+                  <label>Responsible Manager</label>
+                  <select [(ngModel)]="newTender.responsibleManager">
+                    <option *ngFor="let manager of responsibleManagerOptions" [value]="manager">
+                      {{ manager }}
+                    </option>
+                  </select>
+                </div>
+
+                <div class="register-field">
+                  <label>Win Probability (%)</label>
+                  <input
+                    type="number"
+                    [(ngModel)]="newTender.winProbability"
+                    min="0"
+                    max="100"
+                    step="1"
+                  />
+                </div>
+
+                <div class="register-field">
+                  <label>Risk Level</label>
+                  <select [(ngModel)]="newTender.riskLevel">
+                    <option value="Low">Low (منخفض)</option>
+                    <option value="Medium">Medium (متوسط)</option>
+                    <option value="High">High (مرتفع)</option>
+                    <option value="Critical">Critical (حرج)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="register-field risk-status-field">
+                <label>Initial Status</label>
+                <div class="risk-status-options" role="group" aria-label="Initial tender status">
+                  <button
+                    *ngFor="let status of riskStatusOptions"
+                    type="button"
+                    [class.active]="newTender.initialStatus === status"
+                    [attr.aria-pressed]="newTender.initialStatus === status"
+                    (click)="setInitialStatus(status)"
+                  >
+                    {{ status }}
+                  </button>
+                </div>
+              </div>
+
+            </section>
+
+          </div>
+
+
+          <!-- MODAL FOOTER -->
+          <div class="register-tender-footer">
+
+            <p class="register-tender-error" *ngIf="registerTenderError" role="alert">
+              {{ registerTenderError }}
+            </p>
+
+            <div class="register-tender-footer-note">
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M12 2a10 10 0 1 0 10 10" />
+                <path d="M12 6v6l4 2" />
+                <path d="M18 2v4" />
+                <path d="M16 4h4" />
+              </svg>
+
+              <span>
+                Notice will immediately activate across all 5 tender sub-modules
+              </span>
+            </div>
+
+            <div class="register-tender-footer-actions">
+              <button
+                type="button"
+                class="register-tender-cancel-btn"
+                (click)="closeRegisterTenderModal()"
+              >
+                Cancel
+              </button>
+
+              <button
+                type="button"
+                class="register-tender-save-btn"
+                (click)="createTenderNotice()"
+              >
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
+                  <polyline points="17 21 17 13 7 13 7 21" />
+                  <polyline points="7 3 7 8 15 8" />
+                </svg>
+
+                <span>{{ isEditingTender ? 'Update Tender Changes' : 'Save & Register Notice' }}</span>
+              </button>
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+  <!-- ================= TENDER QUICK VIEW MODAL ================= -->
+  <div class="tender-quickview-overlay" [class.open]="showTenderQuickViewModal" (click)="closeTenderQuickView()">
+    <div class="tender-quickview-container" (click)="$event.stopPropagation()" *ngIf="selectedQuickViewTender">
+      <header class="quickview-header">
+        <div class="quickview-identity">
+          <div class="header-top-row">
+            <span class="quickview-reference">{{ selectedQuickViewTender.reference }}</span>
+            <span class="quickview-badge"><span class="icon">👁</span> <span class="lock">🔒</span> Read-Only View</span>
+            <span class="quickview-status">{{ selectedQuickViewTender.status }}</span>
+          </div>
+          <h2>{{ selectedQuickViewTender.title }}</h2>
+        </div>
+        <button type="button" class="quickview-close" (click)="closeTenderQuickView()">✕</button>
+      </header>
+
+      <div class="quickview-body">
+        <section class="quickview-banner">
+          <div class="banner-content">
+            <div class="banner-icon">👁</div>
+            <div class="banner-text">
+              <h3>Tender Data (Read-Only Mode)</h3>
+              <p>Review tender specifications, or choose to update or delete</p>
+            </div>
+          </div>
+          <div class="banner-actions">
+            <button type="button" class="banner-btn edit" (click)="editTenderFromPipeline(selectedQuickViewTender, $event); closeTenderQuickView()">
+              <span>📝</span> Edit
+            </button>
+            <button type="button" class="banner-btn delete" (click)="deleteTenderFromPipeline(selectedQuickViewTender, $event); closeTenderQuickView()">
+              <span>🗑</span> Delete
+            </button>
+          </div>
+        </section>
+
+        <section class="quickview-summary-card">
+          <div class="summary-grid">
+            <div class="summary-item">
+              <label>Client:</label>
+              <strong>{{ selectedQuickViewTender.clientAuthority }}</strong>
+            </div>
+            <div class="summary-item align-right">
+              <label>Estimated Value:</label>
+              <strong class="value-text">{{ selectedQuickViewTender.tenderValue | number:'1.0-0' }} {{ selectedQuickViewTender.currency }}</strong>
+            </div>
+            <div class="summary-item">
+              <label>Bid Guarantee (2%):</label>
+              <strong>{{ selectedQuickViewTender.bidBond | number:'1.0-0' }} {{ selectedQuickViewTender.currency }}</strong>
+            </div>
+            <div class="summary-item align-right">
+              <label>Submission Deadline:</label>
+              <strong>2026-08-20</strong>
+            </div>
+            <div class="summary-item">
+              <label>Location:</label>
+              <strong>Riyadh</strong>
+            </div>
+            <div class="summary-item align-right">
+              <label>Sector:</label>
+              <strong>{{ selectedQuickViewTender.sector }}</strong>
+            </div>
+          </div>
+        </section>
+
+        <section class="quickview-scope-section">
+          <header class="section-header">
+            <h3>SCOPE OF WORK & SPECIFICATIONS:</h3>
+          </header>
+          <div class="scope-content">
+            <p>{{ selectedQuickViewTender.title }} installation, server deployment, and fiber networks.</p>
+          </div>
+        </section>
+
+        <section class="quickview-actions-section">
+          <header class="section-header">
+            <h3>MANAGE TENDER FILES</h3>
+          </header>
+          <div class="actions-grid">
+            <button type="button" class="action-btn" (click)="navigateToTenderSection('workflow-stages')">
+              <span>21 Stage Workflow</span>
+              <span class="arrow">←</span>
+            </button>
+            <button type="button" class="action-btn" (click)="navigateToTenderSection('decision-matrix')">
+              <span>Decision Matrix</span>
+              <span class="arrow">←</span>
+            </button>
+            <button type="button" class="action-btn" (click)="navigateToTenderSection('boq-pricing')">
+              <span>BOQ Pricing Engine</span>
+              <span class="arrow">←</span>
+            </button>
+            <button type="button" class="action-btn" (click)="navigateToTenderSection('technical-offer')">
+              <span>Technical Offer</span>
+              <span class="arrow">←</span>
+            </button>
+          </div>
+        </section>
+
+        <section class="quickview-ai-section">
+          <div class="ai-header">
+            <span class="ai-icon">✨</span>
+            <h3>Tender Intelligence</h3>
+          </div>
+          <p class="quickview-intelligence-note">Analysis uses saved tender and BOQ records. Backend-calculated prices remain authoritative; external market comparison is shown only when verifiable sources are available.</p>
+          <div class="ai-actions-grid">
+            <button type="button" class="ai-btn" (click)="analyzeQuickViewTenderRisk()" [disabled]="quickViewIntelligenceLoading">
+              {{ quickViewIntelligenceLoading && quickViewIntelligenceMode === 'risk' ? 'Analyzing Risk & Feasibility…' : 'Analyze Risk & Feasibility' }}
+            </button>
+            <button type="button" class="ai-btn" (click)="estimateQuickViewTenderCost()" [disabled]="quickViewIntelligenceLoading">
+              {{ quickViewIntelligenceLoading && quickViewIntelligenceMode === 'cost' ? 'Estimating Cost Sheet…' : 'Estimate Cost Sheet' }}
+            </button>
+          </div>
+          <p class="quickview-intelligence-error" *ngIf="quickViewIntelligenceError" role="alert">{{ quickViewIntelligenceError }}</p>
+
+          <section class="quickview-intelligence-results" *ngIf="quickViewReportData">
+            <app-ai-report-preview [report]="quickViewReportData" />
+          </section>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  </main>
+
+  <div class="boq-dialog-backdrop" *ngIf="boqItemModalOpen" (click)="closeBoqItemModal()">
+    <section class="boq-item-dialog" [class.edit-mode]="boqItemModalMode === 'edit'" [class.add-mode]="boqItemModalMode === 'add'" role="dialog" aria-modal="true" aria-labelledby="boq-item-dialog-title" (click)="$event.stopPropagation()">
+      <header class="boq-item-dialog-header">
+        <div class="boq-item-dialog-icon">{{ boqItemModalMode === 'edit' ? '✎' : '+' }}</div>
+        <div><h2 id="boq-item-dialog-title">{{ boqItemModalMode === 'edit' ? 'Edit BOQ Line Item (' + boqEditingOriginalId + ')' : 'Add BOQ Line Item Notice' }}</h2><p *ngIf="boqItemModalMode === 'edit'">Update item details, direct costs, and offer components</p></div>
+        <button type="button" (click)="closeBoqItemModal()" aria-label="Close add item dialog">×</button>
+      </header>
+      <form class="boq-item-form" (ngSubmit)="saveBoqItem()">
+        <div class="boq-item-form-grid">
+          <label>Item Number<input name="boqItemId" type="text" [(ngModel)]="boqItemForm.id" placeholder="5.01" required /></label>
+          <label>Unit
+            <select name="boqItemUnit" [(ngModel)]="boqItemForm.unit" required>
+              <option *ngFor="let unit of boqItemUnits" [value]="unit.value">{{ unit.label }}</option>
+            </select>
+          </label>
+          <label>Quantity<input name="boqItemQuantity" type="number" min="0.01" step="any" [(ngModel)]="boqItemForm.quantity" required /></label>
+          <label class="boq-item-description-field">Description (Ar)
+            <textarea name="boqItemDescription" dir="rtl" [(ngModel)]="boqItemForm.description" placeholder="أدخل وصف البند باللغة العربية" required></textarea>
+          </label>
+          <label>Specialty Category
+            <select name="boqItemSpecialty" [(ngModel)]="boqItemForm.specialty" required>
+              <option *ngFor="let specialty of boqSpecialties.slice(1)" [value]="specialty">{{ specialty === 'Ready-Mix Concrete' ? 'Ready-Mix Concrete C50/C60' : specialty }}</option>
+            </select>
+          </label>
+          <label>Linked Supplier
+            <select name="boqItemVendor" [(ngModel)]="boqItemForm.vendor" required>
+              <option *ngFor="let vendor of boqVendors" [value]="vendor">{{ vendor }}</option>
+            </select>
+          </label>
+        </div>
+        <fieldset class="boq-direct-costs">
+          <legend>Unit Direct Cost &amp; Offer Components (SAR):</legend>
+          <label><span>Material</span><input name="boqMaterialCost" type="number" min="0" step="any" [(ngModel)]="boqItemForm.materialCost" required /></label>
+          <label><span>Labor</span><input name="boqLaborCost" type="number" min="0" step="any" [(ngModel)]="boqItemForm.laborCost" required /></label>
+          <label><span>Equipment</span><input name="boqEquipmentCost" type="number" min="0" step="any" [(ngModel)]="boqItemForm.equipmentCost" required /></label>
+          <label *ngIf="boqItemModalMode === 'edit'"><span>Profit %</span><input name="boqProfitPercent" type="number" min="0" max="500" step="any" [(ngModel)]="boqItemForm.profitPercent" required /></label>
+        </fieldset>
+        <p class="boq-dialog-error" *ngIf="boqProposalError" role="alert">{{ boqProposalError }}</p>
+        <footer class="boq-item-dialog-footer">
+          <button type="button" class="boq-cancel-button" (click)="closeBoqItemModal()">Cancel</button>
+          <button type="submit" class="boq-save-button">{{ boqItemModalMode === 'edit' ? '✓ Save Changes' : 'Add Item' }}</button>
+        </footer>
+      </form>
+    </section>
+  </div>
+
+  <div class="boq-dialog-backdrop boq-proposal-backdrop" *ngIf="showBoqProposalPreview" (click)="showBoqProposalPreview = false">
+    <section class="boq-proposal-dialog" role="dialog" aria-modal="true" aria-labelledby="boq-proposal-title" (click)="$event.stopPropagation()">
+      <header class="boq-proposal-toolbar">
+        <div class="boq-proposal-toolbar-title">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l5 5v13H6z"></path><path d="M14 3v6h6M9 14h8M9 18h8"></path></svg>
+          <h2 id="boq-proposal-title">Official Commercial &amp; Financial Proposal</h2>
+        </div>
+        <div class="boq-proposal-actions">
+          <button type="button" class="boq-download-pdf" (click)="downloadBoqProposalPdf()" [disabled]="boqPdfExporting" title="Download proposal PDF">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"></path><path d="M5 17v3h14v-3"></path></svg>{{ boqPdfExporting ? 'Generating PDF…' : 'Download PDF' }}
+          </button>
+          <button type="button" class="boq-print-proposal" (click)="printBoqProposal()">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"></path><path d="M7 14h10v7H7zM17 11h.01"></path></svg>Print
+          </button>
+          <button type="button" class="boq-export-excel" (click)="exportBoqProposal()">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h10l4 4v14H5zM14 3v5h5"></path><path d="m8 12 4 6m0-6-4 6"></path></svg>Export Excel
+          </button>
+          <button type="button" class="boq-proposal-close" (click)="showBoqProposalPreview = false" aria-label="Close proposal preview">×</button>
+        </div>
+      </header>
+      <p class="boq-pdf-export-error" *ngIf="boqPdfExportError" role="alert">{{ boqPdfExportError }}</p>
+      <div class="boq-proposal-scroll">
+        <article class="boq-proposal-document">
+          <header class="boq-document-company">
+            <div class="boq-document-company-name" dir="rtl">
+              <h3>شركة المقاولات والحلول الهندسية السعودية</h3>
+              <strong>Saudi Contracting &amp; Engineering Solutions Co.</strong>
+              <span>سجل تجاري: 1010884920 | تصنيف المقاولين: الدرجة الأولى</span>
+            </div>
+            <div class="boq-document-contact" dir="rtl">
+              <strong>رقم العرض: {{ boqProposalReference }}</strong>
+              <span>التاريخ: {{ boqProposalDate | date:'dd-MM-yyyy' }}</span>
+              <span>الصلاحية: 90 يوماً</span>
+            </div>
+          </header>
+          <div class="boq-document-rule"></div>
+          <section class="boq-document-subject">
+            <strong>Subject: Financial Offer &amp; BOQ Proposal</strong>
+            <div dir="rtl"><span>مستند رسمي معتمد</span><strong>المنافسة: {{ selectedWorkflowTenderDetails?.title || 'IT Infrastructure Tender' }}</strong></div>
+          </section>
+          <h3 class="boq-document-table-heading">Itemized BOQ Pricing Table:</h3>
+          <table class="boq-proposal-table" dir="ltr">
+            <thead><tr><th>#</th><th>الوصف</th><th>الكمية</th><th>الوحدة</th><th>سعر الوحدة<br />(ر.س)</th><th>الإجمالي<br />(ر.س)</th></tr></thead>
+            <tbody>
+              <tr *ngFor="let item of boqItems">
+                <td>{{ item.id }}</td><td dir="rtl">{{ getBoqProposalDescription(item) }}</td><td>{{ item.quantity | number:'1.0-2' }}</td><td dir="rtl">{{ getBoqProposalUnit(item) }}</td>
+                <td>{{ getBoqSellingUnit(item) | number:'1.2-2' }}</td><td>{{ getBoqLineTotal(item) | number:'1.0-0' }}</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="boq-document-totals" dir="ltr">
+            <div><span>إجمالي العرض المالي الصافي (بدون ضريبة):</span><strong>{{ boqTotalBidValue | number:'1.0-0' }} SAR</strong></div>
+            <div><span>ضريبة القيمة المضافة (15%):</span><strong>{{ boqVat | number:'1.0-0' }} SAR</strong></div>
+            <div class="boq-document-grand-total"><span>الإجمالي الكلي النهائي شامل الضريبة:</span><strong>{{ boqTotalBidValue + boqVat | number:'1.0-0' }} SAR</strong></div>
+          </div>
+          <section class="boq-document-terms" dir="rtl">
+            <h4>الشروط والأحكام الفنية والمالية:</h4>
+            <ol>
+              <li>الأسعار شاملة كافة أعمال العمالة والمعدات، الخدمات الهندسية، والخدمات اللوجستية.</li>
+              <li>يتم إرفاق الضمان البنكي الابتدائي بنسبة (1%) طبقاً لمتطلبات نظام المنافسات الحكومية.</li>
+              <li>مدة تنفيذ المشروع طبقاً للبرنامج الزمني المرفق بالعرض الفني.</li>
+            </ol>
+          </section>
+          <footer class="boq-document-signatures" dir="ltr">
+            <div><strong>إعداد مهندس التسعير والتكلفة</strong><span>الاسم: م. عبدالعزيز آل جمعان</span><span>التوقيع: ______________</span></div>
+            <div class="boq-document-stamp"><strong>ختم الشركة الرسمي</strong><span>[ S.C.E.S SEAL ]</span></div>
+            <div><strong>اعتماد المدير العام</strong><span>الاسم: م. حبيب العتيبي</span><span>التوقيع: ______________</span></div>
+          </footer>
+        </article>
+      </div>
+    </section>
+  </div>
+
+</div>

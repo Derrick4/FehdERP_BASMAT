@@ -1,0 +1,77 @@
+<section class="settings-page" aria-labelledby="settings-title">
+  <header class="settings-page-heading">
+    <div>
+      <span class="settings-eyebrow">PREFERENCES</span>
+      <h1 id="settings-title">Application Settings</h1>
+      <p>Manage the appearance and behavior of your BASMAT OS workspace.</p>
+    </div>
+  </header>
+
+  <p *ngIf="loading" class="settings-status" role="status">Loading your settings...</p>
+  <p *ngIf="loadError" class="settings-error" role="alert">{{ loadError }}</p>
+
+  <div class="settings-sections">
+    <section class="settings-card" aria-labelledby="appearance-heading">
+      <div class="settings-card-heading">
+        <span class="settings-icon material-symbols-outlined" aria-hidden="true">palette</span>
+        <div>
+          <h2 id="appearance-heading">Appearance</h2>
+          <p>Choose the color theme used across the application.</p>
+        </div>
+      </div>
+      <label class="settings-control">
+        <span>
+          <strong>Color theme</strong>
+          <small>Applies to the full workspace.</small>
+        </span>
+        <select [value]="theme" (change)="setTheme($event)" aria-label="Color theme">
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select>
+      </label>
+    </section>
+
+    <section class="settings-card" aria-labelledby="language-heading">
+      <div class="settings-card-heading">
+        <span class="settings-icon material-symbols-outlined" aria-hidden="true">language</span>
+        <div>
+          <h2 id="language-heading">Language &amp; direction</h2>
+          <p>Set the document language and reading direction.</p>
+        </div>
+      </div>
+      <label class="settings-control">
+        <span>
+          <strong>Workspace language</strong>
+          <small>Arabic switches the page layout to right-to-left.</small>
+        </span>
+        <select [value]="language" (change)="setLanguage($event)" aria-label="Workspace language">
+          <option value="en">English (LTR)</option>
+          <option value="ar">Arabic (RTL)</option>
+        </select>
+      </label>
+      <p class="settings-note">Some module content is currently available in English only.</p>
+    </section>
+
+    <section class="settings-card" aria-labelledby="notifications-heading">
+      <div class="settings-card-heading">
+        <span class="settings-icon material-symbols-outlined" aria-hidden="true">notifications</span>
+        <div>
+          <h2 id="notifications-heading">Notifications</h2>
+          <p>Choose which notification indicators are shown in the top bar.</p>
+        </div>
+      </div>
+      <label class="notification-setting">
+        <span>
+          <strong>Show notification badge</strong>
+          <small>Display the notification count on the top-bar bell.</small>
+        </span>
+        <input
+          type="checkbox"
+          [checked]="showNotificationBadge"
+          (change)="setNotificationBadge($event)"
+          aria-label="Show notification badge">
+      </label>
+    </section>
+  </div>
+  <p class="settings-footer">Settings are saved to your account and apply across the workspace.</p>
+</section>

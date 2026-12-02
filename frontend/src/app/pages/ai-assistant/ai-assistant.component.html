@@ -1,0 +1,113 @@
+<section class="assistant-workspace" aria-label="AI assistant">
+  <aside class="prompt-library">
+    <header class="library-intro">
+      <span class="eyebrow">Bespoke executive actions</span>
+      <p>Deploy specialized enterprise-grade templates instantly.</p>
+    </header>
+
+    <div class="prompt-list" aria-label="Suggested prompts">
+      <button
+        *ngFor="let prompt of prompts"
+        type="button"
+        class="prompt-card"
+        [disabled]="!canUseAssistant || isLoading"
+        (click)="selectPrompt(prompt.text)">
+        <span class="prompt-icon material-symbols-outlined" [ngClass]="prompt.accent" aria-hidden="true">{{ prompt.icon }}</span>
+        <span class="prompt-copy">
+          <strong>{{ prompt.title }}</strong>
+          <span>{{ prompt.description }}</span>
+        </span>
+      </button>
+    </div>
+
+    <div class="compliance-note">
+      <span class="material-symbols-outlined" aria-hidden="true">verified_user</span>
+      <div>
+        <strong>SASO &amp; Public Sector Compliant</strong>
+        <p>Built for Saudi enterprise workflows and regulations.</p>
+      </div>
+    </div>
+  </aside>
+
+  <section class="chat-panel" aria-label="Assistant conversation">
+    <header class="chat-header">
+      <span class="material-symbols-outlined ai-mark" aria-hidden="true">neurology</span>
+      <div>
+        <h1>ERP AI Decision Support Suite</h1>
+        <p>Generative intelligence powered by the configured AI provider</p>
+      </div>
+      <span class="connection-status" [class.busy]="isLoading">
+        <span aria-hidden="true"></span>{{ isLoading ? 'Analyzing' : 'Ready' }}
+      </span>
+    </header>
+
+    <div *ngIf="!canUseAssistant" class="access-notice" role="status">
+      Your role does not include report access in the Permissions Matrix. Contact an administrator if this is unexpected.
+    </div>
+
+    <div class="conversation" #conversation aria-live="polite">
+      <article class="message assistant-message">
+        <span class="message-avatar" aria-hidden="true">OS</span>
+        <div class="message-bubble">
+          <strong class="welcome-title">Basmat OS · Smart Enterprise AI Copilot</strong>
+          <p>Welcome. I can use business records available to your authenticated account and role to help with ERP analysis.</p>
+          <p>Database figures are identified separately from calculations and AI recommendations. If a data source is unavailable or not authorized, I will say so rather than guess.</p>
+          <strong>Try an example</strong>
+          <div class="suggested-prompts">
+            <button type="button" [disabled]="!canUseAssistant || isLoading" (click)="selectPrompt('Summarize the tender pipeline from the records available to my account.')">
+              Summarize the authorized tender pipeline
+            </button>
+            <button type="button" [disabled]="!canUseAssistant || isLoading" (click)="selectPrompt('Summarize invoice and outstanding payment records available to my account.')">
+              Review invoice and payment status
+            </button>
+            <button type="button" [disabled]="!canUseAssistant || isLoading" (click)="selectPrompt('Review saved construction progress and identify schedule attention items.')">
+              Review construction progress
+            </button>
+          </div>
+        </div>
+      </article>
+
+      <article *ngFor="let message of messages; let index = index" class="message" [class.user-message]="message.role === 'user'" [class.assistant-message]="message.role === 'assistant'">
+        <span *ngIf="message.role === 'assistant'" class="message-avatar" aria-hidden="true">OS</span>
+        <span *ngIf="message.role === 'user'" class="user-avatar" aria-hidden="true">ME</span>
+        <div class="message-bubble" [class.error-bubble]="message.failed">
+          <div *ngIf="message.loading" class="typing-indicator" role="status" aria-label="Assistant is preparing a response">
+            <span></span><span></span><span></span>
+            <span class="typing-label">Reviewing authorized ERP records…</span>
+          </div>
+          <div *ngIf="!message.loading" class="markdown-content" [innerHTML]="formatMarkdown(message.text)"></div>
+          <div *ngIf="message.failed" class="response-actions">
+            <button type="button" (click)="retryMessage(index)" [disabled]="isLoading">Retry</button>
+          </div>
+          <div *ngIf="message.provider && !message.failed" class="response-meta">
+            <span>{{ message.provider }} · {{ message.model }}</span>
+            <span *ngIf="message.dataSources?.length">ERP data: {{ message.dataSources?.join(', ') }}</span>
+          </div>
+          <div *ngIf="message.provider && !message.failed" class="response-actions">
+            <button type="button" (click)="downloadReport(message)">Download Markdown</button>
+          </div>
+          <ul *ngIf="message.sources?.length" class="source-links" aria-label="AI sources">
+            <li *ngFor="let source of message.sources">
+              <a [href]="source.url" target="_blank" rel="noopener noreferrer">{{ source.title }}</a>
+            </li>
+          </ul>
+        </div>
+      </article>
+    </div>
+
+    <form class="composer" (ngSubmit)="sendMessage()">
+      <label class="visually-hidden" for="assistant-prompt">Ask the assistant</label>
+      <textarea
+        id="assistant-prompt"
+        name="prompt"
+        rows="2"
+        [disabled]="isLoading || !canUseAssistant"
+        placeholder="Ask about tenders, project progress, invoices, budgets, or authorized HR summaries..."
+        [(ngModel)]="draft"
+      ></textarea>
+      <button type="submit" [disabled]="!draft.trim() || isLoading || !canUseAssistant" aria-label="Send message">
+        <span class="material-symbols-outlined" aria-hidden="true">send</span>
+      </button>
+    </form>
+  </section>
+</section>

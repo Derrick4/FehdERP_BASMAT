@@ -1,0 +1,14 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="ErpApplication (Development)" type="Application" factoryName="Application">
+    <envs>
+      <env name="SPRING_PROFILES_ACTIVE" value="development" />
+    </envs>
+    <option name="MAIN_CLASS_NAME" value="com.basmat.erp.ErpApplication" />
+    <module name="erp" />
+    <option name="VM_PARAMETERS" value="-Dspring.profiles.active=development" />
+    <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/erp" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>

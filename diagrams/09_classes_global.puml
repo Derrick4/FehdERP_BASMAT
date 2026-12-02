@@ -1,0 +1,246 @@
+@startuml 09_classes_global
+!theme plain
+skinparam backgroundColor white
+skinparam defaultFontName "Segoe UI"
+skinparam shadowing false
+skinparam linetype ortho
+skinparam nodesep 24
+skinparam ranksep 38
+skinparam packageStyle rectangle
+skinparam class {
+  BackgroundColor #F7FAFD
+  BorderColor #3D6285
+  HeaderBackgroundColor #DCE8F3
+  FontSize 11
+}
+hide empty methods
+hide circle
+left to right direction
+
+title Diagramme de classes global - ERP BASMAT
+
+package "Identité et préférences" {
+  class User <<Entity>> {
+    - id : Long {PK}
+    - email : String {unique}
+    - password : String
+    - role : String
+    - enabled : boolean
+    - name : String
+    - department : String
+  }
+
+  class RefreshToken <<Entity>> {
+    - id : Long {PK}
+    - token : String {unique}
+    - expiryDate : Instant
+    - revoked : boolean
+  }
+
+  class AppPreference <<Entity>> {
+    - id : Long {PK}
+    - userEmail : String
+    - preferenceKey : String
+    - preferenceValue : String
+  }
+}
+
+package "Appels d'offres" {
+  class TenderRecord <<Entity>> {
+    - id : Long {PK}
+    - version : Long
+    - reference : String {unique}
+    - title : String
+    - clientAuthority : String
+    - sector : String
+    - status : String
+    - tenderValue : BigDecimal
+    - bidBond : BigDecimal
+    - currentStage : Integer
+    - workspaceJson : String
+  }
+
+  class TenderFormData <<Embeddable>> {
+    - referenceNumber : String
+    - titleAr / titleEn : String
+    - masterClient : String
+    - sector / location : String
+    - estimatedValue : BigDecimal
+    - submissionDeadline : String
+    - winProbability : Integer
+    - riskLevel : String
+  }
+
+  class TenderWorkflowData <<Entity>> {
+    - tenderId : Long {PK/FK}
+    - activeStageIndex : Integer
+    - unlockedStageIndex : Integer
+    - workflowOutcome : String
+    - totalCost : BigDecimal
+    - totalBidValue : BigDecimal
+    - grossProfit : BigDecimal
+    - vat / totalIncludingVat : BigDecimal
+  }
+
+  class TenderWorkflowStage <<Entity>> {
+    - id : Long {PK}
+    - stageIndex : Integer
+    - completed : Boolean
+    - checkedCriteria : List<Boolean>
+  }
+
+  class TenderDecisionCriterion <<Entity>> {
+    - id : Long {PK}
+    - displayOrder : Integer
+    - name / category : String
+    - weight / rating : BigDecimal
+    - notes : String
+  }
+
+  class TenderBoqItem <<Entity>> {
+    - rowId : Long {PK}
+    - itemNumber : String
+    - tenderReference : String
+    - description : String
+    - quantity : BigDecimal
+    - unitCost : BigDecimal
+    - sellingUnitPrice : BigDecimal
+    - lineTotal : BigDecimal
+  }
+
+  class TenderTechnicalOfferSection <<Entity>> {
+    - id : Long {PK}
+    - title / owner : String
+    - progress : Integer
+    - documents : List<String>
+  }
+
+  class TenderTechnicalOfferTemplate <<Entity>> {
+    - id : Long {PK}
+    - name : String
+    - draft : String
+    - saved : Boolean
+  }
+
+  class TenderDocument <<Entity>> {
+    - id : String {PK}
+    - tenderReference : String
+    - originalFileName : String
+    - storageKey : String {unique}
+    - contentType : String
+    - sizeBytes : Long
+  }
+}
+
+package "Projets de construction" {
+  class ConstructionSite <<Entity>> {
+    - code : String {PK}
+    - version : Long
+    - originTenderReference : String {unique, nullable}
+    - name / client : String
+    - location / sector : String
+    - status : String
+    - budget / actualCost : BigDecimal
+    - progress : BigDecimal
+    - manager / consultant : String
+    - milestones / teamMembers / BOQ / risks / invoices / documents / materials : List
+  }
+}
+
+package "Facturation" {
+  class InvoiceRecord <<Entity>> {
+    - id : String {PK}
+    - projectCode : String
+    - type / client : String
+    - grossValue / netAmountValue : BigDecimal
+    - dueDate / status : String
+    - paidDate : String
+    - agingDays : Integer
+  }
+
+  class "InvoiceRecord.InvoiceDetails" as InvoiceDetails <<Embeddable>> {
+    - cumulativeGross : BigDecimal
+    - advanceRecovery : BigDecimal
+    - retention / penalties : BigDecimal
+    - vatRate : BigDecimal
+    - boq / documents / auditTrail : List
+  }
+
+  class "InvoiceRecord.InvoiceBoqLine" as InvoiceBoqLine <<Embeddable>> {
+    - itemNumber : String
+    - description / unit : String
+    - price : BigDecimal
+    - currentQuantity : BigDecimal
+    - currentAmount : BigDecimal
+  }
+
+  class "InvoiceRecord.InvoiceDocument" as InvoiceDocument <<Embeddable>> {
+    - kind / title : String
+    - icon : String
+    - reference : String
+  }
+
+  class "InvoiceRecord.InvoiceAuditEntry" as InvoiceAuditEntry <<Embeddable>> {
+    - title : String
+    - user : String
+    - date : String
+  }
+}
+
+package "Ressources humaines" {
+  class HumanResourcesData <<Entity>> {
+    - id : Long {PK}
+    - userEmail : String {unique}
+    - data : JsonNode {JSONB}
+    - updatedAt : Instant
+    - version : long
+  }
+
+  class HumanResourcesDocument <<Entity>> {
+    - storageKey : String {PK}
+    - userEmail : String
+    - employeeNumber : String
+    - type / fileName : String
+    - contentType : String
+    - sizeBytes : long
+    - uploadedAt : LocalDate
+    - fileData : byte[] {bytea}
+  }
+}
+
+package "Rapports IA" {
+  class AiReport <<Entity>> {
+    - id : String {PK}
+    - reportType : String
+    - targetReference : String
+    - targetName / reportTitle : String
+    - generatedAt : Instant
+    - createdBy : String
+  }
+}
+
+User "1" -- "0..*" RefreshToken : user_id
+User .. AppPreference : userEmail (String, sans FK)
+
+TenderRecord "1" *-- "1" TenderFormData : @Embedded
+TenderRecord "1" *-- "0..1" TenderWorkflowData : tender_id partagé
+TenderWorkflowData "1" *-- "0..*" TenderWorkflowStage : workflowData
+TenderWorkflowData "1" *-- "0..*" TenderDecisionCriterion : workflowData
+TenderWorkflowData "1" *-- "0..*" TenderBoqItem : workflowData
+TenderWorkflowData "1" *-- "0..*" TenderTechnicalOfferSection : workflowData
+TenderWorkflowData "1" *-- "0..*" TenderTechnicalOfferTemplate : workflowData
+TenderRecord ..> TenderDocument : tenderReference (String, sans FK)
+
+ConstructionSite "0..1" --> "0..1" TenderRecord : originTender
+InvoiceRecord ..> ConstructionSite : projectCode (String, sans FK)
+InvoiceRecord "1" *-- "1" InvoiceDetails : @Embedded
+InvoiceRecord "1" *-- "0..*" InvoiceAuditEntry : @ElementCollection
+InvoiceDetails "1" *-- "0..*" InvoiceBoqLine : @ElementCollection
+InvoiceDetails "1" *-- "0..*" InvoiceDocument : @ElementCollection
+InvoiceDetails "1" *-- "0..*" InvoiceAuditEntry : @ElementCollection
+
+User .. HumanResourcesData : userEmail (String, sans FK)
+User .. HumanResourcesDocument : userEmail (String, sans FK)
+AiReport ..> TenderRecord : targetReference (String, sans FK)
+
+@enduml

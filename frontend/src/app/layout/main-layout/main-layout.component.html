@@ -1,0 +1,188 @@
+<div class="app-layout">
+
+  <!-- Sidebar -->
+  <app-sidebar (mainMenuSelected)="handleMainMenuSelected($event)"></app-sidebar>
+
+
+  <!-- Main Area -->
+  <div class="main-content">
+
+
+    <!-- Topbar -->
+    <header class="topbar">
+
+      <div class="topbar-left">
+
+        <div class="brand-compact">
+          <div class="brand-mark">ب</div>
+          <div class="brand-text">
+            <div class="brand-title">BASMAT OS</div>
+            <div class="brand-sub">Enterprise Resource Planning</div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="topbar-center">
+        <div class="search-wrap">
+          <span class="material-symbols-outlined search-icon">search</span>
+          <input type="text" placeholder="Search tenders, projects, inventory..." aria-label="Search" />
+        </div>
+      </div>
+
+      <div class="topbar-right">
+
+        <button type="button" class="lang-btn" title="Language and direction settings" (click)="openSettings()">
+          <span class="material-symbols-outlined">language</span>
+          {{ languageLabel }}
+        </button>
+
+        <div class="notification-menu-wrap" (click)="$event.stopPropagation()">
+          <button
+            type="button"
+            class="icon-button"
+            aria-label="Notifications"
+            aria-controls="notification-menu"
+            [attr.aria-expanded]="notificationsOpen"
+            (click)="toggleNotifications()">
+            <span class="material-symbols-outlined" aria-hidden="true">notifications</span>
+            <span
+              *ngIf="showNotificationBadge && unreadNotificationCount > 0"
+              class="notification-count"
+              aria-live="polite">
+              {{ unreadNotificationCount > 99 ? '99+' : unreadNotificationCount }}
+            </span>
+          </button>
+
+          <section
+            *ngIf="notificationsOpen"
+            class="notification-menu"
+            id="notification-menu"
+            role="region"
+            aria-label="Notifications">
+            <header class="notification-menu-header">
+              <div>
+                <h2>Notifications</h2>
+                <p>{{ unreadNotificationCount }} new {{ unreadNotificationCount === 1 ? 'alert' : 'alerts' }}</p>
+              </div>
+              <button
+                type="button"
+                class="mark-all-read"
+                [disabled]="unreadNotificationCount === 0 || notificationsBusy"
+                (click)="markAllNotificationsRead()">
+                Mark all read
+              </button>
+            </header>
+
+            <div *ngIf="notificationError" class="notification-error" role="alert">
+              <span>{{ notificationError }}</span>
+              <button type="button" (click)="refreshNotifications()">Retry</button>
+            </div>
+            <p *ngIf="notificationsLoading && notifications.length === 0" class="notification-empty">
+              Loading notifications…
+            </p>
+            <p *ngIf="!notificationsLoading && notifications.length === 0 && !notificationError" class="notification-empty">
+              You're all caught up. New alerts will appear here.
+            </p>
+
+            <div *ngIf="notifications.length > 0" class="notification-list">
+              <a
+                *ngFor="let notification of notifications"
+                class="notification-item"
+                [class.is-read]="notification.read"
+                [class.is-critical]="notification.severity === 'critical'"
+                [class.is-warning]="notification.severity === 'warning'"
+                [routerLink]="notification.route"
+                (click)="openNotification(notification)">
+                <span class="notification-item-icon material-symbols-outlined" aria-hidden="true">
+                  {{ notificationIcon(notification) }}
+                </span>
+                <span class="notification-item-content">
+                  <strong>{{ notification.title }}</strong>
+                  <span>{{ notification.message }}</span>
+                  <time [attr.datetime]="notification.date">{{ notification.date | date:'MMM d, y' }}</time>
+                </span>
+                <span *ngIf="!notification.read" class="notification-unread-dot" aria-label="Unread"></span>
+              </a>
+            </div>
+          </section>
+        </div>
+
+        <div class="profile-menu-wrap" (click)="$event.stopPropagation()">
+          <button
+            type="button"
+            class="user-profile"
+            [attr.aria-expanded]="profileMenuOpen"
+            aria-controls="profile-menu"
+            (click)="toggleProfileMenu()">
+            <img *ngIf="profilePictureUrl; else profileInitials"
+              class="avatar"
+              [src]="profilePictureUrl"
+              referrerpolicy="no-referrer"
+              alt=""
+              aria-hidden="true">
+            <ng-template #profileInitials>
+              <span class="avatar" aria-hidden="true">{{ userInitials }}</span>
+            </ng-template>
+            <span class="user-info">
+              <span class="user-name">{{ userDisplayName }}</span>
+              <span class="user-role">{{ userRoleLabel }}</span>
+            </span>
+            <span class="material-symbols-outlined profile-chevron" aria-hidden="true">
+              {{ profileMenuOpen ? 'expand_less' : 'expand_more' }}
+            </span>
+          </button>
+
+          <div *ngIf="profileMenuOpen" class="profile-menu" id="profile-menu" role="region" aria-label="Account options">
+            <div class="profile-menu-heading">
+              <div class="profile-menu-primary">
+                <strong>{{ userDisplayName }}</strong>
+                <span class="profile-menu-role">{{ userRoleLabel }}</span>
+              </div>
+              <span class="profile-menu-email">{{ user?.email || 'Signed-in account' }}</span>
+              <span *ngIf="user?.department" class="profile-menu-department">{{ user?.department }}</span>
+            </div>
+            <p *ngIf="profileDataError" class="profile-data-error" role="alert">{{ profileDataError }}</p>
+            <div class="profile-menu-divider"></div>
+            <a
+              *ngIf="canManageUsers"
+              routerLink="/users-roles"
+              (click)="closeProfileMenu()">
+              <span class="material-symbols-outlined" aria-hidden="true">groups</span>
+              <span class="profile-menu-link-label">Users &amp; Role Management</span>
+            </a>
+            <a routerLink="/ai-assistant" (click)="closeProfileMenu()">
+              <span class="material-symbols-outlined" aria-hidden="true">shield</span>
+              <span class="profile-menu-link-label">AI Executive Controls</span>
+            </a>
+            <div class="profile-menu-divider"></div>
+            <button type="button" class="profile-sign-out" (click)="logout()">
+              <span class="material-symbols-outlined" aria-hidden="true">logout</span>
+              Sign Out / Switch Account
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+    </header>
+
+
+    <!-- Page Content -->
+    <main class="page-content">
+
+      <div *ngIf="preferenceError" class="preference-error" role="alert">
+        {{ preferenceError }}
+        <button type="button" (click)="retryPreferenceSave()">Retry</button>
+      </div>
+      <div *ngIf="permissionDenied" class="permission-denied" role="alert">
+        403 - Permission denied
+        <button type="button" (click)="permissionDenied = false">Dismiss</button>
+      </div>
+      <router-outlet></router-outlet>
+
+    </main>
+
+  </div>
+
+</div>

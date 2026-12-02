@@ -1,0 +1,116 @@
+@startuml 03_classes_metier
+!theme plain
+skinparam backgroundColor white
+skinparam defaultFontName "Segoe UI"
+skinparam shadowing false
+skinparam class {
+  BackgroundColor #F7FAFD
+  BorderColor #3D6285
+  HeaderBackgroundColor #DCE8F3
+}
+hide empty methods
+hide circle
+
+package "Chantiers et projets" {
+  class ConstructionSite <<Entity>> {
+    - projectCode : String {PK}
+    - version : Long {«@Version»}
+    - originTenderReference : String {unique, nullable}
+    - name / nameArabic : String
+    - client / clientArabic : String
+    - location : String
+    - sector : String
+    - status : String = "Planning"
+    - budget : BigDecimal
+    - actualCost : BigDecimal
+    - progress : Integer
+    - manager : String
+    - consultant : String
+    - plannedStartDate : LocalDate
+    - handover : LocalDate
+    - contractReference : String
+    - retentionPercent : BigDecimal
+    - weightedScheduleProgress : BigDecimal
+  }
+  class "Collections «@ElementCollection»" as COLL <<value objects>> {
+    + milestone : name, date
+    + teamMember : name, role, phone, email
+    + boqItem : code, description, unit, quantity, unitPrice
+    + risk : level, title, owner, status, probability
+    + changeOrder : reference, date, amount, extensionDays
+    + projectDocument : reference, type, subject, status
+    + sitePhoto : title, url
+    + projectInvoice : reference, party, gross, net, status
+    + invoiceBoqLine : code, unitPrice, currentQuantity
+    + material : reference, name, supplier, status
+    + subcontractor : name, trade, value, progress
+    + observation : reference, category, severity
+    + snagItem : reference, description, status
+    + handoverCertificate : type, reference
+    + scheduleActivity : code, name, start, end, progress
+    + reportWorkforceGroup : role, count
+    + reportEquipment : name, hours, status
+    + reportDailyMaterial : name, quantity, status
+    + reportExecutedWork : description, zone, progress
+  }
+}
+
+package "Facturation" {
+  class InvoiceRecord <<Entity>> {
+    - invoiceId : String {PK}
+    - version : Long {«@Version»}
+    - reportMonth : String
+    - type : String
+    - projectCode : String
+    - client : String
+    - submittedDate : LocalDate
+    - grossValue : BigDecimal(19,2)
+    - netAmountValue : BigDecimal(19,2)
+    - dueDate : LocalDate
+    - status : String
+    - paymentTermsDays : Integer
+    - penalties : BigDecimal
+    - paidDate : LocalDate
+    - agingDays : Integer
+  }
+  class InvoiceDetails <<«@Embeddable»>> {
+    - cumulativeGross : BigDecimal
+    - advanceRecovery : BigDecimal
+    - retention : BigDecimal
+    - penalties : BigDecimal
+    - vatRate : BigDecimal
+  }
+  class InvoiceAuditEntry <<value object>> {
+    - title : String
+    - user : String
+    - date : Instant
+  }
+}
+
+package "Ressources humaines" {
+  class HumanResourcesData <<Entity>> {
+    - id : Long {PK}
+    - userEmail : String {unique}
+    - data : JsonNode {jsonb}
+    - updatedAt : Instant
+    - version : Long {«@Version»}
+  }
+  class HumanResourcesDocument <<Entity>> {
+    - storageKey : String {PK}
+    - userEmail : String {indexed}
+    - employeeNumber : String
+    - documentType : String
+    - fileName : String
+    - contentType : String
+    - sizeBytes : Long
+    - uploadedAt : LocalDate
+    - fileData : byte[] {bytea}
+  }
+}
+
+ConstructionSite "1" *-- "0..*" COLL : agrégat ordonné
+InvoiceRecord *-- InvoiceDetails : «embeddable»
+InvoiceRecord "1" *-- "0..*" InvoiceAuditEntry : journal
+ConstructionSite ..> InvoiceRecord : projectCode (chaîne,\npas de FK)
+HumanResourcesData ..> HumanResourcesDocument : user_email (chaîne,\npas de FK)
+@enduml

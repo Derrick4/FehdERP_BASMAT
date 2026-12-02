@@ -1,0 +1,65 @@
+<article class="ai-report-document" *ngIf="report">
+  <header class="report-masthead">
+    <div class="brand-mark">B</div>
+    <div class="brand-copy"><strong>BASMAT OS</strong><span>CONSTRUCTION &amp; COMMERCIAL INTELLIGENCE</span></div>
+    <div class="report-reference"><span>CONFIDENTIAL MANAGEMENT REPORT</span><strong>{{ report.reportId }}</strong></div>
+  </header>
+
+  <div class="report-toolbar" aria-label="Report actions">
+    <button type="button" title="Download PDF" aria-label="Download PDF" [disabled]="pdfExporting" (click)="downloadPdf()">
+      <span class="material-symbols-outlined">download</span><span>{{ pdfExporting ? 'Preparing' : 'PDF' }}</span>
+    </button>
+    <button type="button" title="Print report" aria-label="Print report" (click)="printReport()">
+      <span class="material-symbols-outlined">print</span><span>Print</span>
+    </button>
+  </div>
+
+  <section class="report-cover">
+    <p class="report-kicker">BASMAT OS / INTELLIGENCE OFFICE</p>
+    <h1>{{ report.reportTitle }}</h1>
+    <p class="report-target">{{ report.targetName }} <span>{{ report.targetReference }}</span></p>
+    <div class="report-meta"><span>Generated {{ report.generatedAt | date:'medium' }}</span><span>Prepared for management</span></div>
+  </section>
+
+  <section class="report-kpis" *ngIf="financialCards.length">
+    <article *ngFor="let card of financialCards"><span>{{ card.label }}</span><strong>{{ card.value }}</strong></article>
+  </section>
+
+  <section class="report-visuals" *ngIf="chartBars.length || riskIndicators.length">
+    <div class="report-chart" *ngIf="chartBars.length">
+      <h2>BOQ Cost &amp; Price</h2>
+      <div class="bar-row" *ngFor="let bar of chartBars">
+        <div><span>{{ bar.label }}</span><strong>{{ bar.value | number:'1.0-2' }} SAR</strong></div>
+        <div class="bar-track"><span [style.width.%]="bar.width"></span></div>
+      </div>
+    </div>
+    <div class="report-risk-list" *ngIf="riskIndicators.length">
+      <h2>Recorded Risks</h2>
+      <article *ngFor="let risk of riskIndicators" [class.high-risk]="risk.level.toLowerCase().includes('high')">
+        <strong>{{ risk.level }}</strong><div><b>{{ risk.title }}</b><p>{{ risk.evidence }}</p></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="report-data-note">
+    <span class="material-symbols-outlined">database</span>
+    <p><strong>Evidence basis</strong> PostgreSQL records and backend-calculated values are shown separately from AI analysis. Missing records are not treated as zero-value facts.</p>
+  </section>
+
+  <section class="report-section" *ngFor="let section of sections; let index = index">
+    <div class="section-number">{{ (index + 1).toString().padStart(2, '0') }}</div>
+    <div class="section-body"><h2>{{ section.title }}</h2><p *ngFor="let paragraph of section.paragraphs">{{ paragraph }}</p></div>
+  </section>
+
+  <section class="report-sources" *ngIf="report.sources?.length">
+    <h2>External Research</h2>
+    <ol><li *ngFor="let source of report.sources"><a [href]="source.url" target="_blank" rel="noopener noreferrer">{{ source.title }}</a><span>{{ source.url }} · Retrieved {{ report.generatedAt | date:'mediumDate' }}</span></li></ol>
+  </section>
+  <section class="report-sources assumptions" *ngIf="report.assumptions?.length">
+    <h2>Data Gaps &amp; Assumptions</h2>
+    <ul><li *ngFor="let assumption of report.assumptions">{{ assumption }}</li></ul>
+  </section>
+
+  <footer class="report-footer"><span>BASMAT OS · CONFIDENTIAL</span><span>{{ report.targetReference }} · {{ report.generatedAt | date:'yyyy-MM-dd' }}</span><span>Page <span class="page-number"></span></span></footer>
+  <p class="pdf-error" *ngIf="pdfError" role="alert">{{ pdfError }}</p>
+</article>

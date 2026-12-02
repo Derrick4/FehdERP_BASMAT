@@ -1,0 +1,1739 @@
+<div
+  class="users-roles-page"
+  (keydown)="onKeyDown($event)"
+  tabindex="-1">
+
+  <!-- =====================================================
+       PAGE HEADER
+  ====================================================== -->
+
+  <section class="page-header">
+
+    <div class="page-header-left">
+
+      <div class="page-icon">
+
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor">
+
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+          <circle cx="9" cy="7" r="4"/>
+
+          <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+
+        </svg>
+
+      </div>
+
+      <div>
+
+        <h1>
+          Users &amp; Role Management
+        </h1>
+
+        <p>
+          Register users, assign RBAC roles, and govern multi-department access security
+        </p>
+
+      </div>
+
+    </div>
+
+
+    <!-- REGISTER NEW USER -->
+
+    @if (canManageUsers) {
+      <button
+        type="button"
+        class="register-btn"
+        (click)="openRegisterModal()">
+
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor">
+
+        <path d="M15 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+        <circle cx="8" cy="7" r="4"/>
+
+        <line x1="19" y1="8" x2="19" y2="14"/>
+        <line x1="16" y1="11" x2="22" y2="11"/>
+
+      </svg>
+
+        Register New User
+
+      </button>
+    }
+
+  </section>
+
+
+  <!-- =====================================================
+       STATISTICS
+  ====================================================== -->
+
+  @if (canManageUsers) {
+    <section class="stats-grid">
+
+    <!-- TOTAL USERS -->
+
+    <div class="stat-card">
+
+      <div class="stat-content">
+
+        <span class="stat-label">
+          TOTAL USERS
+        </span>
+
+        <strong>
+          {{ totalUsers }}
+        </strong>
+
+      </div>
+
+      <div class="stat-icon users-icon">
+
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor">
+
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+          <circle cx="9" cy="7" r="4"/>
+
+          <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+
+        </svg>
+
+      </div>
+
+    </div>
+
+
+    <!-- ACTIVE -->
+
+    <div class="stat-card">
+
+      <div class="stat-content">
+
+        <span class="stat-label">
+          ACTIVE ACCOUNTS
+        </span>
+
+        <strong class="green">
+          {{ activeUsers }}
+        </strong>
+
+      </div>
+
+      <div class="stat-icon active-icon">
+
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor">
+
+          <circle cx="12" cy="12" r="9"/>
+          <path d="m8 12 2.5 2.5L16 9"/>
+
+        </svg>
+
+      </div>
+
+    </div>
+
+
+    <!-- ADMINS -->
+
+    <div class="stat-card">
+
+      <div class="stat-content">
+
+        <span class="stat-label">
+          SYSTEM ADMINS
+        </span>
+
+        <strong class="red">
+          {{ systemAdmins }}
+        </strong>
+
+      </div>
+
+      <div class="stat-icon admin-icon">
+
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor">
+
+          <path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7l8-4z"/>
+          <path d="M9.5 12l1.5 1.5 3.5-3.5"/>
+
+        </svg>
+
+      </div>
+
+    </div>
+
+
+    <!-- PENDING -->
+
+    <div class="stat-card">
+
+      <div class="stat-content">
+
+        <span class="stat-label">
+          PENDING VERIFICATION
+        </span>
+
+        <strong class="orange">
+          {{ pendingUsers }}
+        </strong>
+
+      </div>
+
+      <div class="stat-icon pending-icon">
+
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor">
+
+          <circle cx="12" cy="12" r="9"/>
+          <path d="M12 7v5l3 2"/>
+
+        </svg>
+
+      </div>
+
+    </div>
+
+    </section>
+  }
+
+
+  <!-- =====================================================
+       DIRECTORY CARD
+  ====================================================== -->
+
+  <section class="directory-card">
+
+    <!-- TABS -->
+
+    <div class="tabs">
+
+      @if (canManageUsers) {
+        <button
+          type="button"
+          class="tab"
+          [class.active]="activeTab === 'users'"
+          (click)="activeTab = 'users'">
+
+          Users Directory
+
+        </button>
+      }
+
+
+      <button
+        type="button"
+        class="tab"
+        [class.active]="activeTab === 'permissions'"
+        (click)="activeTab = 'permissions'">
+
+        Permissions Matrix
+
+      </button>
+
+    </div>
+
+
+    <!-- FILTERS -->
+
+    @if (activeTab === 'users') {
+
+      <div class="filters">
+
+        <!-- SEARCH -->
+
+        <div class="search-box">
+
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor">
+
+            <circle cx="11" cy="11" r="7"/>
+            <path d="m20 20-4-4"/>
+
+          </svg>
+
+          <input
+            type="text"
+            placeholder="Search name or email..."
+            [(ngModel)]="searchTerm"
+            (ngModelChange)="loadUsers()">
+
+        </div>
+
+
+        <!-- ROLE -->
+
+        <select [(ngModel)]="selectedRole" (ngModelChange)="loadUsers()">
+
+          <option value="All Roles">
+            All Roles
+          </option>
+
+          @for (role of roleOptions; track role.value) {
+
+            <option [value]="role.value">
+              {{ role.value }}
+            </option>
+
+          }
+
+        </select>
+
+
+        <!-- DEPARTMENT -->
+
+        <select [(ngModel)]="selectedDepartment" (ngModelChange)="loadUsers()">
+
+          <option value="All Departments">
+            All Departments
+          </option>
+
+          @for (department of departmentOptions; track department) {
+
+            <option [value]="department">
+              {{ department }}
+            </option>
+
+          }
+
+        </select>
+
+
+        <!-- STATUS -->
+
+        <select [(ngModel)]="selectedStatus" (ngModelChange)="loadUsers()">
+
+          <option value="All Statuses">
+            All Statuses
+          </option>
+
+          @for (status of statusOptions; track status) {
+
+            <option [value]="status">
+              {{ status }}
+            </option>
+
+          }
+
+        </select>
+
+      </div>
+
+    }
+
+  </section>
+
+
+  <!-- =====================================================
+       USERS DIRECTORY
+  ====================================================== -->
+
+  @if (activeTab === 'users') {
+
+    <section class="table-card">
+
+      @if (profilePictureLoadError) {
+        <p class="profile-picture-load-error" role="alert">{{ profilePictureLoadError }}</p>
+      }
+
+      <div class="table-wrapper">
+
+        <table>
+
+          <thead>
+
+            <tr>
+
+              <th>
+                USER
+              </th>
+
+              <th>
+                EMAIL &amp; PHONE
+              </th>
+
+              <th>
+                ROLE
+              </th>
+
+              <th>
+                DEPARTMENT
+              </th>
+
+              <th>
+                STATUS
+              </th>
+
+              <th>
+                LAST LOGIN
+              </th>
+
+              <th class="actions-header">
+                ACTIONS
+              </th>
+
+            </tr>
+
+          </thead>
+
+
+          <tbody>
+
+            @for (user of filteredUsers; track user.id) {
+
+              <tr>
+
+                <!-- USER -->
+
+                <td>
+
+                  <div class="user-cell">
+
+                    @if (user.avatar) {
+                      <img [src]="user.avatar" [alt]="user.name" class="avatar" referrerpolicy="no-referrer">
+                    } @else {
+                      <span class="avatar avatar-initials" aria-hidden="true">
+                        {{ user.name.charAt(0).toUpperCase() }}
+                      </span>
+                    }
+
+                    <div class="user-info">
+
+                      <strong>
+                        {{ user.name }}
+                      </strong>
+
+                      <span>
+                        ID: {{ user.id }}
+                      </span>
+
+                    </div>
+
+                  </div>
+
+                </td>
+
+
+                <!-- EMAIL / PHONE -->
+
+                <td>
+
+                  <div class="contact-info">
+
+                    <div>
+
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor">
+
+                        <rect
+                          x="3"
+                          y="5"
+                          width="18"
+                          height="14"
+                          rx="2"/>
+
+                        <path d="m3 7 9 6 9-6"/>
+
+                      </svg>
+
+                      {{ user.email }}
+
+                    </div>
+
+
+                    <div>
+
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor">
+
+                        <path
+                          d="M22 16.92v3a2 2 0 0 1-2.18 2
+                          19.79 19.79 0 0 1-8.63-3.07
+                          19.5 19.5 0 0 1-6-6
+                          19.79 19.79 0 0 1-3.07-8.67
+                          A2 2 0 0 1 4.11 2h3
+                          a2 2 0 0 1 2 1.72
+                          12.84 12.84 0 0 0 .7 2.81
+                          2 2 0 0 1-.45 2.11L8.09 9.91
+                          a16 16 0 0 0 6 6l1.27-1.27
+                          a2 2 0 0 1 2.11-.45
+                          12.84 12.84 0 0 0 2.81.7
+                          A2 2 0 0 1 22 16.92z"/>
+
+                      </svg>
+
+                      {{ user.phone }}
+
+                    </div>
+
+                  </div>
+
+                </td>
+
+
+                <!-- ROLE -->
+
+                <td>
+
+                  <span
+                    class="role-badge"
+                    [class]="getRoleClass(user.role)">
+
+                    {{ user.role }}
+
+                  </span>
+
+                </td>
+
+
+                <!-- DEPARTMENT -->
+
+                <td>
+
+                  <span class="department">
+                    {{ user.department }}
+                  </span>
+
+                </td>
+
+
+                <!-- STATUS -->
+
+                <td>
+
+                  <span
+                    class="status-badge"
+                    [class]="getStatusClass(user.status)">
+
+                    <span class="status-dot"></span>
+
+                    {{ user.status }}
+
+                  </span>
+
+                </td>
+
+
+                <!-- LAST LOGIN -->
+
+                <td>
+
+                  <span class="last-login">
+                    {{ user.lastLogin ? (user.lastLogin | date: 'medium') : 'Never' }}
+                  </span>
+
+                </td>
+
+
+                <!-- ACTIONS -->
+
+                <td>
+
+                  <div class="actions">
+
+                    <!-- EDIT -->
+
+                    <button
+                      type="button"
+                      class="action-btn"
+                      title="Edit User"
+                      aria-label="Edit User"
+                      (click)="editUser(user)">
+
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor">
+
+                        <path d="M12 20h9"/>
+
+                        <path
+                          d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>
+
+                      </svg>
+
+                    </button>
+
+
+                    <!-- RESET PASSWORD -->
+
+                    <button
+                      type="button"
+                      class="action-btn"
+                      [disabled]="resettingPasswordUserId === user.id"
+                      title="Reset Password"
+                      aria-label="Reset Password"
+                      (click)="resetPassword(user)">
+
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor">
+
+                        <circle
+                          cx="7.5"
+                          cy="15.5"
+                          r="3.5"/>
+
+                        <path d="m21 2-9.6 9.6"/>
+
+                        <path d="m15.5 6.5 2 2"/>
+
+                        <path d="m18 4 2 2"/>
+
+                      </svg>
+
+                    </button>
+
+
+                    <!-- LOCK / UNLOCK -->
+
+                    @if (canManageUsers && !isProtectedAdmin(user)) {
+
+                      <button
+                        type="button"
+                        class="action-btn"
+                        [disabled]="updatingStatusUserId === user.id"
+                        [class.unlock-action]="user.status === 'Suspended'"
+                        [title]="user.status === 'Suspended'
+                          ? 'Activate Account'
+                          : 'Suspend Account'"
+                        [attr.aria-label]="user.status === 'Suspended'
+                          ? 'Activate Account'
+                          : 'Suspend Account'"
+                        (click)="lockUser(user)">
+
+                      @if (user.status === 'Suspended') {
+
+                        <!-- UNLOCK -->
+
+                        <svg
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor">
+
+                          <rect
+                            x="4"
+                            y="10"
+                            width="16"
+                            height="11"
+                            rx="2"/>
+
+                          <path
+                            d="M8 10V7a4 4 0 0 1 7.5-2"/>
+
+                        </svg>
+
+                      } @else {
+
+                        <!-- LOCK -->
+
+                        <svg
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor">
+
+                          <rect
+                            x="4"
+                            y="10"
+                            width="16"
+                            height="11"
+                            rx="2"/>
+
+                          <path
+                            d="M8 10V7a4 4 0 0 1 8 0v3"/>
+
+                        </svg>
+
+                      }
+
+                      </button>
+
+                    }
+
+
+                    <!-- DELETE -->
+
+                    @if (!isProtectedAdmin(user)) {
+
+                      <button
+                        type="button"
+                        class="action-btn danger"
+                        [disabled]="deletingUserId === user.id"
+                        title="Delete Account"
+                        aria-label="Delete Account"
+                        (click)="deleteUser(user)">
+
+                        <svg
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor">
+
+                          <path d="M3 6h18"/>
+
+                          <path d="M8 6V4h8v2"/>
+
+                          <path d="M19 6l-1 15H6L5 6"/>
+
+                          <path d="M10 11v6"/>
+
+                          <path d="M14 11v6"/>
+
+                          <path d="M14 11v6"/>
+
+                        </svg>
+
+                      </button>
+
+                    }
+
+                  </div>
+
+                </td>
+
+              </tr>
+
+            }
+
+
+            <!-- EMPTY -->
+
+            @if (filteredUsers.length === 0) {
+
+              <tr>
+
+                <td
+                  colspan="7"
+                  class="empty-state">
+
+                  No users found.
+
+                </td>
+
+              </tr>
+
+            }
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+    </section>
+
+  }
+
+
+  <!-- =====================================================
+       PERMISSIONS MATRIX
+  ====================================================== -->
+
+  @if (activeTab === 'permissions') {
+
+    <section class="permissions-card">
+
+      <div class="permissions-header">
+        <h2>Role-Based Access Control (RBAC) Matrix</h2>
+        <p>Overview of module access rights and administrative permissions assigned to each system role</p>
+      </div>
+
+      <div class="permissions-table-wrapper">
+
+        <table class="permissions-table">
+
+          <thead>
+
+            <tr>
+
+              <th>
+                SYSTEM ROLE
+              </th>
+
+              <th>
+                DESCRIPTION &amp; SCOPE
+              </th>
+
+              <th>
+                USERS<br>
+                MANAGEMENT
+              </th>
+
+              <th>
+                APPROVE<br>
+                INVOICES
+              </th>
+
+              <th>
+                BUDGET<br>
+                CONTROL
+              </th>
+
+              <th>
+                EDIT<br>
+                TENDERS
+              </th>
+
+              <th>
+                VIEW<br>
+                REPORTS
+              </th>
+
+            </tr>
+
+          </thead>
+
+
+          <tbody>
+
+            @for (role of roles; track role.name) {
+
+              <tr>
+
+                <td>
+
+                  <span
+                    class="role-badge"
+                    [class]="getRoleClass(role.name)">
+
+                    {{ role.name }}
+
+                  </span>
+
+                </td>
+
+
+                <td>
+
+                  <div class="role-description">
+                    {{ role.description }}
+                  </div>
+
+                </td>
+
+                <td class="permission-cell">
+
+                  @if (role.usersManagement) {
+
+                    <span class="permission-yes">
+                      ✓
+                    </span>
+
+                  } @else {
+
+                    <span class="permission-no">
+                      ×
+                    </span>
+
+                  }
+
+                </td>
+
+                <td class="permission-cell">
+
+                  @if (role.approveInvoices) {
+
+                    <span class="permission-yes">
+                      ✓
+                    </span>
+
+                  } @else {
+
+                    <span class="permission-no">
+                      ×
+                    </span>
+
+                  }
+
+                </td>
+
+
+                <td class="permission-cell">
+
+                  @if (role.budgetControl) {
+
+                    <span class="permission-yes">
+                      ✓
+                    </span>
+
+                  } @else {
+
+                    <span class="permission-no">
+                      ×
+                    </span>
+
+                  }
+
+                </td>
+
+
+                <td class="permission-cell">
+
+                  @if (role.editTenders) {
+
+                    <span class="permission-yes">
+                      ✓
+                    </span>
+
+                  } @else {
+
+                    <span class="permission-no">
+                      ×
+                    </span>
+
+                  }
+
+                </td>
+
+
+                <td class="permission-cell">
+
+                  @if (role.viewReports) {
+
+                    <span class="permission-yes">
+                      ✓
+                    </span>
+
+                  } @else {
+
+                    <span class="permission-no">
+                      ×
+                    </span>
+
+                  }
+
+                </td>
+
+              </tr>
+
+            }
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+    </section>
+
+  }
+
+
+  <!-- =====================================================
+       EDIT USER MODAL
+  ====================================================== -->
+
+  @if (showEditModal && editingUser) {
+
+    <div
+      class="modal-overlay"
+      (click)="closeEditModal()">
+
+      <div
+        class="edit-modal"
+        role="dialog"
+        aria-modal="true"
+        (click)="$event.stopPropagation()">
+
+
+        <!-- HEADER -->
+
+        <div class="modal-header">
+
+          <div class="modal-title-area">
+
+            <div class="modal-icon">
+
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor">
+
+                <path d="M12 20h9"/>
+
+                <path
+                  d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>
+
+              </svg>
+
+            </div>
+
+
+            <div>
+
+              <h2>
+                Edit User &amp; Assign Role
+              </h2>
+
+              <p>
+                {{ editingUser.name }}
+                ({{ editingUser.email }})
+              </p>
+
+            </div>
+
+          </div>
+
+
+          <button
+            type="button"
+            class="modal-close"
+            aria-label="Close"
+            (click)="closeEditModal()">
+
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor">
+
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+
+            </svg>
+
+          </button>
+
+        </div>
+
+
+        <!-- BODY -->
+
+        <div class="modal-body">
+
+          <div class="profile-picture-picker">
+            <div class="profile-picture-preview">
+              @if (editingProfilePicturePreviewUrl || editingUser.avatar) {
+                <img
+                  [src]="editingProfilePicturePreviewUrl || editingUser.avatar"
+                  [alt]="editingUser.name + ' profile picture preview'">
+              } @else {
+                <span aria-hidden="true">{{ editingUser.name.charAt(0).toUpperCase() }}</span>
+              }
+            </div>
+            <div class="profile-picture-controls">
+              <label for="editProfilePicture">Profile picture</label>
+              <input
+                id="editProfilePicture"
+                type="file"
+                accept="image/png,image/jpeg,.png,.jpg,.jpeg"
+                (change)="onEditingProfilePictureSelected($event)">
+              <small>Upload or replace this user's photo. PNG or JPEG, up to 2 MB; save changes to apply.</small>
+              @if (editingProfilePictureError) {
+                <small class="validation-error" role="alert">{{ editingProfilePictureError }}</small>
+              }
+              @if (editingProfilePictureFile) {
+                <button type="button" class="remove-profile-picture" (click)="clearEditingProfilePictureSelection()">
+                  Discard selected picture
+                </button>
+              }
+            </div>
+          </div>
+
+          <div class="form-grid">
+
+            <!-- FULL NAME ENGLISH -->
+
+            <div class="form-group">
+
+              <label for="fullNameEnglish">
+                Full Name (English)
+              </label>
+
+              <input
+                id="fullNameEnglish"
+                type="text"
+                [(ngModel)]="editingUser.name"
+                name="fullNameEnglish"
+                autocomplete="off">
+
+            </div>
+
+
+            <!-- FULL NAME ARABIC -->
+
+            <div class="form-group">
+
+              <label for="fullNameArabic">
+                Full Name (Arabic)
+              </label>
+
+              <input
+                id="fullNameArabic"
+                type="text"
+                dir="rtl"
+                [(ngModel)]="editingUser.nameArabic"
+                name="fullNameArabic"
+                autocomplete="off">
+
+            </div>
+
+
+            <!-- ROLE -->
+
+            <div class="form-group">
+
+              <label for="userRole">
+                Role
+              </label>
+
+              <select
+                id="userRole"
+                [(ngModel)]="editingUser.role"
+                name="userRole">
+
+                @for (role of roleOptions; track role.value) {
+
+                  <option [value]="role.value">
+                    {{ role.label }}
+                  </option>
+
+                }
+
+              </select>
+
+            </div>
+
+
+            <!-- DEPARTMENT -->
+
+            <div class="form-group">
+
+              <label for="userDepartment">
+                Department
+              </label>
+
+              <select
+                id="userDepartment"
+                [(ngModel)]="editingUser.department"
+                name="userDepartment">
+
+                @for (department of departmentOptions; track department) {
+
+                  <option [value]="department">
+                    {{ department }}
+                  </option>
+
+                }
+
+              </select>
+
+            </div>
+
+
+            <!-- PHONE -->
+
+            <div class="form-group">
+
+              <label for="userPhone">
+                Phone Number
+              </label>
+
+              <input
+                id="userPhone"
+                type="tel"
+                [(ngModel)]="editingUser.phone"
+                name="userPhone"
+                autocomplete="tel">
+
+            </div>
+
+
+            <!-- STATUS -->
+
+            <div class="form-group">
+
+              <label for="accountStatus">
+                Account Status
+              </label>
+
+              <select
+                id="accountStatus"
+                [(ngModel)]="editingUser.status"
+                name="accountStatus">
+
+                @for (status of statusOptions; track status) {
+
+                  <option [value]="status">
+                    {{ status }}
+                  </option>
+
+                }
+
+              </select>
+
+            </div>
+
+
+            <!-- ADMIN NOTES -->
+
+            <div class="form-group full-width">
+
+              <label for="adminNotes">
+                Admin Notes
+              </label>
+
+              <textarea
+                id="adminNotes"
+                [(ngModel)]="editingUser.adminNotes"
+                name="adminNotes"
+                rows="3"></textarea>
+
+            </div>
+
+          </div>
+
+          @if (editError) {
+
+            <small class="validation-error">
+              {{ editError }}
+            </small>
+
+          }
+
+        </div>
+
+
+        <!-- FOOTER -->
+
+        <div class="modal-footer">
+
+          <button
+            type="button"
+            class="cancel-btn"
+            (click)="closeEditModal()">
+
+            Cancel
+
+          </button>
+
+
+          <button
+            type="button"
+            class="save-btn"
+            [disabled]="isSavingUser"
+            (click)="saveChanges()">
+
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor">
+
+              <polyline
+                points="20 6 9 17 4 12"/>
+
+            </svg>
+
+            {{ isSavingUser ? 'Saving...' : 'Save Changes' }}
+
+          </button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  }
+
+
+  <!-- =====================================================
+       REGISTER NEW USER MODAL
+  ====================================================== -->
+
+  @if (showRegisterModal) {
+
+    <div
+      class="modal-overlay"
+      (click)="closeRegisterModal()">
+
+      <div
+        class="user-modal register-modal"
+        role="dialog"
+        aria-modal="true"
+        (click)="$event.stopPropagation()">
+
+
+        <!-- =================================================
+             HEADER
+        ================================================== -->
+
+        <div class="modal-header">
+
+          <div class="modal-title-section">
+
+            <div class="modal-icon register-icon">
+
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor">
+
+                <path
+                  d="M15 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+
+                <circle
+                  cx="8"
+                  cy="7"
+                  r="4"/>
+
+                <line
+                  x1="19"
+                  y1="8"
+                  x2="19"
+                  y2="14"/>
+
+                <line
+                  x1="16"
+                  y1="11"
+                  x2="22"
+                  y2="11"/>
+
+              </svg>
+
+            </div>
+
+
+            <div>
+
+              <h2>
+                Register New User &amp; Assign Role
+              </h2>
+
+              <p>
+                Fill account details and assign RBAC role permissions
+              </p>
+
+            </div>
+
+          </div>
+
+
+          <button
+            type="button"
+            class="close-btn"
+            (click)="closeRegisterModal()"
+            aria-label="Close">
+
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor">
+
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+
+            </svg>
+
+          </button>
+
+        </div>
+
+
+        <!-- =================================================
+             REGISTER FORM
+        ================================================== -->
+
+        <form
+          class="register-form"
+          [formGroup]="registerForm"
+          (ngSubmit)="createUser()">
+
+          <div class="profile-picture-picker">
+            <div class="profile-picture-preview">
+              @if (profilePicturePreviewUrl) {
+                <img [src]="profilePicturePreviewUrl" alt="Selected profile picture preview">
+              } @else {
+                <span aria-hidden="true">
+                  {{ registerForm.get('fullNameEnglish')?.value?.charAt(0)?.toUpperCase() || 'U' }}
+                </span>
+              }
+            </div>
+            <div class="profile-picture-controls">
+              <label for="registerProfilePicture">Profile picture</label>
+              <input
+                id="registerProfilePicture"
+                type="file"
+                accept="image/png,image/jpeg,.png,.jpg,.jpeg"
+                (change)="onProfilePictureSelected($event)">
+              <small>For new users only: PNG or JPEG, up to 2 MB. To update an existing user's photo, open Edit User.</small>
+              @if (profilePictureError) {
+                <small class="validation-error" role="alert">{{ profilePictureError }}</small>
+              }
+              @if (profilePicturePreviewUrl) {
+                <button type="button" class="remove-profile-picture" (click)="clearProfilePictureSelection()">
+                  Remove picture
+                </button>
+              }
+            </div>
+          </div>
+
+          <!-- ROW 1 -->
+
+          <div class="form-row">
+
+            <!-- ENGLISH NAME -->
+
+            <div class="form-group">
+
+              <label for="registerFullNameEnglish">
+
+                Full Name (English)
+
+                <span class="required">
+                  *
+                </span>
+
+              </label>
+
+              <input
+                id="registerFullNameEnglish"
+                type="text"
+                formControlName="fullNameEnglish"
+                placeholder="Sami Al-Otaibi"
+                autocomplete="name">
+
+              @if (
+                registerForm.get('fullNameEnglish')?.touched &&
+                registerForm.get('fullNameEnglish')?.invalid
+              ) {
+
+                <small class="validation-error">
+                  Full name is required.
+                </small>
+
+              }
+
+            </div>
+
+
+            <!-- ARABIC NAME -->
+
+            <div class="form-group">
+
+              <label for="registerFullNameArabic">
+                Full Name (Arabic)
+              </label>
+
+              <input
+                id="registerFullNameArabic"
+                type="text"
+                formControlName="fullNameArabic"
+                placeholder="سامي العتيبي"
+                dir="rtl">
+
+            </div>
+
+          </div>
+
+
+          <!-- ROW 2 -->
+
+          <div class="form-row">
+
+            <!-- EMAIL -->
+
+            <div class="form-group">
+
+              <label for="registerEmail">
+
+                Email Address
+
+                <span class="required">
+                  *
+                </span>
+
+              </label>
+
+              <input
+                id="registerEmail"
+                type="email"
+                formControlName="email"
+                placeholder="sami@basmat.sa"
+                autocomplete="email">
+
+              @if (
+                registerForm.get('email')?.touched &&
+                registerForm.get('email')?.invalid
+              ) {
+
+                <small class="validation-error">
+                  Please enter a valid email address.
+                </small>
+
+              }
+
+            </div>
+
+
+            <!-- PHONE -->
+
+            <div class="form-group">
+
+              <label for="registerPhone">
+                Phone Number
+              </label>
+
+              <input
+                id="registerPhone"
+                type="tel"
+                formControlName="phone"
+                placeholder="+966 50 123 4567"
+                autocomplete="tel">
+
+            </div>
+
+          </div>
+
+
+          <!-- ROW 3 -->
+
+          <div class="form-row">
+
+            <!-- ROLE -->
+
+            <div class="form-group">
+
+              <label for="registerRole">
+
+                Role
+
+                <span class="required">
+                  *
+                </span>
+
+              </label>
+
+              <select
+                id="registerRole"
+                formControlName="role">
+
+                @for (role of roleOptions; track role.value) {
+
+                  <option [value]="role.value">
+                    {{ role.label }}
+                  </option>
+
+                }
+
+              </select>
+
+            </div>
+
+
+            <!-- DEPARTMENT -->
+
+            <div class="form-group">
+
+              <label for="registerDepartment">
+
+                Department
+
+                <span class="required">
+                  *
+                </span>
+
+              </label>
+
+              <select
+                id="registerDepartment"
+                formControlName="department">
+
+                @for (
+                  department of departmentOptions;
+                  track department
+                ) {
+
+                  <option [value]="department">
+                    {{ department }}
+                  </option>
+
+                }
+
+              </select>
+
+            </div>
+
+          </div>
+
+
+          <!-- PASSWORD -->
+
+          <div class="password-row">
+
+            <div class="form-group password-group">
+
+              <label for="registerPassword">
+                Initial Password
+              </label>
+
+              <input
+                id="registerPassword"
+                type="text"
+                formControlName="password"
+                placeholder="Password123!">
+
+            </div>
+
+
+            <button
+              type="button"
+              class="auto-generate-btn"
+              (click)="generatePassword()">
+
+              Auto Generate
+
+            </button>
+
+          </div>
+
+
+          <!-- DIVIDER -->
+
+          <div class="form-divider"></div>
+
+
+          <!-- ACCOUNT STATUS -->
+
+          <div class="status-row">
+
+            <label for="registerStatus">
+              Initial Account Status
+            </label>
+
+            <select
+              id="registerStatus"
+              formControlName="status">
+
+              <option value="Active">
+                Active
+              </option>
+
+              <option value="Suspended">
+                Suspended
+              </option>
+
+              <option value="Pending">
+                Pending
+              </option>
+
+            </select>
+
+          </div>
+
+
+          <!-- EMAIL NOTIFICATION -->
+
+          <label class="notification-option">
+
+            <input
+              type="checkbox"
+              formControlName="sendEmailNotification">
+
+            <span class="custom-checkbox"></span>
+
+            <span>
+              Send email notification with login credentials
+            </span>
+
+          </label>
+
+
+          <!-- DIVIDER -->
+
+          <div class="form-divider bottom-divider"></div>
+
+          @if (registerError) {
+
+            <small class="validation-error">
+              {{ registerError }}
+            </small>
+
+          }
+
+
+          <!-- FOOTER -->
+
+          <div class="modal-footer">
+
+            <button
+              type="button"
+              class="cancel-btn"
+              (click)="closeRegisterModal()">
+
+              Cancel
+
+            </button>
+
+
+            <button
+              type="submit"
+              class="create-user-btn"
+              [disabled]="registerForm.invalid || isCreatingUser">
+
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor">
+
+                <path
+                  d="M15 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+
+                <circle
+                  cx="8"
+                  cy="7"
+                  r="4"/>
+
+                <line
+                  x1="19"
+                  y1="8"
+                  x2="19"
+                  y2="14"/>
+
+                <line
+                  x1="16"
+                  y1="11"
+                  x2="22"
+                  y2="11"/>
+
+              </svg>
+
+              {{ isCreatingUser ? 'Creating...' : 'Create &amp; Assign User' }}
+
+            </button>
+
+          </div>
+
+        </form>
+
+      </div>
+
+    </div>
+
+  }
+
+</div>

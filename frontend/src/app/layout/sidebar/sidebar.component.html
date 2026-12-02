@@ -1,0 +1,65 @@
+<aside class="sidebar" [class.collapsed]="collapsed">
+
+  <!-- Logo / Branding -->
+  <div class="sidebar-header">
+
+    <div class="logo">
+
+      <div class="logo-mark">B</div>
+
+      <div class="logo-text">
+        <span class="logo-name">BASMAT OS</span>
+        <span class="logo-subtitle">Enterprise Resource Planning</span>
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- Navigation -->
+  <nav class="navigation">
+
+    <div class="menu-title">MAIN MENU</div>
+
+    <div class="menu-list">
+      <a
+        *ngFor="let item of menuItems"
+        [routerLink]="item.route"
+        [state]="{ mainMenuEntry: true }"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        class="menu-item"
+        (click)="selectMainMenuItem(item.route)"
+      >
+        <span class="material-symbols-outlined icon">{{ item.icon }}</span>
+        <span class="menu-label">{{ item.label }}</span>
+      </a>
+    </div>
+
+  </nav>
+
+
+  <!-- Collapse Button -->
+  <div class="sidebar-bottom">
+    <nav class="sidebar-utility" aria-label="Account and application settings">
+      <a
+        *ngFor="let item of utilityItems"
+        [routerLink]="item.route"
+        [state]="{ mainMenuEntry: true }"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        class="menu-item utility-item"
+        [attr.aria-label]="collapsed ? item.label : null"
+        [title]="collapsed ? item.label : null"
+        (click)="selectMainMenuItem(item.route)">
+        <span class="material-symbols-outlined icon">{{ item.icon }}</span>
+        <span class="menu-label">{{ item.label }}</span>
+      </a>
+    </nav>
+    <button type="button" class="collapse-btn" (click)="toggleCollapse()" aria-label="Collapse sidebar">
+      <span class="material-symbols-outlined">{{ collapsed ? 'chevron_right' : 'chevron_left' }}</span>
+    </button>
+  </div>
+
+</aside>

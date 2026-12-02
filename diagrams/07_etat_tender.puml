@@ -1,0 +1,85 @@
+@startuml 07_etat_tender
+!theme plain
+skinparam backgroundColor white
+skinparam defaultFontName "Segoe UI"
+skinparam shadowing false
+skinparam state {
+  BackgroundColor #F2F7FB
+  BorderColor #3D6285
+  FontSize 11
+}
+
+state "Workflow d'appel d'offres\n(index 0..20)" as WF {
+
+  state "0. Bid / No-Bid" as S0
+  state "1. Tender Review" as S1
+  state "2. Document Collection" as S2
+  state "3. Site Visit" as S3
+  state "4. Technical Evaluation" as S4
+  state "5. Decision Matrix" as S5
+  state "6. Item Inventory (BOQ)" as S6
+  state "7. Send Pricing Requests" as S7
+  state "8. Receive Supplier Offers" as S8
+  state "9. Cost Preparation" as S9
+  state "10. Financial Offer" as S10
+  state "11. Technical Offer" as S11
+  state "12. Technical Review" as S12
+  state "13. Financial Review" as S13
+  state "14. Risk Analysis" as S14
+  state "15. GM Approval" as S15
+  state "16. Submit Offer" as S16
+  state "17. Await Result" as S17
+  state "18. Award (Won)" as S18
+  state "19. Loss" as S19
+  state "20. Cancellation" as S20
+
+  [*] --> S0
+
+  S0 --> S1 : étape validée
+  S1 --> S2 : étape validée
+  S2 --> S3 : étape validée
+  S3 --> S4 : étape validée
+  S4 --> S5 : étape validée
+  S5 --> S6 : étape validée
+  S6 --> S7 : étape validée
+  S7 --> S8 : étape validée
+  S8 --> S9 : étape validée
+  S9 --> S10 : étape validée
+  S10 --> S11 : étape validée
+  S11 --> S12 : étape validée
+  S12 --> S13 : étape validée
+  S13 --> S14 : étape validée
+  S14 --> S15 : étape validée
+  S15 --> S16 : étape validée
+  S16 --> S17 : offre soumise
+
+  S17 --> S18 : résultat = award
+  S17 --> S19 : résultat = loss
+  S17 --> S20 : annulation / excuse
+
+  S18 --> [*]
+  S19 --> [*]
+  S20 --> [*]
+}
+
+note right of WF
+  Règles du client Angular :
+  • tous les critères de la checklist
+    doivent être cochés pour valider
+    l'étape active ;
+  • une étape au-delà de
+    unlockedStageIndex est verrouillée ;
+  • à l'index 17, l'utilisateur doit
+    choisir award ou loss : l'étape
+    opposée est alors verrouillée.
+end note
+
+note bottom of WF
+  Le backend borne les index à 0..20 et ne conserve
+  workflowOutcome que s'il vaut exactement
+  « award » ou « loss ». Il ne démontre pas
+  l'application de toutes les gardes d'interface.
+  Le champ TenderRecord.status est une chaîne
+  DISTINCTE de ce workflow à 21 étapes.
+end note
+@enduml

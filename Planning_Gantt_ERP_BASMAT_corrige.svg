@@ -1,0 +1,209 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="930" viewBox="0 0 1600 930" role="img" aria-labelledby="title description">
+  <title id="title">Planning previsionnel du projet ERP BASMAT</title>
+  <desc id="description">Diagramme de Gantt du 20 mai au 20 novembre 2026 avec une echelle mensuelle lisible et des tests fonctionnels continus.</desc>
+  <defs>
+    <linearGradient id="navy" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#194678"/>
+      <stop offset="1" stop-color="#0d2b50"/>
+    </linearGradient>
+    <linearGradient id="blue" x1="0" x2="1">
+      <stop offset="0" stop-color="#63aff2"/>
+      <stop offset="1" stop-color="#3187d7"/>
+    </linearGradient>
+    <linearGradient id="green" x1="0" x2="1">
+      <stop offset="0" stop-color="#55cf8c"/>
+      <stop offset="1" stop-color="#25b475"/>
+    </linearGradient>
+    <linearGradient id="purple" x1="0" x2="1">
+      <stop offset="0" stop-color="#b99bdd"/>
+      <stop offset="1" stop-color="#9670c8"/>
+    </linearGradient>
+    <linearGradient id="orange" x1="0" x2="1">
+      <stop offset="0" stop-color="#ffb24f"/>
+      <stop offset="1" stop-color="#f28b24"/>
+    </linearGradient>
+    <style>
+      text { font-family: "Segoe UI", Arial, sans-serif; fill: #18314d; }
+      .title { font-size: 27px; font-weight: 700; fill: #fff; }
+      .subtitle { font-size: 16px; font-weight: 600; fill: #e5effa; }
+      .head { font-size: 15px; font-weight: 700; fill: #fff; }
+      .month { font-size: 14px; font-weight: 700; fill: #fff; }
+      .axis-date { font-size: 11px; font-weight: 600; fill: #fff; }
+      .task { font-size: 13px; font-weight: 600; }
+      .table-date { font-size: 11px; fill: #40546b; }
+      .band { font-size: 14px; font-weight: 700; fill: #fff; }
+      .grid { stroke: #d7e1ec; stroke-width: 1; }
+      .barlabel { font-size: 10px; font-weight: 700; fill: #263d55; }
+      .note { font-size: 12px; fill: #455970; }
+      .legend { font-size: 12px; font-weight: 600; fill: #29415b; }
+    </style>
+  </defs>
+
+  <rect width="1600" height="930" fill="#f3f6fa"/>
+  <rect x="280" y="18" width="1040" height="62" rx="11" fill="url(#navy)"/>
+  <text x="800" y="46" text-anchor="middle" class="title">Planning prévisionnel du projet ERP BASMAT</text>
+  <text x="800" y="68" text-anchor="middle" class="subtitle">Du 20 mai au 20 novembre 2026</text>
+
+  <rect x="20" y="105" width="1560" height="85" rx="5" fill="#fff" stroke="#b8c8d9"/>
+  <rect x="20" y="105" width="480" height="85" rx="5" fill="url(#navy)"/>
+  <rect x="500" y="105" width="1080" height="45" fill="url(#navy)"/>
+  <rect x="500" y="150" width="1080" height="40" fill="#3c6897"/>
+
+  <text x="43" y="143" text-anchor="middle" class="head">N°</text>
+  <text x="180" y="143" text-anchor="middle" class="head">Tâches</text>
+  <text x="355" y="143" text-anchor="middle" class="head">Début</text>
+  <text x="450" y="143" text-anchor="middle" class="head">Fin</text>
+
+  <text x="535" y="134" text-anchor="middle" class="month">Mai 2026</text>
+  <text x="658" y="134" text-anchor="middle" class="month">Juin 2026</text>
+  <text x="837" y="134" text-anchor="middle" class="month">Juillet 2026</text>
+  <text x="1019" y="134" text-anchor="middle" class="month">Août 2026</text>
+  <text x="1198" y="134" text-anchor="middle" class="month">Septembre 2026</text>
+  <text x="1377" y="134" text-anchor="middle" class="month">Octobre 2026</text>
+  <text x="1524" y="134" text-anchor="middle" class="month">Novembre 2026</text>
+
+  <g class="axis-date">
+    <text x="510" y="175">20</text>
+    <text x="575" y="175">1</text><text x="650" y="175">15</text>
+    <text x="751" y="175">1</text><text x="826" y="175">15</text>
+    <text x="933" y="175">1</text><text x="1008" y="175">15</text>
+    <text x="1115" y="175">1</text><text x="1190" y="175">15</text>
+    <text x="1291" y="175">1</text><text x="1366" y="175">15</text>
+    <text x="1473" y="175">1</text><text x="1548" y="175">15</text>
+  </g>
+
+  <rect x="20" y="190" width="1560" height="600" fill="#fff" stroke="#b8c8d9"/>
+  <rect x="20" y="190" width="1560" height="30" fill="#3187d7"/>
+  <text x="42" y="210" class="band">1. Analyse et conception</text>
+  <rect x="20" y="300" width="1560" height="30" fill="#29b879"/>
+  <text x="42" y="320" class="band">2. Développement des modules</text>
+  <rect x="20" y="570" width="1560" height="30" fill="#9875ca"/>
+  <text x="42" y="590" class="band">3. Ressources humaines et paie</text>
+  <rect x="20" y="640" width="1560" height="30" fill="#f2962d"/>
+  <text x="42" y="660" class="band">4. Tests et finalisation</text>
+
+  <g fill="#f6f9fc">
+    <rect x="20" y="220" width="1560" height="40"/>
+    <rect x="20" y="280" width="1560" height="40"/>
+    <rect x="20" y="350" width="1560" height="40"/>
+    <rect x="20" y="430" width="1560" height="40"/>
+    <rect x="20" y="510" width="1560" height="40"/>
+    <rect x="20" y="600" width="1560" height="40"/>
+    <rect x="20" y="680" width="1560" height="40"/>
+    <rect x="20" y="760" width="1560" height="30"/>
+  </g>
+
+  <g class="grid">
+    <line x1="20" y1="190" x2="1580" y2="190"/>
+    <line x1="20" y1="220" x2="1580" y2="220"/>
+    <line x1="20" y1="260" x2="1580" y2="260"/>
+    <line x1="20" y1="300" x2="1580" y2="300"/>
+    <line x1="20" y1="330" x2="1580" y2="330"/>
+    <line x1="20" y1="350" x2="1580" y2="350"/>
+    <line x1="20" y1="390" x2="1580" y2="390"/>
+    <line x1="20" y1="430" x2="1580" y2="430"/>
+    <line x1="20" y1="470" x2="1580" y2="470"/>
+    <line x1="20" y1="510" x2="1580" y2="510"/>
+    <line x1="20" y1="550" x2="1580" y2="550"/>
+    <line x1="20" y1="570" x2="1580" y2="570"/>
+    <line x1="20" y1="600" x2="1580" y2="600"/>
+    <line x1="20" y1="640" x2="1580" y2="640"/>
+    <line x1="20" y1="670" x2="1580" y2="670"/>
+    <line x1="20" y1="680" x2="1580" y2="680"/>
+    <line x1="20" y1="720" x2="1580" y2="720"/>
+    <line x1="20" y1="760" x2="1580" y2="760"/>
+    <line x1="20" y1="790" x2="1580" y2="790"/>
+    <line x1="65" y1="105" x2="65" y2="790"/>
+    <line x1="295" y1="105" x2="295" y2="790"/>
+    <line x1="410" y1="105" x2="410" y2="790"/>
+    <line x1="500" y1="105" x2="500" y2="790"/>
+    <line x1="570" y1="150" x2="570" y2="790"/>
+    <line x1="746" y1="150" x2="746" y2="790"/>
+    <line x1="928" y1="150" x2="928" y2="790"/>
+    <line x1="1110" y1="150" x2="1110" y2="790"/>
+    <line x1="1286" y1="150" x2="1286" y2="790"/>
+    <line x1="1468" y1="150" x2="1468" y2="790"/>
+    <line x1="1580" y1="150" x2="1580" y2="790"/>
+  </g>
+
+  <g class="task">
+    <text x="40" y="246">1</text><text x="78" y="246">Analyse des besoins</text>
+    <text x="40" y="286">2</text><text x="78" y="286">Architecture et base de données</text>
+    <text x="40" y="366">3</text><text x="78" y="366">Authentification, utilisateurs et rôles</text>
+    <text x="40" y="406">4</text><text x="78" y="406">Tableau de bord</text>
+    <text x="40" y="446">5</text><text x="78" y="446">Appels d'offres et workflow</text>
+    <text x="40" y="486">6</text><text x="78" y="486">Tender Intelligence</text>
+    <text x="40" y="526">7</text><text x="78" y="526">Chantiers et projets</text>
+    <text x="40" y="566">8</text><text x="78" y="566">Facturation et encaissements</text>
+    <text x="40" y="626">9</text><text x="78" y="626">Ressources humaines et paie</text>
+    <text x="35" y="706">10</text><text x="78" y="706">AI Smart Assistant - intégration</text>
+    <text x="35" y="746">11</text><text x="78" y="746">Corrections et documentation</text>
+    <text x="35" y="786">12</text><text x="78" y="786">Tests finaux et validation</text>
+  </g>
+
+  <g class="table-date">
+    <text x="352" y="246" text-anchor="middle">20/05/2026</text><text x="455" y="246" text-anchor="middle">05/06/2026</text>
+    <text x="352" y="286" text-anchor="middle">28/05/2026</text><text x="455" y="286" text-anchor="middle">20/06/2026</text>
+    <text x="352" y="366" text-anchor="middle">15/06/2026</text><text x="455" y="366" text-anchor="middle">05/07/2026</text>
+    <text x="352" y="406" text-anchor="middle">01/07/2026</text><text x="455" y="406" text-anchor="middle">20/07/2026</text>
+    <text x="352" y="446" text-anchor="middle">15/07/2026</text><text x="455" y="446" text-anchor="middle">20/08/2026</text>
+    <text x="352" y="486" text-anchor="middle">10/08/2026</text><text x="455" y="486" text-anchor="middle">05/09/2026</text>
+    <text x="352" y="526" text-anchor="middle">20/08/2026</text><text x="455" y="526" text-anchor="middle">15/09/2026</text>
+    <text x="352" y="566" text-anchor="middle">01/09/2026</text><text x="455" y="566" text-anchor="middle">01/10/2026</text>
+    <text x="352" y="626" text-anchor="middle">15/09/2026</text><text x="455" y="626" text-anchor="middle">20/10/2026</text>
+    <text x="352" y="706" text-anchor="middle">01/10/2026</text><text x="455" y="706" text-anchor="middle">25/10/2026</text>
+    <text x="352" y="746" text-anchor="middle">26/10/2026</text><text x="455" y="746" text-anchor="middle">10/11/2026</text>
+    <text x="352" y="786" text-anchor="middle">11/11/2026</text><text x="455" y="786" text-anchor="middle">20/11/2026</text>
+  </g>
+
+  <g opacity=".97">
+    <rect x="500" y="232" width="94" height="17" rx="8" fill="url(#blue)"/>
+    <rect x="547" y="272" width="135" height="17" rx="8" fill="url(#blue)"/>
+    <rect x="653" y="352" width="117" height="17" rx="8" fill="url(#green)"/>
+    <rect x="746" y="392" width="111" height="17" rx="8" fill="url(#green)"/>
+    <rect x="829" y="432" width="211" height="17" rx="8" fill="url(#green)"/>
+    <rect x="981" y="472" width="153" height="17" rx="8" fill="url(#green)"/>
+    <rect x="1040" y="512" width="153" height="17" rx="8" fill="url(#green)"/>
+    <rect x="1110" y="552" width="176" height="17" rx="8" fill="url(#green)"/>
+    <rect x="1193" y="612" width="204" height="17" rx="8" fill="url(#purple)"/>
+    <rect x="1286" y="692" width="147" height="17" rx="8" fill="url(#orange)"/>
+    <rect x="1433" y="732" width="88" height="17" rx="8" fill="url(#orange)"/>
+    <rect x="1527" y="772" width="53" height="17" rx="8" fill="url(#orange)"/>
+  </g>
+
+  <g class="barlabel">
+    <text x="500" y="229">20/05 - 05/06</text>
+    <text x="547" y="269">28/05 - 20/06</text>
+    <text x="653" y="349">15/06 - 05/07</text>
+    <text x="746" y="389">01/07 - 20/07</text>
+    <text x="829" y="429">15/07 - 20/08</text>
+    <text x="981" y="469">10/08 - 05/09</text>
+    <text x="1040" y="509">20/08 - 15/09</text>
+    <text x="1110" y="549">01/09 - 01/10</text>
+    <text x="1193" y="609">15/09 - 20/10</text>
+    <text x="1286" y="689">01/10 - 25/10</text>
+    <text x="1433" y="729">26/10 - 10/11</text>
+    <text x="1577" y="769" text-anchor="end">11/11 - 20/11</text>
+  </g>
+
+  <rect x="20" y="815" width="1560" height="56" rx="9" fill="#e1f4eb" stroke="#24a86b" stroke-width="1.5"/>
+  <text x="40" y="838" font-size="13" font-weight="700" fill="#147347">Tests fonctionnels continus pendant le développement</text>
+  <line x1="746" y1="852" x2="1468" y2="852" stroke="#20a66b" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="746" cy="852" r="6" fill="#20a66b"/>
+  <circle cx="1468" cy="852" r="6" fill="#20a66b"/>
+  <text x="746" y="843" text-anchor="middle" class="barlabel">01/07</text>
+  <text x="1468" y="843" text-anchor="middle" class="barlabel">31/10</text>
+
+  <g>
+    <rect x="20" y="888" width="1560" height="28" rx="7" fill="#e8eef5"/>
+    <rect x="42" y="896" width="17" height="12" rx="3" fill="url(#blue)"/>
+    <text x="66" y="907" class="legend">Analyse et conception</text>
+    <rect x="264" y="896" width="17" height="12" rx="3" fill="url(#green)"/>
+    <text x="288" y="907" class="legend">Développement des modules</text>
+    <rect x="548" y="896" width="17" height="12" rx="3" fill="url(#purple)"/>
+    <text x="572" y="907" class="legend">Ressources humaines et paie</text>
+    <rect x="866" y="896" width="17" height="12" rx="3" fill="url(#orange)"/>
+    <text x="890" y="907" class="legend">Tests et finalisation</text>
+    <text x="1195" y="907" class="note">Planning prévisionnel à actualiser selon l'avancement réel.</text>
+  </g>
+</svg>
